@@ -1,0 +1,586 @@
+.game {
+  background: radial-gradient(ellipse at 50% 50%, #23213e, transparent 71%);
+}
+#root.game {
+  padding-inline: clamp(14px, 4vw, 36px);
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.hud {
+  max-width: 760px;
+  padding-top: max(12px, env(safe-area-inset-top));
+  min-height: 56px;
+  gap: 12px;
+}
+.hud > b {
+  width: 63px;
+  font-size: 15px;
+  white-space: nowrap;
+  letter-spacing: -0.03em;
+  color: var(--sub);
+  text-align: right;
+}
+.hud .tool {
+  margin-right: 19px;
+  background: #2c2a48;
+  color: var(--paper);
+}
+.steps {
+  display: flex;
+  justify-content: center;
+  flex: 1;
+  max-width: 65%;
+  gap: clamp(2px, 0.55vw, 7px);
+}
+.steps i {
+  height: 8px;
+  max-width: 34px;
+  background: #43415e;
+  border-radius: 20px;
+  flex: 1;
+}
+.steps i.now,
+.steps i.partial {
+  background: var(--gold);
+}
+.steps i.good {
+  background: var(--mint);
+}
+.steps i.bad {
+  background: var(--red);
+}
+.task {
+  width: min(100%, 560px);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 16px;
+  gap: 18px;
+}
+.task h2 {
+  font-size: clamp(24px, 3.8vw, 33px);
+  line-height: 1.13;
+  text-wrap: balance;
+}
+.task p {
+  max-width: 420px;
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+.roundLine,
+.line,
+.outcome,
+.pair,
+.switch,
+.chartHead,
+.fileRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 10px;
+}
+.roundLine {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mint);
+  line-height: 1.1;
+}
+.roundLine b,
+.perk,
+.earn,
+.answerInfo > b,
+.roundsGrid,
+.modalFoot,
+.tabs,
+.cueChoices {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.roundLine span {
+  color: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+.roundLine span.urgent {
+  color: var(--gold);
+}
+.track {
+  background: #393854;
+  border-radius: 20px;
+  height: 9px;
+  overflow: hidden;
+  width: 100%;
+}
+.roundLine + .track {
+  margin-top: -9px;
+}
+.track i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--mint);
+  border-radius: 20px;
+  transform-origin: left center;
+}
+.gridBox {
+  --unit: clamp(80px, 22vh, 181px);
+  --space: clamp(8px, 1.42vh, 12px);
+  width: min(100%, calc(var(--cols) * var(--unit)), calc((100svh - 345px) * var(--ratio)));
+  min-width: min(100%, calc(var(--cols) * 64px));
+  margin: 4px auto 6px;
+}
+.gridBox.replay {
+  --unit: 118px;
+  width: min(100%, calc(var(--cols) * var(--unit)), calc((100svh - 426px) * var(--ratio)));
+  min-width: min(100%, calc(var(--cols) * 55px));
+}
+.ask .gridBox.replay {
+  --unit: 100px;
+  margin: 0 auto 6px;
+}
+.board.reveal {
+  --lift: 3px;
+}
+.task .advance {
+  max-width: 340px;
+}
+.caption {
+  font-size: 15px;
+}
+.task p.caption {
+  min-height: 21px;
+}
+.ask.free {
+  gap: 26px;
+}
+.free h2 {
+  margin: 12px 0 2px;
+  font-size: clamp(26px, 4.6vw, 40px);
+}
+.ruleText {
+  color: var(--gold);
+  font-size: clamp(18px, 2.1vw, 22px);
+  font-weight: 700;
+  margin-top: -6px;
+  text-wrap: balance;
+  line-height: 1.17;
+}
+.answers {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.answers button {
+  min-height: 78px;
+  background: #353350;
+  box-shadow:
+    0 5px #0e0e21,
+    inset 0 1px #555276;
+  border-radius: 17px;
+  font-size: clamp(17px, 2.35vw, 22px);
+  position: relative;
+  padding: 16px 27px;
+  letter-spacing: -0.035em;
+}
+.answers button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px #0e0e21;
+}
+.answers.number {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.answers.number button {
+  padding: 0;
+  flex: 1;
+  max-width: 105px;
+  min-height: 68px;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.answers.picture {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.answers.picture.len2 {
+  max-width: 404px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.answers.picture.len3 {
+  max-width: 490px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.answers.picture button {
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 5px #cabfb1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14% 6% 10%;
+  font-size: clamp(14px, 2vw, 18px);
+}
+.answers img {
+  width: 72%;
+  object-fit: contain;
+  aspect-ratio: 1;
+}
+.answers kbd {
+  position: absolute;
+  left: 9px;
+  top: 8px;
+  font: 700 13px Work;
+  opacity: 0.65;
+}
+.answers.cue.len3 button:last-child {
+  grid-column: span 2;
+}
+.swatch {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--face);
+}
+.cueChip {
+  width: 39px;
+  height: 39px;
+  position: relative;
+  background: var(--paper);
+  border-radius: 10px;
+}
+.cueChip:has(.fx):before {
+  content: '';
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: var(--purple);
+}
+.cueChip:empty {
+  display: none;
+}
+@media (hover: hover) {
+  .answers button:hover {
+    background: #544f82;
+    transform: translateY(-2px);
+  }
+  .answers.picture button:hover {
+    background: #b4ffdf;
+    box-shadow: 0 6px #4ba88c;
+  }
+}
+.eyebrow {
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mint);
+}
+.lesson h2 {
+  font-size: 40px;
+}
+.lesson p {
+  max-width: 340px;
+  margin: 0 auto 10px;
+}
+.example {
+  width: min(180px, 30vh);
+  margin-bottom: 15px;
+}
+.example > .tile .art {
+  width: 76%;
+  height: 76%;
+}
+.example > .tile .fx {
+  top: 6%;
+}
+.lesson .primary {
+  max-width: 320px;
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  background: #19192e;
+}
+.outcome {
+  justify-content: center;
+  gap: 16px;
+}
+.outcome h2 {
+  color: var(--mint);
+}
+.retry .outcome h2 {
+  color: var(--gold);
+}
+.outcome strong {
+  color: var(--gold);
+  font-size: 17px;
+}
+.perk {
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #35325b;
+  color: #ded6ff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.perk svg {
+  color: var(--gold);
+}
+.result .seg {
+  width: auto;
+  min-width: 220px;
+}
+.answerInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+}
+.answerInfo > b {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.answerInfo > b svg {
+  color: var(--mint);
+}
+.yours {
+  color: var(--red);
+  font-size: 16px;
+  font-weight: bold;
+}
+.why {
+  font-size: 15px;
+}
+.result .reveal .tile:not(.hit, .miss, .wrong, .target) {
+  opacity: 0.8;
+}
+.result .advance {
+  margin-top: 5px;
+}
+.summary .display {
+  position: relative;
+  font-size: clamp(90px, 18vh, 134px);
+  color: var(--mint);
+  transform: rotate(-4deg);
+  line-height: 0.96;
+  margin-bottom: 8px;
+}
+.roundsGrid {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.roundsGrid button {
+  border-radius: 14px;
+  background: #343450;
+  flex-flow: column;
+  width: 55px;
+  gap: 4px;
+  box-shadow: 0 4px #0f0f27;
+  padding: 10px 0 7px;
+  font-size: 13px;
+}
+.roundsGrid button:hover {
+  background: #464666;
+}
+.roundsGrid .yes {
+  color: var(--mint);
+}
+.roundsGrid .part {
+  color: var(--gold);
+}
+.roundsGrid .no {
+  color: var(--red);
+}
+.earn {
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 9px;
+}
+.earn span {
+  margin-left: 7px;
+  color: var(--sub);
+}
+.summary .plain {
+  margin-top: -8px;
+}
+@media (max-width: 550px) {
+  .task {
+    gap: 16px;
+  }
+  .hud {
+    min-height: 48px;
+    padding-top: 8px;
+  }
+  .hud > b {
+    width: 53px;
+    font-size: 14px;
+  }
+  .hud .tool {
+    margin-right: 9px;
+  }
+  .hud {
+    gap: 8px;
+  }
+  .steps {
+    gap: 4px;
+  }
+  .task.study h2 {
+    font-size: 25px;
+  }
+  .roundLine {
+    font-size: 15px;
+  }
+  .answers.picture.len4 {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 290px;
+    gap: 12px;
+  }
+  .answers.picture.len4 button {
+    padding: 8px 0;
+    gap: 2px;
+  }
+  .answers.picture.len4 img {
+    width: min(65%, 10vh);
+  }
+  .answers.picture.len3 {
+    gap: 9px;
+  }
+  .answers button {
+    font-size: 17px;
+    padding: 20px 10px;
+    min-height: 68px;
+  }
+  .answers.cue button {
+    flex-direction: column;
+    gap: 4px;
+    padding-block: 12px;
+  }
+  .answers kbd {
+    display: none;
+  }
+  .answers.number {
+    gap: 7px;
+  }
+  .answers.number button {
+    min-height: 60px;
+    border-radius: 13px;
+    font-size: 24px;
+  }
+  .answers.withHint.len4 {
+    max-width: 100%;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .answers.withHint.len4 button {
+    font-size: 12px;
+    border-radius: 12px;
+  }
+  .answers.withHint.len4 img {
+    width: 66%;
+  }
+  .board:not(.sample) {
+    --space: 9px;
+  }
+  .n25 .tileName,
+  .n20 .tileName {
+    font-size: clamp(8px, 12.6cqw, 14px);
+  }
+  .roundsGrid {
+    gap: 6px;
+  }
+  .roundsGrid button {
+    width: 43px;
+  }
+  .result .outcome {
+    gap: 12px;
+  }
+}
+@media (min-width: 551px) {
+  .answers.withHint.len4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-height: 700px) {
+  .task {
+    gap: 11px;
+    padding: 8px 0;
+  }
+  .task h2 {
+    font-size: 24px;
+  }
+  .ask.free {
+    gap: 21px;
+  }
+  .roundLine + .track {
+    margin-top: -4px;
+  }
+  .hud {
+    padding-top: 7px;
+    min-height: 50px;
+  }
+  .task .advance {
+    min-height: 46px;
+    padding: 10px 15px;
+  }
+  .answerInfo > b {
+    font-size: 18px;
+  }
+  .gridBox {
+    --space: 8px;
+  }
+  .yours,
+  .caption {
+    font-size: 14px;
+  }
+  .lesson h2 {
+    font-size: 32px;
+  }
+  .summary .display {
+    font-size: 80px;
+  }
+}
+@media (max-width: 359px) {
+  .board:not(.sample) {
+    --space: 7px;
+  }
+  .n16 .tileName,
+  .n12 .tileName {
+    font-size: 9px;
+  }
+  .roundsGrid button {
+    width: 39px;
+  }
+  .n25 .tileName,
+  .n20 .tileName {
+    font-size: 8px;
+    letter-spacing: -0.06em;
+  }
+  .gridBox.replay .board:not(.sample) {
+    --space: 6px;
+  }
+}
+
+@media (max-width: 440px) {
+  .answers.withHint.len4 span {
+    font-size: clamp(10px, 2.95vw, 13px);
+  }
+  .tile.painted .tileName {
+    font-size: min(12.5cqw, 20px);
+  }
+  .tile.painted:has(.art[src*='headphones']) .tileName,
+  .tile.painted:has(.art[src*='lighthouse']) .tileName,
+  .tile.painted:has(.art[src*='strawberry']) .tileName,
+  .tile.painted:has(.art[src*='watermelon']) .tileName {
+    font-size: min(13px, 14cqw);
+  }
+  .board:is(.n25, .n20) .tile.painted .tileName {
+    font-size: clamp(7.5px, 13cqw, 12px);
+    letter-spacing: -0.05em;
+  }
+}

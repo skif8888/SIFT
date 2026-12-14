@@ -1,0 +1,139 @@
+((S) => {
+  const { db, icon, board, signals, skills, tile } = S;
+  const act = (a, t, c = 'plain') => `<button class="${c}" data-action="${a}">${t}</button>`;
+  const modes = { mixed: 'Mixed', classic: 'Classic', ...skills };
+  const modeDesc = {
+    mixed: 'A changing mix of all six skills.',
+    sequence: 'Watch a path of lit cards, then repeat it from memory.',
+    classic: 'Alternate between the original recall and swap rounds.',
+    recall: 'Recall objects, categories and real-world properties.',
+    space: 'Remember positions and neighbors.',
+    signal: 'Remember which objects had an effect.',
+    swap: 'Trade cards in your head after the scene disappears.',
+    hunt: 'Select cards that match a rule, then answer from memory.',
+  };
+  function modal(name, body) {
+    const element = document.getElementById('modal');
+    element.innerHTML = `<div class="modalTitle"><h2 id="modalName">${name}</h2><button class="tool" aria-label="Close" data-action="close">${icon('x')}</button></div><div class="inside">${body}</div>`;
+    element.showModal();
+    element.scrollTop = 0;
+  }
+  function slider(k, label, min, max, value, unit = '', pref = false) {
+    return `<div class="slider"><label for="${k}">${label}</label><output for="${k}">${value}${unit}</output><input type="range" min="${min}" max="${max}" step="1" value="${value}" id="${k}" data-${pref ? 'pref' : 'custom'}="${k}" data-unit="${unit}"></div>`;
+  }
+  function switcher(k, label, value, custom = false) {
+    return `<label class="switch"><span>${label}</span><input type="checkbox" ${value ? 'checked' : ''} data-${custom ? 'custom' : 'pref'}="${k}"><i></i></label>`;
+  }
+  function choice(key, vals, names = vals, wrap = '') {
+    return `<div class="seg ${wrap}" role="group" aria-label="${key}">${vals.map((v, i) => `<button aria-pressed="${v === db.custom[key]}" data-choice="${key}" data-value="${v}">${names[i]}</button>`).join('')}</div>`;
+  }
+  function custom(expanded = false) {
+    const c = db.custom,
+      m = c.mode;
+    const swap = ['mixed', 'classic', 'swap'].includes(m),
+      hunt = ['mixed', 'hunt'].includes(m);
+    modal(
+      'Custom game',
+      `<form id="customForm" method="dialog">
+  <h3>Mode</h3>${choice('mode', Object.keys(modes), Object.values(modes), 'wrap')}
+  <p class="fine">${modeDesc[m]}</p>
+  <h3>Cards</h3>${choice('count', S.scenes)}
+  ${slider('study', 'Study time', 2, 30, c.study, 's')}${slider('answer', 'Answer time', 3, 30, c.answer, 's')}${slider('rounds', 'Rounds', 1, 24, c.rounds)}
+  <details ${expanded ? 'open' : ''}><summary>Advanced ${icon('down', 18)}</summary>
+  <h3>Question difficulty</h3>${choice('depth', [1, 2, 3], ['Basic', 'Varied', 'Complex'])}
+  <div class="pair"><span>Questions per scene</span>${choice('questions', [1, 2])}</div>
+  ${swap ? `<div class="pair"><span>Swaps per turn</span>${choice('swaps', [1, 2])}</div>` : ''}
+  ${hunt ? switcher('hidden', 'Reveal the Schulte rule after hiding', c.hidden, true) : ''}
+  ${['mixed', 'sequence'].includes(m) ? slider('steps', 'Sequence length', 2, Math.min(8, c.count), Math.min(c.steps, c.count)) + switcher('reverse', 'Reverse order', c.reverse, true) : ''}
+  ${
+    m === 'sequence'
+      ? '<p class="fine">Longer paths get at least half a second per step.</p>'
+      : `<h3>Card effects</h3><div class="cueChoices">${Object.keys(signals)
+          .map(
+            (k) =>
+              `<button data-cue="${k}" aria-pressed="${c.cues.includes(k)}">${icon('tick', 15)}${signals[k]}</button>`
+          )
+          .join('')}</div>
+  ${['signal', 'mixed', 'classic'].includes(m) ? '<p class="fine">Signals always uses at least one effect.</p>' : ''}`
+  }
+  </details>
+  <p class="fine footerNote">Practice with all 48 cards. Ranks stay the same.</p>
+  <div class="modalFoot">${act('defaults', 'Reset')}${act('practice', 'Start game ' + icon('right'), 'primary')}</div>
+  </form>`
+    );
+  }
+  function help() {
+    modal(
+      'How to play',
+      `<p class="fine">SIFT stands for Spatial Inference and Feature Tracking.</p><div class="guide">
+   <div>${board(
+     [S.sample[0], S.sample[1], S.sample[8], S.sample[2]].map((o) => ({ ...o, cue: '' })),
+     { labels: false }
+   )}<div><h3>Study the cards</h3><p>Remember the objects and where they sit. Tap Ready to hide them early.</p></div></div>
+   <div>${board([null, null, null, null], { hints: [0] })}<div><h3>Answer from memory</h3><p>Tap an answer or a spot on the empty board. Neighbors share a side. Diagonals don’t count.</p></div></div>
+   <div>${board([null, null, null, null], { marks: { 1: 'moving', 2: 'moving' } })}<div><h3>Swap when asked</h3><p>Trade the marked cards in your head. Each card takes its color and effect with it.</p></div></div>
+   <div>${board(
+     [S.sample[0], S.sample[1], S.sample[8], S.sample[2]].map((o) => ({ ...o, cue: '' })),
+     { labels: false, marks: { 0: 'target', 2: 'target' } }
+   )}<div><h3>Schulte rounds</h3><p>Tap every match, then press Done. Remember the whole board for a surprise question.</p></div></div>
+  <div>${board([null, null, null, null], { kind: 'pathDemo', order: [1, 3, 2] })}<div><h3>Sequence</h3><p>Watch the order of the lights. Tap the spots in order or backwards, as shown. Backspace undoes a step.</p></div></div>
+  </div>
+  <details><summary>Scoring ${icon('down', 18)}</summary><p>Each perfect adaptive round earns 3 XP. Half credit or more earns 1 XP. A visible Schulte search and the follow-up questions each count for half. Extra marks reduce your score.</p><p>Two fast wins or three steady wins in the last four rounds can raise a skill’s rank. Each skill adjusts separately.</p></details>
+  <details><summary>Seven visual effects ${icon('down', 18)}</summary>${cueList()}</details>
+  <details><summary>Keyboard shortcuts ${icon('down', 18)}</summary><p>Space or Enter starts, hides or confirms. Use 1–9 for displayed choices or grid spots. For counts, type the answer. Use the arrow keys to move around a grid and Esc to pause.</p></details>
+  ${act('close', 'Got it', 'primary')}`
+    );
+  }
+  function cueList() {
+    return `<div class="cueList">${Object.keys(signals)
+      .map(
+        (c, i) =>
+          `<div>${tile({ ...S.sample[i], cue: c }, i, { mini: true })}<p><b>${signals[c]}</b><br>${S.descriptions[c]}</p></div>`
+      )
+      .join('')}</div>`;
+  }
+  function settings() {
+    const o = db.options;
+    modal(
+      'Settings',
+      `<h3>Adaptive rounds per session</h3><div class="seg prefLen">${[6, 10, 16, 24].map((n) => `<button data-length="${n}" aria-pressed="${n === o.length}">${n}</button>`).join('')}</div>
+  ${switcher('autoNext', 'Auto-advance perfect rounds', o.autoNext)}
+  ${switcher('sound', 'Sound effects', o.sound)}${slider('volume', 'Volume', 0, 100, o.volume, '%', true)}
+  ${switcher('motion', 'Animate effects', o.motion)}
+  ${switcher('labels', 'Show object names', o.labels)}
+  ${switcher('contrast', 'Label card colors', o.contrast)}
+  <p class="fine">Turn motion off to use still symbols.</p>
+  <details><summary>Saved progress ${icon('down', 18)}</summary>
+  <p class="fine">Your progress stays in this browser. Download a copy before moving the folder or changing devices.</p>
+  <div class="fileRow">${act('backup', 'Export save', 'secondary small')}${act('import', 'Load save', 'secondary small')}</div>
+  <input id="loadfile" type="file" accept=".json,application/json" hidden><p id="fileStatus" role="status"></p>
+  <button class="plain danger" data-action="reset">Reset progress</button>
+  </details>
+  ${act('close', 'Done', 'primary')}`
+    );
+  }
+  function confirmReset() {
+    modal(
+      'Start over?',
+      `<p>This clears levels, skill ranks, benchmarks and saved rounds. Your settings stay the same.</p><div class="fileRow">${act('settings', 'Cancel', 'secondary small')}${act('confirmReset', 'Clear progress', 'primary small')}</div>`
+    );
+  }
+
+  function benchmarkInfo() {
+    const list = S.benchmarks(),
+      last = list[0];
+    modal(
+      'Benchmark',
+      `<div class="benchInfo">
+   <div class="benchMarks">${Object.keys(S.skills)
+     .map((k) => `<span class="tone ${k}">${icon(k, 24)}</span>`)
+     .join('')}</div>
+   <h3>12 rounds across 6 skills</h3>
+   <p>Two rounds per skill with fresh boards. Card counts, time limits and question types stay fixed across runs.</p>
+   <p>Your level and ranks stay the same. Only complete runs count toward your benchmark.</p>
+   ${last ? `<div class="benchLast"><span>Last run</span><strong>${Math.round(S.stats(last).score * 100)}%</strong></div>` : ''}
+   ${act('test', 'Start benchmark ' + icon('right'), 'primary')}</div>`
+    );
+  }
+  Object.assign(S, { act, modal, custom, help, settings, confirmReset, benchmarkInfo });
+})(Game);

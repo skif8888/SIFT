@@ -1,0 +1,337 @@
+.board {
+  display: grid;
+  grid-template-columns: repeat(var(--w), minmax(0, 1fr));
+  width: 100%;
+  gap: var(--space, 10px);
+  position: relative;
+  --radius: 18%;
+  isolation: isolate;
+}
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2%;
+  aspect-ratio: 1/1;
+  min-width: 0;
+  width: 100%;
+  border-radius: var(--radius);
+  isolation: isolate;
+  container-type: inline-size;
+  font-size: 1rem;
+}
+.Sky {
+  --face: #92d9ff;
+  --foot: #5798d7;
+}
+.Mint {
+  --face: #8af0c3;
+  --foot: #4db38f;
+}
+.Gold {
+  --face: #ffda79;
+  --foot: #d69c4f;
+}
+.Rose {
+  --face: #ffabbe;
+  --foot: #da718e;
+}
+.Lilac {
+  --face: #cbb6ff;
+  --foot: #9d82d6;
+}
+.tile.painted {
+  color: var(--ink);
+  background: linear-gradient(148deg, #ffffff24, transparent 65%), var(--face);
+  box-shadow:
+    inset 0 2px 0 #ffffff60,
+    0 var(--lift, 4px) var(--foot),
+    0 6px 6px #100f223d;
+}
+.tile.sample {
+  --lift: 1cqw;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.15, 0.83, 0.33, 1.3);
+}
+.tile .art {
+  width: 65%;
+  height: 65%;
+  display: block;
+  position: relative;
+  filter: drop-shadow(0 2cqw 0 #2a1c4433);
+  user-select: none;
+  pointer-events: none;
+}
+.tileName {
+  font-weight: 700;
+  font-size: clamp(10px, 12cqw, 20px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+.nolabels .art {
+  width: 72%;
+  height: 72%;
+}
+.sample .art {
+  height: 77%;
+  width: 77%;
+  filter: drop-shadow(0 3.2cqw 0 #281c4138);
+}
+.sample .art:is([src*='whale'], [src*='cherries']) {
+  transform: rotate(-8deg);
+}
+.sample .art[src*='guitar'] {
+  transform: rotate(-11deg);
+}
+.tile.sample:hover {
+  transform: translateY(-3%) scale(1.035);
+}
+.tile.sample:active,
+.tile.pick:active {
+  transform: translateY(3%) scale(0.97);
+}
+.tile.tap .art {
+  animation: hop 0.5s ease;
+}
+@keyframes hop {
+  35% {
+    transform: translateY(-10%) rotate(-12deg) scale(1.12);
+  }
+  70% {
+    transform: rotate(8deg) scale(0.98);
+  }
+}
+.tile.empty {
+  background: #302f50;
+  color: #9792bf;
+  font-weight: 700;
+  box-shadow:
+    inset 0 0 0 2px #464468,
+    0 4px #111127;
+}
+.tile.empty > span {
+  font-size: clamp(13px, 24cqw, 27px);
+}
+.tile.empty:disabled {
+  opacity: 0.42;
+}
+.tile.hint,
+.tile.moving {
+  background: #6354ac;
+  box-shadow:
+    inset 0 0 0 3px #beaeff,
+    0 4px #423379;
+  color: #fff4db;
+}
+.tile.hint > span {
+  font-size: clamp(24px, 46cqw, 54px);
+}
+.tile.moving {
+  background: var(--gold);
+  box-shadow: 0 4px #c89442;
+  color: var(--ink);
+}
+.tile.moving svg {
+  width: 48%;
+  height: 48%;
+}
+.tile[aria-pressed='true']:after,
+.tile.hit:after,
+.tile.target:after,
+.tile.wrong:after,
+.tile.miss:after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: calc(var(--radius) + 2px);
+  box-shadow:
+    0 0 0 3px var(--mark),
+    inset 0 0 0 3px var(--ink);
+  pointer-events: none;
+}
+.tile[aria-pressed='true'],
+.tile.hit,
+.tile.target {
+  --mark: var(--mint);
+}
+.tile.wrong {
+  --mark: var(--red);
+}
+.tile.miss {
+  --mark: var(--gold);
+}
+.tile.empty[aria-pressed='true'] {
+  background: #266658;
+  color: #c5ffeb;
+}
+.pin {
+  position: absolute;
+  z-index: 3;
+  top: -3px;
+  right: -3px;
+  background: var(--mark);
+  border: 2px solid #1c203c;
+  border-radius: 50%;
+  width: clamp(20px, 25cqw, 27px);
+  aspect-ratio: 1;
+  color: #151629;
+  display: grid;
+  place-items: center;
+}
+.pin svg {
+  width: 80%;
+  height: 80%;
+}
+@media (hover: hover) {
+  .tile.place:hover:not(:disabled),
+  .tile.pick.empty:hover:not(:disabled) {
+    background: #504b82;
+    color: white;
+  }
+  .tile.pick.painted:hover {
+    filter: brightness(1.05);
+  }
+}
+.fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: #402454;
+  overflow: visible;
+}
+.tile:not(.painted) .fx {
+  color: inherit;
+}
+.nolabels .fx {
+  top: 6%;
+}
+.fx.wave {
+  color: #49308b;
+}
+.waves path {
+  transform-origin: 50% 42%;
+  stroke-width: 3;
+  animation: ripple 1.65s ease-out infinite;
+  animation-delay: calc(-0.54s * var(--i));
+}
+@keyframes ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.8, 0.7);
+  }
+  27% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.32, 1.2);
+  }
+}
+.rocks {
+  animation: wiggle 2.2s ease-in-out infinite;
+  transform-origin: 50% 70%;
+}
+@keyframes wiggle {
+  0%,
+  43%,
+  100% {
+    transform: rotate(0);
+  }
+  9%,
+  26% {
+    transform: rotate(-4deg);
+  }
+  18%,
+  35% {
+    transform: rotate(4deg);
+  }
+}
+.twinkle,
+.bubbles,
+.lightning,
+.satellite {
+  transform-origin: 50% 43%;
+}
+.twinkle {
+  animation: twinkle 1.7s ease-in-out infinite;
+}
+@keyframes twinkle {
+  50% {
+    transform: scale(1.08) rotate(-5deg);
+  }
+}
+.bubbles circle {
+  animation: bubble 2.1s ease-in-out infinite;
+}
+.bubbles circle:nth-child(odd) {
+  animation-delay: -0.8s;
+}
+@keyframes bubble {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+.satellite {
+  animation: orbit 5.2s linear infinite;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.heat path {
+  stroke: #b93d27;
+  stroke-width: 3.8;
+  animation: steam 1.5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.38s);
+}
+@keyframes steam {
+  50% {
+    transform: translateY(-5px);
+    opacity: 0.65;
+  }
+}
+.lightning {
+  animation: zap 2.4s ease-in-out infinite;
+}
+@keyframes zap {
+  8%,
+  26% {
+    transform: scale(1.12) rotate(4deg);
+  }
+  0%,
+  18%,
+  34% {
+    transform: scale(0.97);
+  }
+}
+.still .waves path:nth-child(2) {
+  transform: scale(1.16, 1.12);
+}
+.still .waves path:nth-child(3) {
+  transform: scale(1.32, 1.22);
+}
+.high .tileName {
+  font-size: clamp(10px, 13cqw, 22px);
+  color: #110f23;
+}
+.high .tile.painted:before {
+  content: attr(data-color);
+  color: var(--ink);
+  font-size: min(9cqw, 12px);
+  position: absolute;
+  bottom: 2%;
+  font-weight: 700;
+}
+.high .board:not(.sample) .art {
+  width: 54%;
+  height: 54%;
+  margin-top: -10%;
+}

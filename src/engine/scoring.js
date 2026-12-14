@@ -1,0 +1,28 @@
+((S) => {
+  function grade(target, given, total) {
+    if (given == null) return 0;
+    if (!Array.isArray(target)) return Number(given === target);
+    const a = new Set(target),
+      b = new Set(given);
+    let hits = 0;
+    for (const i of b) if (a.has(i)) hits++;
+    const wrong = b.size - hits;
+    if (hits === a.size && !wrong) return 1;
+    if (!hits || !b.size || b.size === total) return 0;
+    return Math.max(0, hits / a.size - wrong / (total - a.size || 1));
+  }
+  function evaluate(scene, answers, marked, studyFraction = 1) {
+    const n = scene.before.length;
+    const scan = scene.rule && !scene.opts.hidden ? grade(scene.matches, marked, n) : null;
+    const recall = scene.questions.map((q, i) =>
+      q.format === 'order'
+        ? q.answer.filter((v, j) => v === answers[i]?.given?.[j]).length / q.answer.length
+        : grade(q.answer, answers[i]?.given, n)
+    );
+    const memory = recall.reduce((a, b) => a + b, 0) / recall.length;
+    const score = scan == null ? memory : (memory + scan) / 2;
+    const speed = answers.reduce((sum, a) => sum + a.fraction, 0) / answers.length;
+    return { scan, recall, score, speed: Math.max(speed, scan == null ? 0 : studyFraction * 0.75) };
+  }
+  Object.assign(S, { grade, evaluate });
+})(Game);
