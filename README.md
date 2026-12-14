@@ -1,53 +1,111 @@
-# SIFT
+# <img src="assets/icons/favicon-512.png" alt="" width="34" height="34"> SIFT
 
-Spatial Inference and Feature Tracking
+**[Play SIFT in your browser](https://skif8888.github.io/SIFT/)**
 
-## Play offline
+SIFT stands for **Spatial Inference and Feature Tracking**. It's an open-source working memory game from Project Chimera. Study a board of cards. When it disappears, you find out which details you need.
 
-Extract the entire SIFT folder. On Windows, double-click **Play.cmd**. It opens the game in an Edge or Chrome app window when available. You can also open **index.html** directly in your browser. The game needs no account, installer, server or internet connection.
+In a typical 2-back round, you check whether the current item matches the one from two turns ago. In SIFT, you might remember every object and still draw a blank when asked which card was wiggling.
 
-Press **Play**. Look at four cards for as long as you like. When you tap **Ready**, the board disappears and you get your first question.
+## Try a round
 
-If you played Loci, open **Settings → Saved progress → Export save** in the old game first. Use **Load save** in SIFT to import that JSON file. The old level, skill ranks and recent scores carry over. Detailed replays start with rounds played in SIFT. Loading a save replaces your current progress after confirmation.
+<details open>
+<summary>Study these nine cards for five seconds, then tap here to hide them.</summary>
 
-## Train
+<p>
+  <img src="assets/cards/penguin.svg" alt="Penguin" width="64" height="64">
+  <img src="assets/cards/cherries.svg" alt="Cherries" width="64" height="64">
+  <img src="assets/cards/guitar.svg" alt="Guitar" width="64" height="64"><br>
+  <img src="assets/cards/rocket.svg" alt="Rocket" width="64" height="64">
+  <img src="assets/cards/frog.svg" alt="Frog" width="64" height="64">
+  <img src="assets/cards/apple.svg" alt="Apple" width="64" height="64"><br>
+  <img src="assets/cards/piano.svg" alt="Piano" width="64" height="64">
+  <img src="assets/cards/whale.svg" alt="Whale" width="64" height="64">
+  <img src="assets/cards/fox.svg" alt="Fox" width="64" height="64">
+</p>
+</details>
 
-- **Recall** asks about pictures, colors, groups and real-world properties.
-- **Positions** asks where cards were. Neighbors share a side. Diagonals do not count.
-- **Signals** asks which objects had an effect. All seven effects work with animation on or off.
-- **Schulte** asks you to find every match for a rule and remember the scene. Hidden search reveals the rule after the cards disappear.
-- **Swaps** asks you to exchange two cards in your head, including their effects. Use Replay after answering to watch the move.
-- **Sequence** lights up a path. Tap the spots in the requested order, then confirm. Replay shows the original path, even if you were asked to answer backwards.
+<details>
+<summary>Reveal the question</summary>
 
-Adaptive play gives each skill its own rank, board size and pace. Two fast perfect rounds or three steady wins in the last four can raise a rank. Repeated misses ease that skill. Missed question types can return on fresh boards. Levels unlock new content and stay earned.
+Swap the **penguin** and the **apple** in your head. What's directly **above the penguin** now?
 
-A perfect adaptive round gives 3 XP. Half credit or more gives 1 XP. A visible Schulte search and the questions that follow are worth half each. Wrong selections count against partial credit. Sequence gives credit by position in the requested order.
+<details>
+<summary>Check your answer</summary>
 
-**Custom game** opens all six skills and the full deck. Choose four to 25 cards, set the timers or expand **Advanced** to adjust the tasks. Use **Settings** for adaptive session length, auto-advance, sound, animated effects, object names and color labels.
+**The guitar.** The penguin moved to the apple's spot on the right, one row below the guitar.
 
-## Review
+</details>
+</details>
 
-- **Progress → Overview** shows your score, median correct response time and board size. Select a metric and tap or focus a point for its value. Use the filters to compare similar rounds.
-- **Skills** breaks each skill down by question and board size. Pick a question to compare recent attempts at the same board size, revisit a miss or practice six fresh rounds.
-- **History** lets you review sessions, filter missed or timed-out rounds and export all retained results as CSV.
-- **Benchmark** uses two rounds per skill with fixed question types, board sizes and time limits. Only complete runs enter the comparison. The boards change every time.
+## Start playing
+
+Choose **Play** for an untimed first round with four cards. Tap **Ready** to hide them. As you play, each skill gets its own rank, board size and pace. You can move up in Recall while still taking your time with Swaps.
+
+| Skill | What you do |
+| --- | --- |
+| Recall | Remember objects, colors and groups. How many animals did you see? |
+| Positions | Remember where a card was or name its neighbor. Neighbors share a side. |
+| Signals | Remember which cards wiggled, gave off waves or showed another effect. |
+| Schulte | Find all the cards that fit a rule. In hidden search, the rule appears after the cards disappear. |
+| Swaps | Trade two cards in your head. Their colors and effects move with them. |
+| Sequence | Repeat a path of lights, sometimes in reverse. |
+
+**Custom game** lets you try all six skills and all 48 cards right away. Choose a board size from 4 to 25 cards, set the timers or open **Advanced** to change the questions and effects.
+
+### Progress and practice
+
+- **Progress → Overview** tracks scores, response times and board sizes. Filter by skill or mode to compare similar rounds.
+- **Skills** breaks down results by question type. Pick a question to revisit a miss or practice on six fresh boards.
+- **History** lets you replay recent rounds, filter mistakes and export results as CSV.
+- **Benchmark** gives you 12 rounds, two per skill. The layouts change while the question types and time limits stay the same.
 - **Unlocks** shows which features open at each level.
 
-Only adaptive play changes your ranks and XP. Scores measure performance in SIFT. They are not an IQ score or a clinical assessment.
+<details>
+<summary>How scoring and difficulty work</summary>
+
+Only adaptive play changes your ranks and XP. A perfect round earns 3 XP. A partial score of at least 50% earns 1 XP.
+
+Two quick perfect rounds or three perfect rounds in the last four can raise a skill's rank. Repeated misses make that skill easier. A missed question can return on a fresh board. You keep the levels you've earned.
+
+In a visible Schulte search, the search and follow-up questions each count for half the score. Extra selections cost points. Sequence awards credit for each spot in the right order.
+
+Scores describe your performance in SIFT. They don't measure IQ.
+
+</details>
 
 ## Controls and saves
 
-Use a mouse, touch or keyboard. Space or Enter starts, hides or confirms. Use 1–9 for displayed choices or small grid spots. Type the answer for a count. On larger grids use the arrow keys to move, Space to select and Enter to confirm. Backspace undoes a sequence step. Escape pauses. Resuming starts a fresh board of the same difficulty.
+Use a mouse, touch or keyboard.
 
-Progress is saved in this browser after each completed round when storage is available. The journal keeps 2,400 rounds, including replays for the latest 240. Export a save before moving the folder, changing browsers or clearing site data. CSV is for analysis. Use the JSON save to restore the game.
+| Key | Action |
+| --- | --- |
+| Space or Enter | Start, hide the board or confirm |
+| 1–9 | Choose a numbered answer or a spot on a small board |
+| Arrow keys, then Space | Move and select on a larger board |
+| Backspace | Undo the last step in a sequence |
+| Escape | Pause. Resuming gives you a fresh board at the same difficulty. |
 
-## Project files
+SIFT saves progress in your browser after each round when storage is available. It keeps up to 2,400 rounds and replays for the latest 240.
 
-- `src/engine` contains the deck, rules, question generation, adaptive training, scoring, journal and saves.
-- `src/ui` contains the screens, charts, animation and synthesized sounds.
-- `src/main.js` handles timing, navigation and input.
-- `styles` contains the stylesheets. `assets/cards` contains 48 editable SVG illustrations. Bundled fonts and licenses are in `assets/fonts`.
-- `tests` covers the generator, rules, replay, scores and progress. Run `npm test` with Node.js 20 or newer. No packages are required.
-- `npm run dev` is optional for browser development. For static hosting, keep `index.html`, `src`, `assets` and `styles` together.
+To move your progress to another browser or device, go to **Settings → Saved progress → Export save**. Choose **Load save** on the other device and select the JSON file. Loading a save replaces the current progress after confirmation.
 
-The original 16 illustrations and memory and swap mechanics come from the supplied Out of Sight prototype. Object metadata was adapted from the supplied Semantic Schulte v3 table. Eucalculia informed the gradual introduction of new rules. Size and weight questions use rough real-world comparisons with large differences.
+## Play offline
+
+[Download the ZIP](https://github.com/skif8888/SIFT/archive/refs/heads/main.zip), extract the whole folder and open `index.html`. On Windows you can also double-click `Play.cmd`. No installation or account required.
+
+## Development
+
+The game uses plain HTML, CSS and JavaScript. For static hosting, keep `index.html`, `assets`, `src` and `styles` together.
+
+With Node.js 20 or newer, run `npm test` to check the game logic or `npm run dev` for a local preview. Both commands work without installing packages.
+
+- `src/engine` contains the deck, rules, question generator, scoring, progression and saves.
+- `src/ui` contains the screens, charts, animation and sound. `src/main.js` handles timing, navigation and input.
+- `assets/cards` contains the 48 SVG illustrations. `assets/icons` holds the Gold S icons.
+- `tests` covers question generation, scoring, progress and replays.
+
+## Credits and license
+
+Dark proposed the idea of asking unexpected questions about a board after it disappears. The object data draws on Semantic Schulte v3 by ! Mighty. Eucalculia inspired the gradual introduction of new rules.
+
+SIFT is open source under the [Apache License 2.0](LICENSE). The bundled [fonts](assets/fonts) include their own licenses.
