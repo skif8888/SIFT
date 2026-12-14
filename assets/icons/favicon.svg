@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 128 128" width="128" height="128" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>SIFT</title>
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fffdec"/>
+      <stop offset=".48" stop-color="#fff5c3"/>
+      <stop offset=".481" stop-color="#ffe778"/>
+      <stop offset="1" stop-color="#ffb632"/>
+    </linearGradient>
+    <path id="s" d="M12 77Q12.5 75 15 75H34Q36.5 75 36.5 77.5C36.5 84 39 87.5 46.5 87.5C53 87.5 57.5 84.5 58.5 79C59.5 73.5 56 70.5 46 66L36 61C22 54 14 45 17 30C20 14 35 4 57 4C79 4 91 14 87 31Q86.5 33 84 33H65Q62.5 33 62.5 30.5C62.5 24 60 20.5 53 20.5C47 20.5 42.5 23.5 41.5 29C40.5 34.5 44 37.5 54 42L64 47C78 54 86 63 83 78C80 94 64 104 42 104C19 104 8 94 12 77Z"/>
+    <clipPath id="shadow">
+      <path d="M-5 0H105V126H-5Z M30 12H70V40H30Z M30 68H70V96H30Z" clip-rule="evenodd"/>
+    </clipPath>
+  </defs>
+  <g transform="translate(65 62.5) rotate(-5) scale(1.235 .93) skewX(-5) translate(-49 -60)">
+    <use xlink:href="#s" transform="translate(-2.6 13.52)" fill="#22153e" stroke="#22153e" stroke-width="17.68"/>
+    <g clip-path="url(#shadow)">
+      <use xlink:href="#s" transform="translate(-2.08 9.88)" fill="#8255dc" stroke="#8255dc" stroke-width="15.6"/>
+    </g>
+    <use xlink:href="#s" transform="translate(0 1.04)" fill="#22153e" stroke="#22153e" stroke-width="16.12"/>
+    <use xlink:href="#s" transform="translate(-.94 4.68)" fill="#bf522e" stroke="#bf522e" stroke-width="4.68"/>
+    <use xlink:href="#s" transform="translate(-0.52 2.6)" fill="#ff912a" stroke="#ff912a" stroke-width="4.68"/>
+    <use xlink:href="#s" transform="translate(0 -1.56)" fill="#fffef7" stroke="#fffef7" stroke-width="4.68"/>
+    <use xlink:href="#s" fill="url(#gold)" stroke="url(#gold)" stroke-width="4.68"/>
+  </g>
+</svg>
