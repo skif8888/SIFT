@@ -22,6 +22,8 @@
       outcome: 'any',
       historyMode: sessionMode || 'all',
       historySkill: 'all',
+      mapSize: '',
+      mapCell: null,
     });
   }
   resetReport();
@@ -198,6 +200,60 @@
     );
   }
   const pointRows = (i) => dots[i]?.rows || [];
+  let spotMap;
+  function cellDetails(i) {
+    const cell = spotMap.cells[i];
+    const { row, kind } = cell.miss || cell.latest;
+    return `<h3>${S.title(S.spot(i, spotMap.count))}</h3>
+      <p class="placeStats"><strong>${cell.hits} / ${cell.tries}</strong> correct</p>
+      <div class="positionActions">
+        <button class="secondary small" data-action="archive" data-kind="${kind}" data-index="${db.journal.indexOf(row)}">${icon('redo', 17)}${cell.miss ? 'Review miss' : 'Review latest'}</button>
+        <button class="secondary small" data-action="positionDrill" data-size="${spotMap.count}" data-index="${i}">${icon('focus', 17)}Practice</button>
+      </div>`;
+  }
+  function selectCell(i) {
+    const cell = spotMap?.cells[i];
+    if (!cell?.tries) return;
+    filters.mapCell = i;
+    document
+      .querySelectorAll('[data-action=mapCell]')
+      .forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.index === i)));
+    document.getElementById('cellDetails').innerHTML = cellDetails(i);
+  }
+  function positionPanel(rows) {
+    const maps = S.positionMaps(rows);
+    if (!maps.length) return '';
+    const sizes = Object.fromEntries(maps.map((m) => [m.count, m.count + ' cards']));
+    spotMap =
+      maps.find((m) => m.count === Number(filters.mapSize)) ||
+      maps.reduce((a, b) => (a.tries >= b.tries ? a : b));
+    if (filters.mapSize !== String(spotMap.count)) filters.mapCell = null;
+    filters.mapSize = String(spotMap.count);
+    const { cells, count } = spotMap;
+    const [cols] = S.geometry[count];
+    if (!cells[filters.mapCell]?.tries)
+      filters.mapCell = cells.reduce((best, c) =>
+        c.tries - c.hits > best.tries - best.hits ||
+        (c.tries - c.hits === best.tries - best.hits && c.tries > best.tries)
+          ? c
+          : best
+      ).pos;
+    const buttons = cells
+      .map(({ pos, hits, tries }) => {
+        const rate = hits / tries;
+        const label = tries ? hits + ' of ' + tries + ' correct' : 'No attempts';
+        const color = tries ? (rate >= 0.8 ? 'highHit' : rate >= 0.5 ? 'midHit' : 'lowHit') : '';
+        return `<button data-action="mapCell" data-index="${pos}" aria-pressed="${pos === filters.mapCell}" aria-label="${S.spot(pos, count)}, ${label}" class="${color}" ${tries ? '' : 'disabled'}>${tries ? percent(rate) : '–'}</button>`;
+      })
+      .join('');
+    return `<section class="panel mapPanel">
+      <div class="chartHead"><h3>Position map</h3>${options('mapSize', 'Board size', sizes)}</div>
+      <div class="positionGrid" style="--width:${cols}">${buttons}</div>
+      <div class="positionInfo"><p class="fine">Each spot shows how often you recalled it correctly. Based on saved replays of position questions, sequences and Rebuild.</p>
+        <div id="cellDetails" aria-live="polite">${cellDetails(filters.mapCell)}</div>
+      </div>
+    </section>`;
+  }
   function overview(rows) {
     const view = scope(rows, filters.key, filters.mode),
       a = stats(view),
@@ -244,7 +300,7 @@
         const x = stats(view.filter((r) => r.key === k));
         return `<button class="skillMini ${k}" ${showSkill(k)}>${iconFor(k)}<span>${skills[k]}</span><div class="track"><i style="width:${(x.score || 0) * 100}%"></i></div><b>${percent(x.score)}</b></button>`;
       })
-      .join('')}</div></div>`;
+      .join('')}</div></div>${positionPanel(view)}`;
   }
   function skillPlan(key) {
     const hits = db.journal.filter((x) => x.key === key).slice(-24),
@@ -337,6 +393,7 @@
    <p class="fine note">Practice plays six fresh rounds, starting with recent misses. Ranks stay the same.</p></article></div>`;
   }
   Object.assign(S, {
+    selectCell,
     seconds,
     resetReport,
     filters,
@@ -368,6 +425,7 @@
       S.modes[rows[0].mode],
       `<p class="fine">${date(rows[0].time, true)} at ${time(rows[0].time)}</p><div class="smallStats">${metric('Score', percent(a.score))}${metric('Response', seconds(a.speed))}${metric('Perfect', a.perfect + ' / ' + a.n)}</div>
    <div class="historyList">${rows.map(roundRow).join('')}</div>
+   ${rows.at(-1).challenge ? S.challengeButton(rows.at(-1)) : ''}
    ${a.perfect < a.n ? `<button class="primary" data-action="retrySet" data-index="${id}">Practice mistakes ${icon('right', 19)}</button>` : ''}`
     );
   }

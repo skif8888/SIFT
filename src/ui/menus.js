@@ -1,8 +1,9 @@
 ((S) => {
   const { db, icon, board, signals, skills, tile } = S;
   const act = (a, t, c = 'plain') => `<button class="${c}" data-action="${a}">${t}</button>`;
-  const modes = { mixed: 'Mixed', classic: 'Classic', change: 'Changes', ...skills };
+  const modes = { mixed: 'Mixed', classic: 'Classic', restore: 'Rebuild', change: 'Changes', ...skills };
   const modeDesc = {
+    restore: 'Fill the gaps with the pictures you remember.',
     change: 'Find the pictures that change when the board returns.',
     mixed: 'A changing mix of all six skills.',
     sequence: 'Watch a path of lit cards, then repeat it from memory.',
@@ -13,6 +14,37 @@
     swap: 'Trade cards in your head after the scene disappears.',
     hunt: 'Select cards that match a rule, then answer from memory.',
   };
+  const previews = {
+    mixed: [0, 1, 4],
+    classic: [0, 2, 1],
+    restore: [2, 0, 4],
+    change: [1, 6],
+    recall: [1, 0, 2],
+    space: [7, 0],
+    signal: [4, 5],
+    hunt: [0, 8, 7],
+    swap: [2, 4],
+    sequence: [5, 0, 3],
+  };
+  function modePreview(k) {
+    const palette = ['Rose', 'Sky', 'Gold'];
+    const set = previews[k].map((id, i) => {
+      const card = S.sample[id];
+      return tile({ ...card, color: palette[i], cue: k === 'signal' ? card.cue : '' }, i, { mini: true });
+    });
+    return `<div aria-hidden="true" class="modeArt count${set.length}">${set.join('')}</div>`;
+  }
+  function modePicker(mode) {
+    return `<div class="gameChoice">
+      <div class="modePreview">${modePreview(mode)}<div><h3>${modes[mode]}</h3><p class="fine">${modeDesc[mode]}</p></div></div>
+      <div class="modeGrid" role="group" aria-label="Mode">${Object.entries(modes)
+        .map(
+          ([id, name]) =>
+            `<button type="button" class="${id}" data-choice="mode" data-value="${id}" aria-pressed="${mode === id}">${icon(id, 19)}${name}</button>`
+        )
+        .join('')}</div>
+      </div>`;
+  }
   function modal(name, body) {
     const element = document.getElementById('modal');
     element.innerHTML = `<div class="modalTitle"><h2 id="modalName">${name}</h2><button class="tool" aria-label="Close" data-action="close">${icon('x')}</button></div><div class="inside">${body}</div>`;
@@ -20,7 +52,7 @@
     element.scrollTop = 0;
   }
   function slider(k, label, min, max, value, unit = '', pref = false) {
-    return `<div class="slider"><label for="${k}">${label}</label><output for="${k}">${value}${unit}</output><input type="range" min="${min}" max="${max}" step="1" value="${value}" id="${k}" data-${pref ? 'pref' : 'custom'}="${k}" data-unit="${unit}"></div>`;
+    return `<div class="slider"><label for="${k}">${label}</label><output for="${k}">${value}${unit}</output><input type="range" min="${min}" max="${max}" step="1" value="${value}" style="--pct:${(100 * (value - min)) / (max - min)}%" id="${k}" data-${pref ? 'pref' : 'custom'}="${k}" data-unit="${unit}"></div>`;
   }
   function switcher(k, label, value, custom = false) {
     return `<label class="switch"><span>${label}</span><input type="checkbox" ${value ? 'checked' : ''} data-${custom ? 'custom' : 'pref'}="${k}"><i></i></label>`;
@@ -36,13 +68,13 @@
     modal(
       'Custom game',
       `<form id="customForm" method="dialog">
-  <h3>Mode</h3>${choice('mode', Object.keys(modes), Object.values(modes), 'wrap')}
-  <p class="fine">${modeDesc[m]}</p>
+  ${modePicker(m)}
+  <div class="customSetup">
   <h3>Cards</h3>${choice('count', S.scenes)}
   ${slider('study', 'Study time', 2, 30, c.study, 's')}${slider('answer', 'Answer time', 3, 30, c.answer, 's')}${slider('rounds', 'Rounds', 1, 24, c.rounds)}
   <details ${expanded ? 'open' : ''}><summary>Advanced ${icon('down', 18)}</summary>
   <h3>Question difficulty</h3>${choice('depth', [1, 2, 3], ['Basic', 'Varied', 'Complex'])}
-  ${m === 'change' ? '<p class="fine">Harder boards change up to three pictures and use similar objects.</p>' : `<div class="pair"><span>Questions per scene</span>${choice('questions', [1, 2])}</div>`}
+  ${m === 'restore' ? '<p class="fine">Fill 2, 3 or up to 5 gaps. Varied and Complex add one extra picture.</p>' : m === 'change' ? '<p class="fine">Harder boards change up to three pictures and use similar objects.</p>' : `<div class="pair"><span>Questions per scene</span>${choice('questions', [1, 2])}</div>`}
   ${swap ? `<div class="pair"><span>Swaps per turn</span>${choice('swaps', [1, 2])}</div>` : ''}
   ${hunt ? switcher('hidden', 'Reveal the Schulte rule after hiding', c.hidden, true) : ''}
   ${['mixed', 'sequence'].includes(m) ? slider('steps', 'Sequence length', 2, Math.min(8, c.count), Math.min(c.steps, c.count)) + switcher('reverse', 'Reverse order', c.reverse, true) : ''}
@@ -58,8 +90,8 @@
   ${['signal', 'mixed', 'classic'].includes(m) ? '<p class="fine">Signals always uses at least one effect.</p>' : ''}`
   }
   </details>
-  <p class="fine footerNote">Practice with all 48 cards. Ranks stay the same.</p>
-  <div class="modalFoot">${act('defaults', 'Reset')}${act('practice', 'Start game ' + icon('right'), 'primary')}</div>
+  </div>
+  <div class="modalFoot"><p class="fine">${icon('share', 17)}Challenge a friend after you play.</p>${act('defaults', 'Reset')}${act('practice', 'Start game ' + icon('right'), 'primary')}</div>
   </form>`
     );
   }
@@ -80,6 +112,8 @@
   <div>${board([null, null, null, null], { kind: 'pathDemo', order: [1, 3, 2] })}<div><h3>Sequence</h3><p>Watch the order of the lights. Tap the spots in order or backwards, as shown. Backspace undoes a step.</p></div></div>
   </div>
   <details><summary>Spot the change ${icon('down', 18)}</summary><p>Study the pictures. When the board returns, pick the ones that changed. The colors and effects stay put. Try it in Custom game or unlock it in Recall at level 14.</p></details>
+  <details><summary>Rebuild ${icon('down', 18)}</summary><p>Remember the pictures and their positions. Tap a picture to fill the gold spot, or drag it to a gap. Tap a filled spot to change it. You earn credit for each correct spot. Rebuild opens at level 15 or right away in Custom game.</p></details>
+  <details><summary>Challenge a friend ${icon('down', 18)}</summary><p>Finish any Custom game and choose Challenge a friend. Send the copied link for the same boards and timers. It includes your scores and game settings. You can copy it again from Progress under History.</p></details>
   <details><summary>Scoring ${icon('down', 18)}</summary><p>Each perfect adaptive round earns 3 XP. Half credit or more earns 1 XP. A visible Schulte search and the follow-up questions each count for half. Extra marks reduce your score.</p><p>Two fast wins or three steady wins in the last four rounds can raise a skill’s rank. Each skill adjusts separately.</p></details>
   <details><summary>Seven visual effects ${icon('down', 18)}</summary>${cueList()}</details>
   <details><summary>Keyboard shortcuts ${icon('down', 18)}</summary><p>Space or Enter starts, hides or confirms. Use 1–9 for displayed choices or grid spots. For counts, type the answer. Use the arrow keys to move around a grid and Esc to pause.</p></details>
@@ -137,5 +171,15 @@
    ${act('test', 'Start benchmark ' + icon('right'), 'primary')}</div>`
     );
   }
-  Object.assign(S, { act, modal, custom, help, settings, confirmReset, benchmarkInfo });
+  Object.assign(S, {
+    act,
+    modal,
+    custom,
+    help,
+    settings,
+    confirmReset,
+    benchmarkInfo,
+    modePreview,
+    modeNames: modes,
+  });
 })(Game);

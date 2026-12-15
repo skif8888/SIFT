@@ -1044,3 +1044,122 @@ button.breakRow:hover {
     transform: translateY(-2px);
   }
 }
+
+/* Direct location attempts in the retained replays, grouped by the original grid. */
+.mapPanel {
+  display: grid;
+  margin-top: 18px;
+  grid-template-columns: minmax(230px, 0.75fr) 1fr;
+  align-items: center;
+  gap: 18px clamp(22px, 6vw, 88px);
+}
+.mapPanel .chartHead {
+  grid-column: 1/-1;
+}
+.positionGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--width), minmax(0, 1fr));
+  width: min(100%, calc(var(--width) * 84px));
+  justify-self: center;
+  gap: 8px;
+}
+.positionGrid button {
+  aspect-ratio: 1.28;
+  background: #3a3359;
+  color: #928bad;
+  border-radius: 14px;
+  font-size: clamp(14px, 1.8vw, 20px);
+}
+.positionGrid button:not(:disabled) {
+  background: var(--rate);
+  color: var(--ink);
+  box-shadow: 0 3px color-mix(in srgb, var(--rate) 54%, #151026);
+}
+.positionGrid button.lowHit {
+  --rate: #ff9da7;
+}
+.positionGrid button.midHit {
+  --rate: #ffd278;
+}
+.positionGrid button.highHit {
+  --rate: #7ce6c5;
+}
+.positionGrid button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px #282140,
+    0 0 0 4px var(--paper);
+}
+.positionGrid button:enabled:hover {
+  filter: brightness(1.13);
+}
+.positionInfo {
+  max-width: 405px;
+}
+.positionInfo p {
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+#cellDetails {
+  margin-top: 20px;
+}
+#cellDetails h3 {
+  font-size: 21px;
+}
+.placeStats {
+  margin-top: 4px;
+}
+.placeStats strong {
+  color: var(--paper);
+}
+.positionActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.positionActions .small {
+  width: auto;
+  padding-inline: 14px;
+  gap: 8px;
+}
+.positionActions .small:last-child {
+  color: #bcf9e5;
+  background: #344e5c;
+}
+.positionActions .small:last-child:hover {
+  background: #3c6369;
+}
+@media (max-width: 715px) {
+  .mapPanel {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .positionInfo {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    justify-self: center;
+    width: 100%;
+    text-align: center;
+  }
+  #cellDetails {
+    margin-top: 0;
+  }
+  .positionActions {
+    justify-content: center;
+    gap: 8px;
+  }
+  .positionActions .small {
+    padding: 8px 11px;
+    font-size: 14px;
+  }
+  .positionGrid button {
+    font-size: clamp(12px, 4vw, 16px);
+    border-radius: 11px;
+    aspect-ratio: 1.04;
+  }
+  .positionGrid {
+    width: min(100%, calc(var(--width) * 72px));
+  }
+}

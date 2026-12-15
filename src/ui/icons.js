@@ -1,5 +1,13 @@
 ((S) => {
   const paths = {
+    restore:
+      '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="14.5" y="2.5" width="7" height="7" rx="1.5" transform="rotate(18 18 6)" fill="currentColor"/>',
+    mixed:
+      '<path d="M3 5h2.5c5.5 0 7.5 14 13 14H21m-4-4 4 4-4 3M3 19h2.5Q8 19 10 15m4-6q2-4 4.5-4H21m-4-3 4 3-4 4"/>',
+    classic: '<path d="M12 3 21 8v8l-9 5-9-5V8zm0 10 9-5m-9 5L3 8m9 5v8"/>',
+    change: '<circle cx="7" cy="8" r="4"/><path d="M11 15l5-6 6 6-6 6zM3 15v4h4M16 3h4v4"/>',
+    share:
+      '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',
     copy: '<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 2"/>',
     play: '<path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z" fill="currentColor" stroke="none"/>',
     right: '<path d="M4 12h16m-7-7 7 7-7 7"/>',

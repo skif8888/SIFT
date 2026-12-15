@@ -1,6 +1,6 @@
 # <img src="assets/icons/favicon-512.png" alt="" width="34" height="34"> SIFT
 
-**[Play SIFT in your browser](https://skif8888.github.io/SIFT/)**   |   [Daily challenge](https://skif8888.github.io/SIFT/#daily)
+**[Play SIFT in your browser](https://skif8888.github.io/SIFT/)**   |   [Try Rebuild](https://skif8888.github.io/SIFT/#rebuild)   |   [Daily challenge](https://skif8888.github.io/SIFT/#daily)
 
 SIFT stands for **Spatial Inference and Feature Tracking**. It's an open-source working memory game from Project Chimera. Study a board of cards. When it disappears, you find out which details you need.
 
@@ -52,7 +52,15 @@ Choose **Play** for an untimed first round with four cards. Tap **Ready** to hid
 
 **Custom game** lets you try all six skills and all 48 cards right away. Choose a board size from 4 to 25 cards, set the timers or open **Advanced** to change the questions and effects.
 
+**Rebuild** takes pictures off the board. Tap a picture to fill the gold spot or drag it to any gap. Each correct placement counts, even if time runs out. Harder rounds add an extra picture that was never on the board. [Try three practice boards](https://skif8888.github.io/SIFT/#rebuild), choose **Custom game → Rebuild** or reach level 15 in adaptive play.
+
 **Spot the change** brings the board back with up to three different pictures. The card colors and effects stay put. Mark the new pictures, then switch between **Original** and **Changed** to see what you missed. Each correct spot earns an equal share of the score. Try **Custom game → Changes** or reach level 14 in adaptive play.
+
+### Challenge a friend
+
+Finish a **Custom game** and choose **Challenge a friend**. Send the link to give someone the same boards, questions and timers. They can compare scores and send their result back. You can also find the link later under **Progress → History**.
+
+The link contains the game settings, a seed to recreate the boards and your round scores. Your answers and save stay on your device. Scores are shared on trust.
 
 ### Daily challenge
 
@@ -63,6 +71,7 @@ Finish a round and the game saves it in this browser. Come back the same day to 
 ### Progress and practice
 
 - **Progress → Overview** tracks scores, response times and board sizes. Tap a point to review the board or see the rounds behind a grouped score.
+- **Position map** appears in Overview when you have saved replays of position questions, sequences or Rebuild. Pick a board size and tap a spot to see your record, review a miss or practice on four fresh boards.
 - **Skills** breaks down results by question type. Pick a question to revisit a miss or practice on six fresh boards.
 - **History** lets you replay recent rounds, filter mistakes and export results as CSV.
 - **Benchmark** gives you 12 rounds, two per skill. The layouts change while the question types and time limits stay the same.
@@ -88,10 +97,10 @@ Use a mouse, touch or keyboard.
 | Key | Action |
 | --- | --- |
 | Space or Enter | Start, hide the board or confirm |
-| 1–9 | Choose a numbered answer or a spot on a small board |
+| 1–9 | Choose an answer, a spot on a small board or a numbered picture in Rebuild |
 | Arrow keys, then Space | Move and select on a larger board |
-| Backspace | Undo the last step in a sequence |
-| Escape | Pause. Resume with fresh cards at the same difficulty. The daily challenge restarts the same board. |
+| Backspace | Undo the last move in Sequence or Rebuild |
+| Escape | Pause. Daily and Custom games restart the same board. Other modes resume with fresh cards at the same difficulty. |
 
 SIFT saves progress in your browser after each round when storage is available. It keeps up to 2,400 rounds and replays for the latest 240.
 

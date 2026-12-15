@@ -36,6 +36,14 @@
       reverse: k === 'sequence' && !!o.reverse,
       hidden: k === 'hunt' && !!o.hidden,
       practice: !!o.practice,
+      ...(o.practice &&
+      k === 'space' &&
+      o.target === 'restore' &&
+      Number.isInteger(o.preferSpot) &&
+      o.preferSpot >= 0 &&
+      o.preferSpot < n
+        ? { preferSpot: o.preferSpot }
+        : {}),
       focus: k === 'signal' && cues.includes(o.focus) ? o.focus : null,
       target: known(S.topics, o.target) ? o.target : undefined,
       first,
@@ -50,12 +58,27 @@
       kind: known(S.topics, r.prev?.kind) ? r.prev.kind : undefined,
       rule: S.rules.some((x) => x.key === r.prev?.rule) ? r.prev.rule : undefined,
     };
+    const isLayout = key === 'space' && opts.target === 'restore' && opts.questions === 1;
+    function cleanAnswer(v) {
+      if (!Array.isArray(v)) return clampInt(v, 0, 5, null);
+      if (!isLayout) return indices(v, n);
+      // Placement is positional. Never close gaps left by a timeout or a bad import.
+      const length = S.holeCount(n, opts.depth);
+      const taken = new Set();
+      return S.seq(length).map((i) => {
+        const x = v[i];
+        if (!Number.isInteger(x) || x < 0 || x >= length + Number(opts.depth > 1) || taken.has(x))
+          return null;
+        taken.add(x);
+        return x;
+      });
+    }
     return {
       seed: clampInt(r.seed, 0, 4294967295),
       opts,
       prev,
       mark: indices(r.mark, n),
-      answers: r.answers.map((v) => (Array.isArray(v) ? indices(v, n) : clampInt(v, 0, 5, null))),
+      answers: r.answers.map(cleanAnswer),
     };
   }
   function cleanJournal(v, legacy = false) {
@@ -87,6 +110,13 @@
           score: ratio(r.score),
           ms: clampInt(r.ms, 0, 7200000),
           mode: legacy ? 'play' : r.mode,
+          ...(!legacy &&
+          r.mode === 'custom' &&
+          r.number === r.total &&
+          r.challenge &&
+          S.parseMatch?.(r.challenge)?.options.rounds === r.total
+            ? { challenge: r.challenge }
+            : {}),
           ...(!legacy && r.mode === 'daily' && S.validDay(r.day) ? { day: r.day } : {}),
           session: legacy ? 0 : clampInt(r.session, 0, Number.MAX_SAFE_INTEGER),
           number: clampInt(r.number, 1, 30),
@@ -136,6 +166,8 @@
       ),
     };
     const journal = S.db.journal;
+    if (g.match && entry.number === g.total)
+      entry.challenge = S.matchCode(g.match, [...g.results.map((r) => r.entry.score), entry.score]);
     journal.push(entry);
     if (journal.length > replayLimit) delete journal[journal.length - replayLimit - 1].replay;
     if (journal.length > logLimit) journal.splice(0, journal.length - logLimit);

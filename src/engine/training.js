@@ -4,6 +4,7 @@
     howMany: 'Counting groups',
     absent: 'Finding missing cards',
     change: 'Spotting changed pictures',
+    restore: 'Rebuilding the board',
     compare: 'Real-world size',
     semantic: 'Counting by property',
     threshold: 'Comparing counts',
@@ -144,6 +145,7 @@
       12: ['hunt'],
       13: ['swap'],
       14: ['change'],
+      15: ['restore'],
     }[level] || ['signal'];
     return S.seq(3).map((i) => {
       const mode = modes[i % modes.length];
@@ -154,6 +156,7 @@
           mode,
           count: level === 1 ? [4, 4, 6][i] : level === 13 ? 9 : [4, 6, 9][i],
           steps: i + 2,
+          depth: level === 15 ? i + 1 : 2,
           questions: level === 11 ? 2 : 1,
           hidden: level === 12,
           swaps: level === 13 ? 2 : 1,
@@ -166,6 +169,7 @@
         if (i === 0) opts.focus = cue;
         else opts.target = i === 1 ? 'whichCue' : 'signal';
       }
+      if (mode === 'restore' && i === 0) opts.showLesson = true;
       return opts;
     });
   }

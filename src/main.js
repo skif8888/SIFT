@@ -39,6 +39,8 @@
     tip = setTimeout(() => (toast.hidden = true), 3200);
   }
   function stop() {
+    g.placement?.close();
+    g.placement = null;
     epoch++;
     cancelAnimationFrame(raf);
     raf = 0;
@@ -103,8 +105,9 @@
     tab = k;
     paint('progress', S.progress());
   }
-  function start(mode = 'play', plan = [], daily = null) {
+  function start(mode = 'play', plan = [], daily = null, invite = null) {
     if (modal.open) modal.close();
+    const match = mode === 'custom' ? invite || S.matchPlan(db.custom, randomSeed()) : null;
     const total = daily
       ? S.dailySkills.length
       : mode === 'play'
@@ -113,10 +116,7 @@
           ? 12
           : mode === 'focus'
             ? plan.length
-            : db.custom.rounds;
-    const seq = [];
-    if (mode === 'custom' && db.custom.mode === 'mixed')
-      while (seq.length < total) seq.push(...S.shuffle(Object.keys(S.skills)));
+            : match.rounds.length;
     g = {
       id: daily?.rows[0]?.session || Date.now() * 256 + (randomSeed() % 256),
       day: daily?.day,
@@ -124,7 +124,7 @@
       plan,
       total,
       custom: mode !== 'play',
-      seq,
+      match,
       results: daily?.results || [],
       prev: {},
       trained: new Set(),
@@ -182,6 +182,9 @@
     if (g.mode === 'daily') {
       g.prev = {};
       g.scene = S.dailyScene(g.day, i);
+    } else if (g.match) {
+      const { spec, seed } = g.match.rounds[i];
+      g.scene = S.deal(spec, seed, g.prev);
     } else {
       const spec = restart
         ? g.scene.opts
@@ -189,9 +192,7 @@
           ? S.benchmark(i)
           : g.mode === 'focus'
             ? g.plan[i]
-            : g.mode === 'custom'
-              ? S.practice(db.custom, i, g.seq)
-              : S.adaptive(db.player);
+            : S.adaptive(db.player);
       g.scene = S.deal(spec, randomSeed(), g.prev);
     }
     const opts = g.scene.opts;
@@ -202,12 +203,16 @@
     g.selected = new Set();
     g.turn = 0;
     const intro =
+      opts.showLesson ||
       opts.focus ||
+      (opts.target === 'restore' &&
+        !g.trained.has('restore') &&
+        !db.journal.some((row) => row.items.some((x) => x.kind === 'restore'))) ||
       (['hunt', 'swap', 'sequence'].includes(opts.key) &&
         !g.trained.has(opts.key) &&
         (g.custom || !db.player.skills[opts.key].attempts));
     if (!restart && intro) {
-      g.trained.add(opts.key);
+      g.trained.add(opts.target === 'restore' ? 'restore' : opts.key);
       paint('lesson', S.lesson(g), 180);
     } else study();
   }
@@ -259,7 +264,17 @@
     g.selected = new Set();
     g.digits = '';
     paint('ask', S.ask(g), 155);
-    clock(g.scene.opts.answer, () => answer(g.selected.size ? [...g.selected] : null, true));
+    const question = g.scene.questions[g.answers.length];
+    if (question.format === 'layout')
+      g.placement = S.bindPlacement(root, question, () => {
+        const now = performance.now();
+        return state === 'ask' && now >= lock && (!endAt || now < endAt);
+      });
+    clock(g.scene.opts.answer, () => answer(selection(), true));
+  }
+
+  function selection() {
+    return g.placement ? g.placement.answer : g.selected.size ? [...g.selected] : null;
   }
 
   function orderPick(el, i) {
@@ -311,7 +326,7 @@
   function answer(given, expired = false) {
     if (state !== 'ask') return;
     if (!expired && endAt && performance.now() >= endAt) {
-      answer(g.selected.size ? [...g.selected] : null, true);
+      answer(selection(), true);
       return;
     }
     g.answers.push({
@@ -453,21 +468,39 @@
     if (modal.open) modal.close();
   }
   function redraw() {
+    const focused = modal.querySelector(':focus');
+    const target = focused?.dataset.choice;
     const open = modal.querySelector('details')?.open,
       scroll = modal.scrollTop;
     S.custom(open);
     modal.scrollTop = scroll;
+    if (target)
+      modal
+        .querySelector('[data-choice="' + target + '"][aria-pressed="true"]')
+        ?.focus({ preventScroll: true });
   }
   const actions = {
     home,
     start: () => start(),
-    again: () => (g.mode === 'daily' ? start() : start(g.mode, g.plan)),
+    again: () =>
+      g.mode === 'daily' ? start() : start(g.mode, g.plan, null, g.match?.scores ? g.match : null),
+    acceptChallenge: () => {
+      const invite = S.parseMatch(location.hash);
+      if (invite) start('custom', [], null, invite);
+      else say('This challenge link is incomplete.');
+    },
+    shareChallenge: (b, i) => S.copyChallenge(b, db.journal[i]),
     daily: () => S.dailyInfo(),
     runDaily,
     copyDaily,
     unlocks: () => progress('unlocks'),
     preview: (b, i) => start('focus', S.previewPlan(i)),
     chartPoint: (b, i) => S.chartPoint(i, openRecord),
+    positionDrill: (b, i) => {
+      const plan = S.positionPlan(Number(b.dataset.size), i);
+      if (plan.length) start('focus', plan);
+    },
+    mapCell: (b, i) => S.selectCell(i),
     practicePoint: (b, i) => focused(S.pointRows(i)),
     practice: () => start('custom'),
     benchmark: S.benchmarkInfo,
@@ -486,7 +519,8 @@
     watch: () => {
       const rec = g.results[g.review ?? g.results.length - 1];
       stop();
-      S.watchBoard(root, rec.scene);
+      const question = rec.scene.questions[g.feedbackIndex];
+      S.watchBoard(root, rec.scene, question?.format === 'order' ? question.answer : null);
     },
     exportStats: () => S.downloadCSV(),
     returnReview,
@@ -514,7 +548,7 @@
     pick: toggle,
     place: (b, i) => answer([i]),
     answer: (b, i) => answer(g.scene.questions[g.answers.length].options[i]),
-    submit: () => answer([...g.selected]),
+    submit: () => answer(g.placement ? g.placement.answer : [...g.selected]),
     progress: () => progress(),
     audio: sound,
     settings: S.settings,
@@ -636,7 +670,13 @@
     if (!k) return;
     const obj = el.dataset.custom ? db.custom : db.options;
     obj[k] = el.type === 'checkbox' ? el.checked : Number(el.value);
-    if (el.type === 'range') el.previousElementSibling.textContent = el.value + (el.dataset.unit || '');
+    if (el.type === 'range') {
+      el.previousElementSibling.textContent = el.value + (el.dataset.unit || '');
+      el.style.setProperty(
+        '--pct',
+        (100 * (Number(el.value) - Number(el.min))) / (Number(el.max) - Number(el.min)) + '%'
+      );
+    }
     options();
     S.save();
     if (k === 'sound') {
@@ -685,6 +725,10 @@
     }
     if (e.repeat || performance.now() < lock) return;
     if (e.target instanceof HTMLSelectElement) return;
+    if (state === 'ask' && g.placement) {
+      g.placement.key(e);
+      return;
+    }
     if (e.key === 'Backspace') {
       if (state === 'ask' && g.scene.questions[g.answers.length].format === 'order') {
         e.preventDefault();
@@ -751,9 +795,15 @@
     });
   root.addEventListener('change', (e) => {
     if (e.target.dataset.scope) {
+      const scroll = window.scrollY;
       S.filters[e.target.dataset.scope] = e.target.value;
+      if (e.target.dataset.scope === 'mapSize') S.filters.mapCell = null;
       S.filters.page = 0;
       progress(tab, false);
+      if (e.target.dataset.scope === 'mapSize') {
+        window.scrollTo(0, scroll);
+        root.querySelector('[data-scope=mapSize]')?.focus({ preventScroll: true });
+      }
     }
   });
   document.addEventListener('visibilitychange', () => {
@@ -763,5 +813,19 @@
   window.addEventListener('pagehide', pause);
   options();
   home();
-  if (location.hash === '#daily') S.dailyInfo();
+  function openLink() {
+    if (state !== 'home') return;
+    if (location.hash === '#daily') S.dailyInfo();
+    else if (location.hash === '#rebuild') start('focus', S.previewPlan(15));
+    else if (location.hash.startsWith('#match=')) {
+      const invite = S.parseMatch(location.hash);
+      if (invite) S.friendInfo(invite);
+      else {
+        if (modal.open) modal.close();
+        say('This challenge link is incomplete or outdated.');
+      }
+    }
+  }
+  window.addEventListener('hashchange', openLink);
+  openLink();
 })(Game);

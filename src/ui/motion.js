@@ -1,7 +1,7 @@
 ((S) => {
   const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   // Replays replace just the evidence board. Navigating away cancels the animation.
-  async function watchBoard(root, scene) {
+  async function watchBoard(root, scene, solution) {
     const area = root.querySelector('.evidence'),
       box = area?.querySelector('.gridBox'),
       button = area?.querySelector('[data-action=watch]');
@@ -19,7 +19,7 @@
     try {
       if (scene.path) {
         box.classList.add('pathway');
-        const order = scene.path;
+        const order = solution || scene.path;
         for (const [i, idx] of order.entries()) {
           if (!stillHere()) return;
           const tile = tiles[idx];

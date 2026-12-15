@@ -16,7 +16,10 @@
     const scan = scene.rule && !scene.opts.hidden ? grade(scene.matches, marked, n) : null;
     const recall = scene.questions.map((q, i) => {
       const given = answers[i]?.given;
-      if (q.format === 'order') return q.answer.filter((v, j) => v === given?.[j]).length / q.answer.length;
+      if (q.format === 'order' || q.format === 'layout') {
+        if (!Array.isArray(given) || given.length > q.answer.length) return 0;
+        return q.answer.filter((v, j) => v === given[j]).length / q.answer.length;
+      }
       // The change task limits picks to the number of replacements. Each correct spot is one share.
       if (q.kind === 'change') {
         if (!Array.isArray(given) || given.length > q.answer.length) return 0;

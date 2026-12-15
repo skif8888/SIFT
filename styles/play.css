@@ -261,12 +261,22 @@
 .feedback {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  grid-template-areas: 'hd art' 'gain art' 'tabs art' 'info art' 'foot art';
+  grid-template-areas: 'summary art';
   gap: 0 54px;
   width: min(100%, 900px);
   align-items: center;
   margin: auto;
   padding-block: 34px;
+}
+.responseStack {
+  grid-area: summary;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.responseStack .footNext {
+  width: 100%;
 }
 .feedback .evidence {
   grid-area: art;
@@ -507,6 +517,9 @@ dialog::backdrop {
     padding: 16px 0 12px;
     max-width: 420px;
     align-content: center;
+  }
+  .responseStack {
+    display: contents;
   }
   .feedback .outcome {
     justify-content: center;
@@ -852,5 +865,117 @@ body:has(dialog[open]) #root.home * {
   }
   .game .task.study h2 {
     font-size: 21px;
+  }
+}
+
+/* Review the two paths at the same scale, even for an incomplete eight-step answer. */
+.sequenceTrace {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: min(100%, calc(64px + 55px * var(--steps)));
+}
+.traceLine {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 56px repeat(var(--steps), minmax(0, 1fr));
+  gap: 5px;
+  color: var(--mint);
+  font-size: 14px;
+  text-align: left;
+}
+.traceLine + .traceLine {
+  color: var(--sub);
+}
+.traceLine span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #def6e9;
+  border-radius: 20%;
+  color: var(--ink);
+  box-shadow: 0 2px #6aa99d;
+}
+.traceLine img {
+  width: 86%;
+  height: 86%;
+}
+.traceLine span.missed {
+  background: #ffcbcb;
+  box-shadow: 0 2px #b66472;
+}
+.traceLine span svg {
+  color: var(--ink);
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  background: var(--red);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--bg);
+}
+.pictureCheck {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+  padding-block: 4px;
+}
+.pictureCheck > div {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 14px;
+  color: var(--mint);
+  background: #244244;
+}
+.pictureCheck > div + div {
+  background: #472b46;
+  color: #ffafb4;
+}
+.pictureCheck b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16px;
+}
+.pictureCheck img {
+  width: 34px;
+}
+@media (max-width: 875px) {
+  .pictureCheck > div {
+    padding: 6px 9px;
+    gap: 4px;
+  }
+  .pictureCheck img {
+    width: 26px;
+  }
+  .pictureCheck b {
+    font-size: 14px;
+  }
+}
+@media (max-width: 700px) {
+  .sequenceTrace {
+    max-width: min(100%, calc(54px + 40px * var(--steps)));
+  }
+  .traceLine {
+    grid-template-columns: 46px repeat(var(--steps), minmax(0, 1fr));
+    font-size: 12px;
+  }
+  .feedback .answerInfo {
+    min-width: 0;
+    width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .pictureCheck {
+    gap: 6px;
+  }
+  .pictureCheck b {
+    font-size: 13px;
+  }
+  .pictureCheck > div {
+    padding: 5px 6px;
   }
 }

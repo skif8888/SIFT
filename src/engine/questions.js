@@ -47,6 +47,32 @@
     focus: indices,
     why: explanation,
   });
+  const holeCount = (n, depth) => Math.min(n - 1, [2, 3, 5][depth - 1]);
+  function restoration(before, depth, mix, preferred) {
+    const n = before.length;
+    // Include a practice spot without rerolling the seed or changing the rest of the board.
+    const holes = mix(seq(n)).slice(0, holeCount(n, depth));
+    if (Number.isInteger(preferred) && preferred >= 0 && preferred < n && !holes.includes(preferred)) {
+      holes[0] = preferred;
+    }
+    holes.sort((a, b) => a - b);
+    // Keep only the pictures in the tray. Card colors and effects must not give away a spot.
+    const pictures = holes.map((i) => S.cards.find((card) => card.id === before[i].id));
+    if (depth > 1) {
+      const unused = mix(S.cards.filter((card) => !before.some((o) => o.id === card.id)));
+      const lure = depth === 3 && unused.find((card) => pictures.some((p) => p.group === card.group));
+      pictures.push(lure || unused[0]);
+    }
+    const tray = mix(pictures);
+    return {
+      kind: 'restore',
+      format: 'layout',
+      text: 'Put the pictures back',
+      focus: holes,
+      tray,
+      answer: holes.map((i) => tray.findIndex((picture) => picture.id === before[i].id)),
+    };
+  }
   function generate(opts, seed, previous = {}) {
     const rng = seeded(seed),
       pick = (a) => a[Math.floor(rng() * a.length)],
@@ -102,6 +128,10 @@
     const questions = [],
       scene = { seed, opts, before, after, swaps, moved, rule, matches, questions };
     // This opt-in branch keeps older saved seeds on their original question stream.
+    if (key === 'space' && opts.target === 'restore' && opts.questions === 1) {
+      questions.push(restoration(before, depth, mix, opts.practice ? opts.preferSpot : undefined));
+      return scene;
+    }
     if (key === 'recall' && opts.target === 'change' && opts.questions === 1 && !opts.first) {
       const amount = Math.min(depth, n < 6 ? 1 : n < 12 ? 2 : 3);
       const positions = mix(ids)
@@ -664,5 +694,5 @@
     }
     return scene;
   }
-  Object.assign(S, { seq, geometry, spot, colors, seeded, shuffle, near, generate, title, list });
+  Object.assign(S, { seq, geometry, spot, colors, seeded, shuffle, near, generate, title, list, holeCount });
 })(Game);

@@ -42,6 +42,7 @@
     'Hidden search',
     'Double swaps',
     'Spot the change',
+    'Rebuild',
   ];
   const gates = { recall: 1, space: 1, signal: 2, hunt: 3, swap: 5, sequence: 6 };
   const cueAt = [2, 4, 6, 7, 8, 9, 10];
@@ -118,8 +119,11 @@
     const answer = Math.round(clamp(14 - rank * 0.48 + l.assist + count * 0.13, 6, 23));
     const first = p.rounds === 0;
     const due = p.revisit.find((x) => x.key === key && x.due <= p.rounds)?.kind;
-    const target =
-      due || (key === 'recall' && level >= 14 && !first && l.attempts % 4 === 0 ? 'change' : undefined);
+    let target = due;
+    if (!target && !first && l.attempts % 4 === 0) {
+      if (key === 'recall' && level >= 14) target = 'change';
+      if (key === 'space' && level >= 15) target = 'restore';
+    }
     const steps = Math.min(count, 2 + Math.floor((rank + 1) / 2), 8);
     return {
       key,
@@ -135,7 +139,7 @@
       target,
       steps,
       reverse: key === 'sequence' && rank >= 5 && rng() < 0.35,
-      answer: first ? 0 : answer,
+      answer: first ? 0 : target === 'restore' ? Math.max(14, answer) : answer,
       depth: rank >= 7 ? 3 : rank >= 3 ? 2 : 1,
       swaps: key === 'swap' ? (level >= 13 && rank >= 8 ? 2 : 1) : 0,
       hidden: key === 'hunt' && target !== 'scan' && level >= 12 && rank >= 6 && rng() < 0.35,
@@ -152,7 +156,7 @@
                 : [],
       pool: Math.min(48, 16 + (level - 1) * 8),
       questions:
-        target === 'change'
+        target === 'change' || target === 'restore'
           ? 1
           : target === 'serial' || (level >= 11 && rank >= (key === 'sequence' ? 8 : 5) && rng() < 0.55)
             ? 2
@@ -161,8 +165,10 @@
     };
   }
   function practice(opt, i, sequence, rng = Math.random) {
-    if (opt.mode === 'change')
-      return { ...practice({ ...opt, mode: 'recall', questions: 1 }, i, sequence, rng), target: 'change' };
+    if (opt.mode === 'change' || opt.mode === 'restore') {
+      const mode = opt.mode === 'restore' ? 'space' : 'recall';
+      return { ...practice({ ...opt, mode, questions: 1 }, i, sequence, rng), target: opt.mode };
+    }
     const key =
       opt.mode === 'classic'
         ? i % 2
