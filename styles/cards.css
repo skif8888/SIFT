@@ -259,8 +259,7 @@
 }
 .twinkle,
 .bubbles,
-.lightning,
-.satellite {
+.lightning {
   transform-origin: 50% 43%;
 }
 .twinkle {
@@ -282,12 +281,39 @@
     transform: translateY(-9px);
   }
 }
+/* Reserve room for the orbit without moving the label below the illustration. */
+.tile .art:has(+ .fx.orbit) {
+  max-width: 55%;
+  object-fit: contain;
+}
+.tile .art:has(+ .fx.orbit + .tileName) {
+  max-width: 49%;
+  top: -4%;
+}
+.tile .fx.orbit {
+  top: 7%;
+}
+.tile .fx.orbit:has(+ .tileName) {
+  top: -4%;
+}
+.high .board:not(.sample) .fx.orbit {
+  translate: 0 -5%;
+}
+.high .board:not(.sample) .art:has(+ .fx.orbit + .tileName) {
+  max-width: 44%;
+}
+.high .board:not(.sample) .fx.orbit:has(+ .tileName) {
+  scale: 0.85;
+  transform-origin: 50% 43%;
+}
 .satellite {
-  animation: orbit 5.2s linear infinite;
+  offset-anchor: 0 0;
+  offset-rotate: 0deg;
+  animation: orbit 3.2s linear infinite;
 }
 @keyframes orbit {
   to {
-    transform: rotate(360deg);
+    offset-distance: 100%;
   }
 }
 .heat path {

@@ -1,5 +1,7 @@
 ((S) => {
   const { icon, path, geometry } = S;
+  // The track and the satellite share one curve. Its origin is also the resting point.
+  const orbitPath = 'M0 0 A41 28 0 1 1 -82 0 A41 28 0 1 1 0 0 Z';
   const shapes = {
     // Each ripple has its own silhouette, including when motion is turned off.
     wave: `<g class="waves">${[
@@ -18,7 +20,13 @@
     </g>`,
     star: `<g class="twinkle"><path d="M19 11Q20 23 30 24Q20 25 19 36Q18 25 8 24Q18 23 19 11ZM82 48Q83 58 92 59Q83 60 82 71Q81 60 72 59Q81 58 82 48Z" fill="#fff5a4" stroke-width="1.8"/><path d="M80 13V24M75 18H86" stroke-width="3"/></g>`,
     bubble: `<g class="bubbles" fill="#b9f4ff" stroke-width="1.9"><circle cx="14" cy="48" r="6"/><circle cx="21" cy="30" r="4"/><circle cx="82" cy="24" r="7"/><circle cx="88" cy="41" r="3.7"/></g>`,
-    orbit: `<g class="satellite"><ellipse cx="50" cy="43" rx="45" ry="17" transform="rotate(-30 50 43)" fill="none" stroke-width="2.1" stroke-dasharray="7 4"/><circle cx="85" cy="15" r="6" fill="#ff885a" stroke-width="2"/></g>`,
+    orbit: `<g transform="rotate(-18 50 43) translate(91 43)">
+      <path d="${orbitPath}" pathLength="216" stroke-width="2.2" stroke-dasharray="6 6"/>
+      <g class="satellite" style="offset-path:path('${orbitPath}')">
+        <circle r="5.9" stroke="#3a2247" fill="#ff8a40" stroke-width="2.5"/>
+        <circle cx="-1.6" cy="-2" r="2" fill="#fff1a7" stroke="none"/>
+      </g>
+    </g>`,
     heat: `<g class="heat">${[0, 1, 2].map((i) => `<path d="M${38 + i * 12} 22q4-5 0-9t0-9" style="--i:${i}"/>`).join('')}</g>`,
     bolt: `<g class="lightning" stroke-width="2" fill="#fff460"><path d="M18 22L5 43H14L11 56L26 35H16L22 22ZM84 29L73 50H81L78 62L95 40H85L90 29Z"/></g>`,
   };
