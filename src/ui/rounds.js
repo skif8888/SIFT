@@ -316,6 +316,7 @@
     <div class="answerInfo"><p>${q.text} ${q.ruleText || ''}</p>
     ${comparison || `<b>${icon('tick', 21)}${right}</b>${!correct && theirs ? `<span class="yours">${theirs}</span>` : ''}`}
     ${!order && q.kind !== 'change' && q.why && q.why !== String(right) + '.' && !(correct && ['effect', 'whichCue', 'category', 'seen', 'where', 'identify', 'side'].includes(q.kind)) ? `<p class="why">${q.why}</p>` : ''}
+    ${grade.arrows ? S.arrowLine([rec.entry]) : ''}
     <div class="elapsed">${icon('time', 16)}${S.seconds(spent)} ${showScan ? 'search' : 'answer'}</div></div>
     <div class="footNext">${next}${g.archive && !good ? '<button class="plain" data-action="retryOne" data-index="' + db.journal.indexOf(rec.entry) + '">Practice this skill</button>' : ''}</div>
     </div>
@@ -349,6 +350,7 @@
    ${g.mode === 'test' ? `<p>${previous ? (step ? Math.abs(step) + (Math.abs(step) === 1 ? ' point ' : ' points ') + (step > 0 ? 'above' : 'below') + ' your last run' : 'Matched your last score') : 'Your first benchmark is saved.'}</p>` : ''}
    ${!g.custom ? `<div class="earn">${icon('star', 18)} +${gain} XP<span>Level ${S.levelOf(db.player.points)}</span></div>` : ''}
    ${gains.length ? `<div class="rankUps">${gains.map(([k]) => `<span class="${k}">${icon(k, 16)}${skills[k]} rank ${db.player.skills[k].rank + 1}</span>`).join('')}</div>` : ''}
+   ${S.arrowLine(rows)}
    <div class="roundStats"><div><b>${stats.perfect} / ${count}</b>Perfect</div><div><b>${S.seconds(stats.speed)}</b>Median correct</div><div><b>${peak}</b>Most cards</div></div>
    <div class="recapTitle"><b>Review rounds</b><span>${stats.perfect === count ? 'All correct' : count - stats.perfect + ' to revisit'}</span></div>
    <div class="roundsGrid">${g.results.map(({ scene, grade }, i) => `<button data-review="${i}" class="${grade.score === 1 ? 'yes' : grade.score ? 'part' : 'no'}" aria-label="Review round ${i + 1}, ${skills[scene.opts.key]}, ${pct(grade.score)}">${icon(scene.opts.key)}<b>${i + 1}</b></button>`).join('')}</div>
@@ -371,5 +373,5 @@
     return `<section class="task lesson pausePane"><div class="eyebrow">Session</div><h2>Paused</h2><p>Finished rounds are saved. ${g.mode === 'daily' || g.match ? 'Resume to restart this board.' : 'Resume with fresh cards at the same difficulty.'}</p>${act('resume', icon('play') + 'Resume', 'primary advance')}${act('home', 'End session')}</section>`;
   }
 
-  Object.assign(S, { lesson, study, shift, ask, result, summary, pause });
+  Object.assign(S, { lesson, study, shift, ask, result, summary, pause, roundHeader: top });
 })(Game);

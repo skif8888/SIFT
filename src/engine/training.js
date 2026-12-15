@@ -101,7 +101,9 @@
       prior = row.replay?.opts;
     const rank = S.db.player.skills[key].rank;
     const missed = (row.items || []).filter((t) => t.score < 1);
-    const target = missed[i % missed.length]?.kind || row.target;
+    const target = missed.length
+      ? missed[i % missed.length].kind
+      : row.target || prior?.target || row.items?.[0]?.kind;
     const count = row.count || S.scenes[[0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6][rank]];
     const base = S.practice(
       {
@@ -129,6 +131,7 @@
       study: prior?.study || base.study,
       answer: prior?.answer || base.answer,
       questions: target === 'serial' ? 2 : 1,
+      interference: row.arrows?.length ?? prior?.interference ?? 0,
       target,
     };
   }
@@ -173,6 +176,24 @@
       return opts;
     });
   }
+  function interferencePlan() {
+    return ['recall', 'space', 'restore'].map((mode, i) => ({
+      ...S.practice(
+        {
+          ...S.defaultCustom(),
+          mode,
+          count: [4, 6, 9][i],
+          cues: [],
+          depth: i === 2 ? 2 : 1,
+          interference: [1, 3, 5][i],
+        },
+        0,
+        []
+      ),
+      demo: i === 0,
+      target: ['seen', 'where', 'restore'][i],
+    }));
+  }
   function deal(spec, seed, prev) {
     let scene = S.generate(spec, seed, prev);
     if (!spec.target || spec.target === 'scan' || spec.focus || spec.first) return scene;
@@ -186,5 +207,5 @@
       scene = S.generate(spec, (seed + i) >>> 0, prev);
     return scene;
   }
-  Object.assign(S, { topics, modes, benchmark, drill, reschedule, deal, previewPlan });
+  Object.assign(S, { topics, modes, benchmark, drill, reschedule, deal, previewPlan, interferencePlan });
 })(Game);

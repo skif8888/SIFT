@@ -21,7 +21,11 @@
 
   function matchPlan(config, seed, scores = null) {
     // Normalize the cue order before the first deal, including a locally created game.
-    const options = { ...config, cues: effects.filter((id) => config.cues.includes(id)) };
+    const options = {
+      ...config,
+      interference: S.arrowCounts.includes(config.interference) ? config.interference : 0,
+      cues: effects.filter((id) => config.cues.includes(id)),
+    };
     const rng = S.seeded(seed);
     const order = [];
     if (options.mode === 'mixed') {
@@ -36,7 +40,8 @@
   function matchCode(match, scores) {
     const { options: o, seed } = match;
     if (scores.length !== o.rounds) return '';
-    const flags = Number(o.hidden) + Number(o.reverse) * 2;
+    // Bits 2 and 3 select the interference length. Old links have both bits clear.
+    const flags = Number(o.hidden) + Number(o.reverse) * 2 + S.arrowCounts.indexOf(o.interference) * 4;
     const mask = effects.reduce((n, id, i) => n + (o.cues.includes(id) ? 1 << i : 0), 0);
     const settings =
       [
@@ -84,7 +89,7 @@
       swaps > 2 ||
       steps < 2 ||
       steps > 8 ||
-      flags > 3 ||
+      flags > 15 ||
       mask > 127 ||
       parts[3].length !== 2 * rounds
     )
@@ -103,6 +108,7 @@
       steps,
       hidden: !!(flags & 1),
       reverse: !!(flags & 2),
+      interference: S.arrowCounts[flags >> 2],
       cues: effects.filter((id, i) => mask & (1 << i)),
     };
     const plan = matchPlan(config, seed, scores);

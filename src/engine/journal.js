@@ -36,6 +36,9 @@
       reverse: k === 'sequence' && !!o.reverse,
       hidden: k === 'hunt' && !!o.hidden,
       practice: !!o.practice,
+      ...(o.practice && o.interference && S.arrowCounts.includes(o.interference)
+        ? { interference: o.interference }
+        : {}),
       ...(o.practice &&
       k === 'space' &&
       o.target === 'restore' &&
@@ -81,6 +84,25 @@
       answers: r.answers.map(cleanAnswer),
     };
   }
+  function cleanArrows(r) {
+    const a = r.arrows;
+    if (
+      !Array.isArray(a) ||
+      !a.length ||
+      !S.arrowCounts.includes(a.length) ||
+      !a.every((t) => [-1, 1].includes(t?.target))
+    )
+      return {};
+    return {
+      boardScore: ratio(r.boardScore),
+      arrows: a.map((t) => ({
+        target: t.target,
+        opposite: t.opposite === true,
+        choice: [-1, 1].includes(t.choice) ? t.choice : 0,
+        ms: clampInt(t.ms, 0, S.arrowTime, S.arrowTime),
+      })),
+    };
+  }
   function cleanJournal(v, legacy = false) {
     if (!Array.isArray(v)) return [];
     return v
@@ -110,6 +132,7 @@
           score: ratio(r.score),
           ms: clampInt(r.ms, 0, 7200000),
           mode: legacy ? 'play' : r.mode,
+          ...(!legacy && ['custom', 'focus'].includes(r.mode) ? cleanArrows(r) : {}),
           ...(!legacy &&
           r.mode === 'custom' &&
           r.number === r.total &&
@@ -158,6 +181,7 @@
       study: g.studyMs,
       ms: answers.reduce((v, t) => t.ms + v, 0),
       score: ratio(grade.score),
+      ...(grade.arrows ? { arrows: grade.arrows, boardScore: ratio(grade.boardScore) } : {}),
       items,
       replay: safeReplay(
         { seed: scene.seed, opts: scene.opts, prev: g.prev, mark: marked, answers: selections },
@@ -194,7 +218,7 @@
           fraction: 0,
         };
       });
-      const grade = S.evaluate(scene, answers, b.mark);
+      const grade = S.evaluate(scene, answers, b.mark, 1, row.arrows);
       if (Math.abs(row.score - grade.score) > 0.001) return;
       return { scene, answers, marked: b.mark, grade, entry: row };
     } catch {
@@ -220,7 +244,7 @@
       max: rows.length ? Math.max(...rows.map((r) => r.count)) : null,
       study: mean(rows.filter((r) => r.items.length).map((r) => r.study)),
       late: answers.filter((i) => i.late).length,
-      ms: rows.reduce((s, r) => s + r.study + r.ms, 0),
+      ms: rows.reduce((s, r) => s + r.study + r.ms + (r.arrows?.reduce((a, t) => a + t.ms, 0) || 0), 0),
       correct: correct.length,
       answers: answers.length,
       recall: mean(answers.map((t) => t.score)),

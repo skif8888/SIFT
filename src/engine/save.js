@@ -59,6 +59,7 @@
     const x = s.custom || {};
     if (['mixed', 'classic', 'change', 'restore', ...Object.keys(S.skills)].includes(x.mode)) c.mode = x.mode;
     if (S.scenes.includes(x.count)) c.count = x.count;
+    if (S.arrowCounts.includes(x.interference)) c.interference = x.interference;
     for (const [k, min, max] of [
       ['study', 2, 30],
       ['answer', 3, 30],

@@ -264,12 +264,11 @@
   display: none;
 }
 @media (hover: hover) {
-  .answers button:hover {
-    background: #544f82;
-    transform: translateY(-2px);
+  .answers button:hover:where(:not(:active)) {
+    background-color: #655494;
   }
-  .answers.picture button:hover {
-    background: #b4ffdf;
+  .answers.picture button:hover:where(:not(:active)) {
+    background-color: #9df4d5;
     box-shadow: 0 6px #4ba88c;
   }
 }

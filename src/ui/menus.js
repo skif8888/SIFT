@@ -72,6 +72,8 @@
   <div class="customSetup">
   <h3>Cards</h3>${choice('count', S.scenes)}
   ${slider('study', 'Study time', 2, 30, c.study, 's')}${slider('answer', 'Answer time', 3, 30, c.answer, 's')}${slider('rounds', 'Rounds', 1, 24, c.rounds)}
+  <div class="pair arrowChoice"><span>Interference</span>${choice('interference', S.arrowCounts, ['Off', '1', '3', '5'])}</div>
+  <p class="fine arrowHint">Follow the middle arrow before recall. Arrows count for 25% of the score.</p>
   <details ${expanded ? 'open' : ''}><summary>Advanced ${icon('down', 18)}</summary>
   <h3>Question difficulty</h3>${choice('depth', [1, 2, 3], ['Basic', 'Varied', 'Complex'])}
   ${m === 'restore' ? '<p class="fine">Fill 2, 3 or up to 5 gaps. Varied and Complex add one extra picture.</p>' : m === 'change' ? '<p class="fine">Harder boards change up to three pictures and use similar objects.</p>' : `<div class="pair"><span>Questions per scene</span>${choice('questions', [1, 2])}</div>`}
@@ -114,6 +116,7 @@
   <details><summary>Spot the change ${icon('down', 18)}</summary><p>Study the pictures. When the board returns, pick the ones that changed. The colors and effects stay put. Try it in Custom game or unlock it in Recall at level 14.</p></details>
   <details><summary>Rebuild ${icon('down', 18)}</summary><p>Remember the pictures and their positions. Tap a picture to fill the gold spot, or drag it to a gap. Tap a filled spot to change it. You earn credit for each correct spot. Rebuild opens at level 15 or right away in Custom game.</p></details>
   <details><summary>Challenge a friend ${icon('down', 18)}</summary><p>Finish any Custom game and choose Challenge a friend. Send the copied link for the same boards and timers. It includes your scores and game settings. You can copy it again from Progress under History.</p></details>
+  <details><summary>Interference ${icon('down', 18)}</summary><p>Choose 1, 3 or 5 arrows in Custom game. After each board disappears, follow the middle arrow. You have two seconds per choice. The board counts for 75% and arrows for 25%.</p>${act('tryArrows', 'Try three boards', 'secondary small')}</details>
   <details><summary>Scoring ${icon('down', 18)}</summary><p>Each perfect adaptive round earns 3 XP. Half credit or more earns 1 XP. A visible Schulte search and the follow-up questions each count for half. Extra marks reduce your score.</p><p>Two fast wins or three steady wins in the last four rounds can raise a skill’s rank. Each skill adjusts separately.</p></details>
   <details><summary>Seven visual effects ${icon('down', 18)}</summary>${cueList()}</details>
   <details><summary>Keyboard shortcuts ${icon('down', 18)}</summary><p>Space or Enter starts, hides or confirms. Use 1–9 for displayed choices or grid spots. For counts, type the answer. Use the arrow keys to move around a grid and Esc to pause.</p></details>

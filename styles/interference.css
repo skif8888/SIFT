@@ -1,0 +1,298 @@
+.customSetup .arrowChoice {
+  margin: 12px 0 0;
+  font-weight: 600;
+}
+.arrowChoice .seg {
+  flex: 0 1 54%;
+  min-width: 0;
+}
+.arrowChoice .seg button {
+  padding-inline: 3px;
+}
+.inside .arrowHint {
+  font-size: 14px;
+  line-height: 1.28;
+  margin: 10px 0 0;
+}
+.arrowChoice:has([data-value='0'][aria-pressed='true']) + .arrowHint {
+  display: none;
+}
+.repeatActions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 184px), 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.repeatActions .secondary,
+.repeatActions .sendMatch.secondary {
+  margin: 0 0 4px;
+  max-width: none;
+  padding-inline: 8px;
+  gap: 7px;
+  font-size: 15px;
+}
+.repeatActions .secondary:first-child svg {
+  color: var(--mint);
+}
+.game .arrowTask {
+  width: min(100%, 520px);
+  gap: clamp(16px, 3.8svh, 32px);
+}
+.arrowTask .roundLine {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+.arrowTask .roundLine b {
+  white-space: nowrap;
+}
+.arrowTask .roundLine + .track {
+  margin-top: -12px;
+}
+.arrowSteps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.arrowSteps i {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #463c67;
+  color: var(--ink);
+}
+.arrowSteps .current {
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+.arrowSteps .hit {
+  background: var(--mint);
+}
+.arrowSteps .miss {
+  background: var(--red);
+}
+.arrowTask .arrowStrip {
+  width: 100%;
+  background: linear-gradient(180deg, #403667, #312954);
+  border-radius: clamp(18px, 4vw, 27px);
+  padding: clamp(15px, 3.8svh, 36px) 4%;
+  box-shadow:
+    inset 0 2px #ffffff20,
+    0 6px #100d2499;
+}
+.arrowStrip {
+  display: grid;
+  align-items: center;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1%;
+}
+.arrowStrip span {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.arrowStrip svg {
+  width: 90%;
+  height: auto;
+}
+.arrowTask .arrowStrip svg {
+  filter: drop-shadow(0 3px #201838);
+}
+.arrowStrip .leftward {
+  transform: rotate(180deg);
+}
+.arrowTask .centerArrow::after {
+  content: '';
+  position: absolute;
+  bottom: -12%;
+  width: 35%;
+  height: 7%;
+  min-height: 3px;
+  border-radius: 10px;
+  background: var(--gold);
+}
+.arrowTask .hit .centerArrow {
+  color: var(--mint);
+}
+.arrowTask .miss .centerArrow {
+  color: var(--red);
+}
+.arrowTask .arrowButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(12px, 3vw, 20px);
+  width: 100%;
+  margin-top: 5px;
+}
+.arrowButtons button {
+  border-radius: 16px;
+  min-height: clamp(56px, 8.5svh, 78px);
+  background: linear-gradient(#fff3, transparent) #76ebce;
+  color: #18263a;
+  font-size: clamp(19px, 4vw, 24px);
+  font-weight: 650;
+  box-shadow:
+    inset 0 2px #fff8,
+    0 5px #3da691,
+    0 9px #111028ab;
+}
+.arrowButtons button:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 2px #fff5,
+    0 1px #389d87;
+}
+@media (hover: hover) {
+  .arrowButtons button:hover {
+    background-color: #90fbd8;
+  }
+}
+.arrowNote {
+  min-height: 24px;
+  color: var(--sub);
+}
+.arrowSummary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  line-height: 1.3;
+  margin: 3px 0 6px;
+}
+.arrowSummary span {
+  border-radius: 11px;
+  padding: 7px 11px;
+  background: #423964;
+  color: #eee9ff;
+}
+.arrowSummary b {
+  color: var(--mint);
+  margin-left: 3px;
+}
+.arrowSummary span + span b {
+  color: var(--gold);
+}
+.arrowPanel {
+  margin-top: 18px;
+}
+.arrowPanel .chartHead button {
+  min-height: 38px;
+  color: var(--mint);
+}
+.arrowPanel .chartHead {
+  margin-bottom: 14px;
+}
+.arrowStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.arrowStats div {
+  background: #1d1938;
+  border-radius: 15px;
+  padding: 16px 3px;
+  font-size: 15px;
+  line-height: 1.15;
+  color: var(--sub);
+}
+.arrowStats b {
+  font-size: clamp(18px, 2.7vw, 26px);
+  display: block;
+  color: var(--paper);
+  margin-bottom: 6px;
+}
+.conflictRow {
+  display: grid;
+  grid-template-columns: 100px 145px 1fr minmax(70px, auto);
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+.conflictRow .arrowStrip {
+  color: var(--mint);
+}
+.conflictRow:last-child .arrowStrip {
+  color: var(--gold);
+}
+.conflictRow .track i {
+  background: var(--mint);
+}
+.conflictRow:last-child .track i {
+  background: var(--gold);
+}
+.conflictRow b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .conflictRow {
+    grid-template-columns: 70px 1fr auto;
+    font-size: 14px;
+    gap: 7px;
+    margin-top: 14px;
+  }
+  .conflictRow .track {
+    grid-row: 2;
+    grid-column: 1/-1;
+    height: 7px;
+  }
+  .arrowStats div {
+    font-size: 13px;
+    padding-block: 12px;
+  }
+  .arrowSummary {
+    font-size: 14px;
+    margin: 1px 0 3px;
+  }
+  .arrowSummary span {
+    padding: 5px 9px;
+  }
+}
+@media (max-width: 370px) {
+  .arrowTask .roundLine {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .arrowSteps {
+    gap: 3px;
+  }
+  .arrowSteps i {
+    width: 15px;
+    height: 15px;
+  }
+  .arrowTask #seconds {
+    min-width: 0;
+  }
+}
+@media (max-height: 500px) {
+  .game .arrowTask {
+    gap: 10px;
+    padding-block: 4px;
+  }
+  .game .arrowTask .roundLine + .track {
+    margin-top: -6px;
+  }
+  .arrowTask .arrowStrip {
+    width: min(100%, 62svh);
+    padding: 9px 5px;
+    border-radius: 14px;
+  }
+  .arrowTask .arrowButtons {
+    max-width: 380px;
+  }
+  .arrowButtons button {
+    min-height: 44px;
+  }
+  .arrowTask .arrowNote {
+    display: none;
+  }
+  .arrowDemo .arrowTask .arrowNote {
+    display: block;
+    font-size: 13px;
+  }
+  .game .task.arrowTask h2 {
+    font-size: 22px;
+  }
+}

@@ -37,7 +37,7 @@
       ${S.modePreview(c.mode)}
       <div class="targetScore"><span>Score to beat</span><strong>${percent(S.mean(match.scores))}</strong></div>
       <div class="inviteFacts"><b>${S.modeNames[c.mode]}</b><span>${c.count} cards</span><span>${c.rounds} ${c.rounds === 1 ? 'round' : 'rounds'}</span></div>
-      <p>Same boards, questions and timers. Your settings and ranks stay the same.</p>
+      <p>${c.interference ? c.interference + (c.interference === 1 ? ' arrow' : ' arrows') + ' before recall. Arrows count for 25%.' : 'Same boards, questions and timers.'} Your settings and ranks stay the same.</p>
       <button class="primary" data-action="acceptChallenge" autofocus>${icon('play', 18)}Play challenge</button>
     </section>`
     );

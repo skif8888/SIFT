@@ -1,10 +1,10 @@
 {
   "name": "chimera-sift",
   "private": true,
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Adaptive memory and semantic search game for Project Chimera",
   "scripts": {
-    "test": "node tests/simulation.cjs && node --test tests/progress.test.cjs tests/journal.test.cjs tests/challenge.test.cjs tests/rebuild.test.cjs",
+    "test": "node tests/simulation.cjs && node --test tests/progress.test.cjs tests/journal.test.cjs tests/challenge.test.cjs tests/rebuild.test.cjs tests/interference.test.cjs",
     "dev": "node tools/preview.cjs"
   }
 }

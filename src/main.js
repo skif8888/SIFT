@@ -131,6 +131,8 @@
     };
     if (g.results.length === total) return summary();
     S.play('start');
+    const arrows = match?.options.interference || plan[0]?.interference;
+    if (arrows && (plan[0]?.demo || !db.journal.some((r) => r.arrows))) return arrowDemo();
     begin();
   }
   function runDaily(b) {
@@ -199,6 +201,8 @@
     g.studyMs = 0;
     g.pathIndex = -1;
     g.answers = [];
+    g.directions = [];
+    g.prompts = S.arrowSet(g.scene.seed, opts.interference);
     g.marked = new Set();
     g.selected = new Set();
     g.turn = 0;
@@ -248,7 +252,7 @@
     g.fraction = fraction();
     S.play('go');
     paint('mask', '<div class="veil"></div>');
-    clock(0.32, () => (g.scene.swaps.length ? shift() : ask()));
+    clock(0.32, () => (g.scene.swaps.length ? shift() : recall()));
   }
   function shift() {
     S.play('swap');
@@ -258,7 +262,40 @@
   function swapped() {
     g.turn++;
     if (g.turn < g.scene.swaps.length) shift();
-    else ask();
+    else recall();
+  }
+  function arrowDemo() {
+    paint('arrowDemo', S.arrowView(g, true), 140);
+  }
+  // Only the transition from study enters this stage. A second question goes straight to ask().
+  function recall() {
+    if (g.directions.length === g.prompts.length) return ask();
+    paint('arrows', S.arrowView(g), 70);
+    clock(S.arrowTime / 1000, () => direction(0));
+  }
+  function direction(choice) {
+    if (state === 'arrowDemo') {
+      if (choice === -1) {
+        S.play('select');
+        return begin();
+      }
+      S.play('off');
+      root.querySelector('.arrowNote').textContent = 'Try Left. The middle arrow points left.';
+      return;
+    }
+    if (state !== 'arrows' || !endAt) return;
+    const now = performance.now();
+    if (now >= endAt) choice = 0;
+    const step = g.directions.length,
+      correct = g.prompts[step].target === choice;
+    g.directions.push({ choice, ms: choice ? Math.min(S.arrowTime, Math.round(now - stamp)) : S.arrowTime });
+    stop();
+    S.play(correct ? 'select' : 'off', step);
+    S.showDirection(root, step, correct, choice);
+    const revision = epoch;
+    setTimeout(() => {
+      if (revision === epoch) recall();
+    }, 240);
   }
   function ask() {
     g.selected = new Set();
@@ -344,7 +381,7 @@
     }
 
     const { scene, answers, marked } = g;
-    const grade = S.evaluate(scene, answers, [...marked], g.fraction);
+    const grade = S.evaluate(scene, answers, [...marked], g.fraction, g.directions);
     const gain = S.update(db.player, scene.opts, grade.score, grade.speed);
     const record = { scene, answers, marked: [...marked], grade, progress: gain };
     record.entry = S.record(g, record);
@@ -435,7 +472,7 @@
     } else begin();
   }
   function pause() {
-    if (['study', 'ask', 'mask', 'shift', 'lesson'].includes(state)) {
+    if (['study', 'ask', 'mask', 'shift', 'lesson', 'arrows', 'arrowDemo'].includes(state)) {
       g.from = state;
       paint('pause', S.pause(g), 150);
     }
@@ -482,8 +519,15 @@
   const actions = {
     home,
     start: () => start(),
-    again: () =>
-      g.mode === 'daily' ? start() : start(g.mode, g.plan, null, g.match?.scores ? g.match : null),
+    again: () => {
+      if (g.mode === 'daily') return start();
+      if (!g.match) return start(g.mode, g.plan);
+      start('custom', [], null, g.match.scores ? g.match : S.matchPlan(g.match.options, randomSeed()));
+    },
+    freshBoards: (b, i) => {
+      const source = S.parseMatch(db.journal[i]?.challenge);
+      if (source) start('custom', [], null, S.matchPlan(source.options, randomSeed()));
+    },
     acceptChallenge: () => {
       const invite = S.parseMatch(location.hash);
       if (invite) start('custom', [], null, invite);
@@ -537,12 +581,20 @@
       if (last != null) root.querySelector('[data-action=pick][data-index="' + last + '"]')?.click();
     },
     study,
+    turnLeft: () => direction(-1),
+    turnRight: () => direction(1),
+    tryArrows: () => start('focus', S.interferencePlan()),
     ready: () => {
       if (!g.scene.path) hide();
     },
     swapped,
     pause,
-    resume: () => (g.from === 'lesson' ? paint('lesson', S.lesson(g), 180) : begin(true)),
+    resume: () =>
+      g.from === 'arrowDemo'
+        ? arrowDemo()
+        : g.from === 'lesson'
+          ? paint('lesson', S.lesson(g), 180)
+          : begin(true),
     next,
     summary,
     pick: toggle,
@@ -725,6 +777,14 @@
     }
     if (e.repeat || performance.now() < lock) return;
     if (e.target instanceof HTMLSelectElement) return;
+    if (state === 'arrows' || state === 'arrowDemo') {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        S.unlock();
+        direction(e.key === 'ArrowLeft' ? -1 : 1);
+      }
+      return;
+    }
     if (state === 'ask' && g.placement) {
       g.placement.key(e);
       return;
@@ -816,6 +876,7 @@
   function openLink() {
     if (state !== 'home') return;
     if (location.hash === '#daily') S.dailyInfo();
+    else if (location.hash === '#interference') actions.tryArrows();
     else if (location.hash === '#rebuild') start('focus', S.previewPlan(15));
     else if (location.hash.startsWith('#match=')) {
       const invite = S.parseMatch(location.hash);

@@ -47,6 +47,7 @@
   const gates = { recall: 1, space: 1, signal: 2, hunt: 3, swap: 5, sequence: 6 };
   const cueAt = [2, 4, 6, 7, 8, 9, 10];
   const scenes = [4, 6, 9, 12, 16, 20, 25];
+  const arrowCounts = [0, 1, 3, 5];
   const bounds = [0, 5, 11, 18, 26, 34, 43, 52, 62, 72, 82, 94, 106];
   const goal = (level) => bounds[level - 1] ?? 106 + 12 * (level - 13);
   const levelOf = (points) =>
@@ -76,6 +77,7 @@
   }
   const defaultCustom = () => ({
     mode: 'mixed',
+    interference: 0,
     count: 9,
     study: 10,
     answer: 12,
@@ -252,6 +254,7 @@
     gates,
     unlocks,
     scenes,
+    arrowCounts,
     goal,
     levelOf,
     fresh,

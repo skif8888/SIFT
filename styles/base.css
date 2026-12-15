@@ -86,7 +86,7 @@ button {
   gap: 9px;
   padding: 0;
   transition:
-    background 0.16s,
+    background-color 0.16s,
     box-shadow 0.16s,
     transform 0.15s,
     color 0.15s;
@@ -212,6 +212,9 @@ button svg {
   transform: translateY(4px);
   box-shadow: 0 1px #418c77;
 }
+.secondary:active:not(:disabled) {
+  box-shadow: 0 1px #201837;
+}
 .primary.small,
 .secondary.small {
   min-height: 44px;
@@ -221,8 +224,8 @@ button svg {
   border-radius: 13px;
 }
 @media (hover: hover) {
-  .primary:hover:not(:disabled) {
-    background: #b4ffdf;
+  .primary:hover:not(:disabled):where(:not(:active)) {
+    background-color: #b4ffdf;
     transform: translateY(-2px);
     box-shadow:
       0 7px #4ba88c,
@@ -231,8 +234,8 @@ button svg {
   .tool:hover,
   .wordback:hover,
   .textTool:hover,
-  .secondary:hover {
-    background: #393854;
+  .secondary:hover:where(:enabled) {
+    background-color: #393854;
     color: white;
   }
   .plain:hover {

@@ -1,6 +1,6 @@
 # <img src="assets/icons/favicon-512.png" alt="" width="34" height="34"> SIFT
 
-**[Play SIFT in your browser](https://skif8888.github.io/SIFT/)**   |   [Try Rebuild](https://skif8888.github.io/SIFT/#rebuild)   |   [Daily challenge](https://skif8888.github.io/SIFT/#daily)
+**[Play SIFT in your browser](https://skif8888.github.io/SIFT/)**   |   [Try Interference](https://skif8888.github.io/SIFT/#interference)   |   [Try Rebuild](https://skif8888.github.io/SIFT/#rebuild)   |   [Daily challenge](https://skif8888.github.io/SIFT/#daily)
 
 SIFT stands for **Spatial Inference and Feature Tracking**. It's an open-source working memory game from Project Chimera. Study a board of cards. When it disappears, you find out which details you need.
 
@@ -56,6 +56,14 @@ Choose **Play** for an untimed first round with four cards. Tap **Ready** to hid
 
 **Spot the change** brings the board back with up to three different pictures. The card colors and effects stay put. Mark the new pictures, then switch between **Original** and **Changed** to see what you missed. Each correct spot earns an equal share of the score. Try **Custom game → Changes** or reach level 14 in adaptive play.
 
+### Interference
+
+Can you remember the board after answering another question? [Try three rounds](https://skif8888.github.io/SIFT/#interference) or turn on **Interference** in any Custom game. After the cards disappear, pick the direction of the middle arrow. The surrounding arrows may point the other way.
+
+Choose 1, 3 or 5 prompts per board. You have two seconds per prompt. The board counts for 75% of each round and the arrows count for 25%. Interference starts off. Adaptive play, Daily and Benchmark use their usual scoring.
+
+**Progress → Overview** shows board accuracy, arrow accuracy and median reaction time for correct arrows. It also compares matching and opposing arrows. Select **All modes** to include both practice and Custom games.
+
 ### Challenge a friend
 
 Finish a **Custom game** and choose **Challenge a friend**. Send the link to give someone the same boards, questions and timers. They can compare scores and send their result back. You can also find the link later under **Progress → History**.
@@ -73,7 +81,7 @@ Finish a round and the game saves it in this browser. Come back the same day to 
 - **Progress → Overview** tracks scores, response times and board sizes. Tap a point to review the board or see the rounds behind a grouped score.
 - **Position map** appears in Overview when you have saved replays of position questions, sequences or Rebuild. Pick a board size and tap a spot to see your record, review a miss or practice on four fresh boards.
 - **Skills** breaks down results by question type. Pick a question to revisit a miss or practice on six fresh boards.
-- **History** lets you replay recent rounds, filter mistakes and export results as CSV.
+- **History** lets you replay recent rounds, filter mistakes and export results as CSV. Open a completed Custom game and choose **Play fresh boards** to reuse its settings without changing your current preset.
 - **Benchmark** gives you 12 rounds, two per skill. The layouts change while the question types and time limits stay the same.
 - **Unlocks** lets you try three practice boards from any level. Tap your level on the home screen to get there.
 
@@ -99,6 +107,7 @@ Use a mouse, touch or keyboard.
 | Space or Enter | Start, hide the board or confirm |
 | 1–9 | Choose an answer, a spot on a small board or a numbered picture in Rebuild |
 | Arrow keys, then Space | Move and select on a larger board |
+| Left or Right | Follow the middle arrow during Interference |
 | Backspace | Undo the last move in Sequence or Rebuild |
 | Escape | Pause. Daily and Custom games restart the same board. Other modes resume with fresh cards at the same difficulty. |
 

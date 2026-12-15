@@ -169,7 +169,7 @@
   max-width: 99%;
 }
 .answers button {
-  background: linear-gradient(135deg, #4c4373, #403960);
+  background: linear-gradient(135deg, #aa93ff20, transparent) #403960;
   box-shadow:
     0 5px #18142e,
     inset 0 1px #70669b;
@@ -181,12 +181,6 @@
 }
 .answers.picture button img {
   filter: drop-shadow(0 3px #43275c21);
-}
-.answers button:hover {
-  background: #655494;
-}
-.answers.picture button:hover {
-  background: #9df4d5;
 }
 .task.ask .answers.picture button span {
   font-size: min(3.6vw, 16px);

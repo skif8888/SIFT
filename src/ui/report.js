@@ -300,7 +300,7 @@
         const x = stats(view.filter((r) => r.key === k));
         return `<button class="skillMini ${k}" ${showSkill(k)}>${iconFor(k)}<span>${skills[k]}</span><div class="track"><i style="width:${(x.score || 0) * 100}%"></i></div><b>${percent(x.score)}</b></button>`;
       })
-      .join('')}</div></div>${positionPanel(view)}`;
+      .join('')}</div></div>${S.arrowPanel(view)}${positionPanel(view)}`;
   }
   function skillPlan(key) {
     const hits = db.journal.filter((x) => x.key === key).slice(-24),
@@ -421,11 +421,15 @@
     const rows = db.journal.filter((x) => x.session === id);
     if (!rows.length) return;
     const a = stats(rows);
+    const last = rows.at(-1),
+      c = S.parseMatch(last.challenge)?.options;
+    const label = c ? S.modeNames[c.mode] + ' with ' + c.count + ' cards' : S.modes[rows[0].mode];
     S.modal(
-      S.modes[rows[0].mode],
+      label,
       `<p class="fine">${date(rows[0].time, true)} at ${time(rows[0].time)}</p><div class="smallStats">${metric('Score', percent(a.score))}${metric('Response', seconds(a.speed))}${metric('Perfect', a.perfect + ' / ' + a.n)}</div>
+   ${S.arrowLine(rows)}
    <div class="historyList">${rows.map(roundRow).join('')}</div>
-   ${rows.at(-1).challenge ? S.challengeButton(rows.at(-1)) : ''}
+   ${c ? `<div class="repeatActions"><button class="secondary small" data-action="freshBoards" data-index="${db.journal.indexOf(last)}">${icon('mixed', 18)}Play fresh boards</button>${S.challengeButton(last)}</div>` : ''}
    ${a.perfect < a.n ? `<button class="primary" data-action="retrySet" data-index="${id}">Practice mistakes ${icon('right', 19)}</button>` : ''}`
     );
   }
@@ -512,7 +516,7 @@
   }
   function downloadCSV() {
     const header =
-      'Date UTC,Session,Mode,Round,Skill,Rank,Board size,Score percent,Study ms,Total answer ms,Correct answers,Recall questions,Answer deadlines,Questions,Daily date UTC';
+      'Date UTC,Session,Mode,Round,Skill,Rank,Board size,Score percent,Study ms,Total answer ms,Correct answers,Recall questions,Answer deadlines,Questions,Daily date UTC,Board percent,Arrows correct,Arrow count,Median correct arrow ms';
     const body = db.journal.map((r) =>
       [
         new Date(r.time).toISOString(),
@@ -530,6 +534,10 @@
         r.items.length ? r.items.filter((i) => i.late).length : '',
         r.items.map((i) => S.topics[i.kind]).join(' / '),
         r.day || '',
+        r.arrows ? +(r.boardScore * 100).toFixed(2) : '',
+        r.arrows?.filter((a) => a.choice === a.target).length ?? '',
+        r.arrows?.length ?? '',
+        S.arrowStats([r])?.ms ?? '',
       ].join(',')
     );
     const anchor = document.createElement('a');
