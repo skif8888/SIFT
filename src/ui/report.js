@@ -9,18 +9,18 @@
       unlocks: 'Unlocks',
     };
   const filters = {};
-  function resetReport(tab = 'overview') {
+  function resetReport(tab = 'overview', sessionMode) {
     Object.assign(filters, {
       tab,
       days: '30',
       key: 'all',
-      mode: db.journal.length && !db.journal.some((r) => r.mode === 'play') ? 'all' : 'play',
+      mode: sessionMode || (db.journal.length && !db.journal.some((r) => r.mode === 'play') ? 'all' : 'play'),
       metric: 'score',
       page: 0,
       skill: 'recall',
       view: 'sessions',
       outcome: 'any',
-      historyMode: 'all',
+      historyMode: sessionMode || 'all',
       historySkill: 'all',
     });
   }
@@ -86,12 +86,13 @@
   function pointText(i) {
     const b = dots[i];
     if (!b) return '';
-    return `<span>${b.caption}</span><b>${fmt(b.value, selectedMetric)}</b><span>${b.label}</span>`;
+    return `<span>${b.caption}</span><b>${fmt(b.value, selectedMetric)}</b><span>${b.label}</span>${icon('next', 16)}`;
   }
   function pointInfo(i) {
     const label = document.getElementById('pointLabel');
     if (!label || !dots[i]) return;
     label.innerHTML = pointText(i);
+    label.dataset.index = i;
     document.querySelectorAll('[data-point]').forEach((el, j) => el.classList.toggle('chosen', j === i));
   }
   // Aggregate on local calendar dates. For a single date, show rounds rather than a lone point.
@@ -136,6 +137,7 @@
               : time(from);
       return {
         caption,
+        rows: a,
         value: stats(a)[key],
         tick:
           piece === 'days'
@@ -176,21 +178,45 @@
     const labelIndices = [...new Set(S.seq(4).map((n) => Math.round(((dots.length - 1) * n) / 3)))];
     return `<div class="plot ${key}">
     <div class="plotArea">${ticks}<svg aria-hidden="true" viewBox="0 0 600 160" preserveAspectRatio="none"><defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="currentColor" stop-opacity=".33"/><stop offset="1" stop-color="currentColor" stop-opacity=".015"/></linearGradient></defs>${indexes.length > 1 ? `<polygon points="${xpos(first) * 6},160 ${coords} ${xpos(last) * 6},160" fill="url(#wash)"/><polyline points="${coords}" fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>` : ''}</svg>
-    ${dots.map((p, i) => `<button type="button" class="point ${p.value == null ? 'noData' : ''} ${i === last ? 'chosen' : ''}" aria-label="${p.caption}, ${p.label}, ${fmt(p.value, key)}" data-point="${i}" style="left:${xpos(i)}%;width:${Math.min(16, 94 / dots.length)}%;--y:${ypos(i)}%"></button>`).join('')}
+    ${dots.map((p, i) => `<button type="button" class="point ${p.value == null ? 'noData' : ''} ${i === last ? 'chosen' : ''}" aria-label="${p.caption}, ${p.label}, ${fmt(p.value, key)}" data-point="${i}" data-action="chartPoint" data-index="${i}" style="left:${xpos(i)}%;width:${Math.min(16, 94 / dots.length)}%;--y:${ypos(i)}%"></button>`).join('')}
     ${labelIndices.map((i) => `<label style="left:${xpos(i)}%">${dots[i].tick}</label>`).join('')}</div>
-    </div><div class="pointLabel" id="pointLabel" aria-live="polite">${pointText(last)}</div>`;
+    </div><button class="pointLabel" id="pointLabel" data-action="chartPoint" data-index="${last}" aria-live="polite">${pointText(last)}</button>`;
   }
+  function chartPoint(i, openRecord) {
+    const point = dots[i];
+    if (!point) return;
+    const rows = point.rows;
+    if (rows.length === 1 && rows[0].replay) return openRecord(db.journal.indexOf(rows[0]));
+    const a = stats(rows);
+    const latest = rows.slice(-12).reverse();
+    S.modal(
+      point.caption,
+      `<div class="smallStats">${metric('Score', percent(a.score))}${metric('Response', seconds(a.speed))}${metric('Perfect', a.perfect + ' / ' + a.n)}</div>
+       ${rows.length > latest.length ? '<p class="fine">Latest 12 rounds</p>' : ''}
+       <div class="historyList">${latest.map(roundRow).join('')}</div>
+       ${a.perfect < a.n ? `<button class="primary" data-action="practicePoint" data-index="${i}">Practice mistakes ${icon('right', 19)}</button>` : ''}`
+    );
+  }
+  const pointRows = (i) => dots[i]?.rows || [];
   function overview(rows) {
     const view = scope(rows, filters.key, filters.mode),
       a = stats(view),
       p = db.player;
+    if (!db.journal.length)
+      return `<article class="panel starter">
+        <div class="benchMarks">${keys.map(iconFor).join('')}</div>
+        <h2>Your first session</h2>
+        <p>Play a few rounds to see your scores, response times and progress in each skill.</p>
+        ${act('start', 'Play ' + icon('play', 17), 'primary small')}
+        ${act('unlocks', 'Explore levels ' + icon('next', 16))}
+      </article>`;
     const level = S.levelOf(p.points),
       weak = S.weakness(view);
     const recent = view.slice(-10);
     const previous = view.slice(-20, -10);
     const comparing = previous.length === 10;
     const delta = comparing ? Math.round((stats(recent).score - stats(previous).score) * 100) : 0;
-    return `<div class="joinBar"><div>${options('mode', 'Training mode', { play: 'Adaptive', custom: 'Custom', focus: 'Focused practice', test: 'Benchmark', all: 'All modes' })}${options('key', 'Select skill', { all: 'All skills', ...skills })}</div>${range()}</div>
+    return `<div class="joinBar"><div>${options('mode', 'Training mode', { ...S.modes, all: 'All modes' })}${options('key', 'Select skill', { all: 'All skills', ...skills })}</div>${range()}</div>
     <div class="dashboard">
     <article class="panel trendPanel">
     ${
@@ -203,7 +229,7 @@
             .join('')}</div>
     ${chart(view)}
     <p class="fine metricNote">${helpFor[filters.metric]}</p>`
-        : `<h2>Training trend</h2>${empty(db.journal.length ? 'No matching rounds' : 'Your first score starts here.', db.journal.length ? 'Try a different mode or time range.' : 'See your score, response time and board size after each round.', db.journal.length ? '' : 'start')}`
+        : `<h2>Training trend</h2>${empty('No matching rounds', 'Try a different mode or time range.', '')}`
     }
     </article>
     <aside class="panel sidePanel">${S.meter()}<div class="nextUnlock">${S.unlocks[level] ? `Next up <b>${S.unlocks[level]}</b>` : 'All features unlocked'}</div>
@@ -302,7 +328,7 @@
           `<button class="skillPick ${k}" data-filter="skill" data-value="${k}" aria-pressed="${key === k}">${iconFor(k)}<div><strong>${skills[k]}</strong><small>${S.levelOf(db.player.points) < S.gates[k] ? 'Level ' + S.gates[k] : 'Rank ' + (db.player.skills[k].rank + 1)}</small></div>${icon('next', 17)}</button>`
       )
       .join('');
-    return `<div class="joinBar"><div>${options('mode', 'Training mode', { play: 'Adaptive', custom: 'Custom', focus: 'Focused practice', test: 'Benchmark', all: 'All modes' })}</div>${range()}</div><div class="skillLayout"><aside class="panel skillNav">${listSelect}</aside><article class="panel skillSheet ${key}">
+    return `<div class="joinBar"><div>${options('mode', 'Training mode', { ...S.modes, all: 'All modes' })}</div>${range()}</div><div class="skillLayout"><aside class="panel skillNav">${listSelect}</aside><article class="panel skillSheet ${key}">
    <div class="chartHead"><div><h2>${skills[key]}</h2><p class="fine">${l.attempts ? 'Adaptive rank ' + (l.rank + 1) + ' of 17. Best rank ' + (l.best + 1) + '.' : S.levelOf(db.player.points) < S.gates[key] ? 'Opens in adaptive play at level ' + S.gates[key] + '.' : 'Ready for adaptive play.'}</p></div>${drillButton(key)}</div>
    <div class="smallStats">${metric('Rounds', a.n)}${metric('Score', percent(a.score))}${metric('Response', seconds(a.speed))}${metric('Perfect', a.perfect)}</div>
    ${key === 'hunt' && a.n ? `<div class="fine">Search ${percent(a.scan)} &nbsp; Recall ${percent(a.recall)}</div>` : ''}
@@ -310,7 +336,17 @@
    <h3>By board size</h3>${lines(sizes)}
    <p class="fine note">Practice plays six fresh rounds, starting with recent misses. Ranks stay the same.</p></article></div>`;
   }
-  Object.assign(S, { seconds, resetReport, filters, skillPlan, pointInfo, topicPlan, topicInfo });
+  Object.assign(S, {
+    seconds,
+    resetReport,
+    filters,
+    skillPlan,
+    pointInfo,
+    chartPoint,
+    pointRows,
+    topicPlan,
+    topicInfo,
+  });
 
   const sessionRow = (rows) => {
     const r = rows.at(-1),
@@ -389,11 +425,14 @@
   function unlocks() {
     const p = db.player,
       l = S.levelOf(p.points);
-    return `<div class="panel">${S.meter()}<div class="unlockList">${S.unlocks
+    return `<div class="panel unlockPanel">${S.meter()}<p class="fine">Tap a level to try three practice boards. Your rank stays the same.</p><div class="unlockList">${S.unlocks
       .map((title, i) => {
         const cue = Object.keys(S.signals).find((c, index) => S.cueAt[index] === i + 1);
-        const k = keys.find((k) => S.gates[k] === i + 1) || 'space';
-        return `<div class="unlockEntry ${l >= i + 1 ? 'open' : ''}">${cue ? S.tile({ ...S.sample[i % 9], cue }, i, { mini: true }) : iconFor(k)}<div><small>Level ${i + 1}</small><b>${title}</b></div>${icon(l >= i + 1 ? 'tick' : 'lock', 20)}</div>`;
+        const k =
+          keys.find((k) => S.gates[k] === i + 1) ||
+          { 11: 'recall', 12: 'hunt', 13: 'swap', 14: 'recall' }[i + 1] ||
+          'space';
+        return `<button class="unlockEntry ${l >= i + 1 ? 'open' : ''} ${l === i ? 'upNext' : ''}" data-action="preview" data-index="${i + 1}" aria-label="Try level ${i + 1}, ${title}${l < i + 1 ? ', preview' : ''}">${cue ? S.tile({ ...S.sample[i % 9], cue }, i, { mini: true }) : iconFor(k)}<div><small>Level ${i + 1}</small><b>${title}</b></div>${icon(l >= i + 1 ? 'tick' : 'lock', 20)}</button>`;
       })
       .join(
         ''
@@ -415,7 +454,7 @@
   }
   function downloadCSV() {
     const header =
-      'Date UTC,Session,Mode,Round,Skill,Rank,Board size,Score percent,Study ms,Total answer ms,Correct answers,Recall questions,Answer deadlines,Questions';
+      'Date UTC,Session,Mode,Round,Skill,Rank,Board size,Score percent,Study ms,Total answer ms,Correct answers,Recall questions,Answer deadlines,Questions,Daily date UTC';
     const body = db.journal.map((r) =>
       [
         new Date(r.time).toISOString(),
@@ -432,6 +471,7 @@
         r.items.filter((i) => i.kind !== 'scan').length || '',
         r.items.length ? r.items.filter((i) => i.late).length : '',
         r.items.map((i) => S.topics[i.kind]).join(' / '),
+        r.day || '',
       ].join(',')
     );
     const anchor = document.createElement('a');

@@ -3,6 +3,7 @@
     seen: 'Recognizing cards',
     howMany: 'Counting groups',
     absent: 'Finding missing cards',
+    change: 'Spotting changed pictures',
     compare: 'Real-world size',
     semantic: 'Counting by property',
     threshold: 'Comparing counts',
@@ -35,7 +36,13 @@
     binding: 'Matching color and group',
     edgeEffect: 'Effects beside an object',
   };
-  const modes = { play: 'Adaptive', custom: 'Custom', test: 'Benchmark', focus: 'Focused practice' };
+  const modes = {
+    play: 'Adaptive',
+    custom: 'Custom',
+    test: 'Benchmark',
+    daily: 'Daily challenge',
+    focus: 'Focused practice',
+  };
   // Two passes of the same six tasks. New layouts, fixed load and fixed question types.
   const tests = [
     ['recall', 'seen'],
@@ -124,6 +131,44 @@
       target,
     };
   }
+  // Three unranked boards per unlock. Previews never change the player's custom preset.
+  function previewPlan(level) {
+    if (!Number.isInteger(level) || !S.unlocks[level - 1]) return [];
+    const cue = Object.keys(S.signals)[S.cueAt.indexOf(level)];
+    const modes = {
+      1: ['recall', 'space', 'recall'],
+      3: ['hunt'],
+      5: ['swap'],
+      6: ['signal', 'sequence', 'sequence'],
+      11: ['recall', 'space', 'signal'],
+      12: ['hunt'],
+      13: ['swap'],
+      14: ['change'],
+    }[level] || ['signal'];
+    return S.seq(3).map((i) => {
+      const mode = modes[i % modes.length];
+      const other = cue === 'wave' ? 'wiggle' : 'wave';
+      const opts = S.practice(
+        {
+          ...S.defaultCustom(),
+          mode,
+          count: level === 1 ? [4, 4, 6][i] : level === 13 ? 9 : [4, 6, 9][i],
+          steps: i + 2,
+          questions: level === 11 ? 2 : 1,
+          hidden: level === 12,
+          swaps: level === 13 ? 2 : 1,
+          cues: mode === 'signal' ? (cue ? (i ? [cue, other] : [cue]) : ['wave', 'wiggle', 'star']) : [],
+        },
+        i,
+        []
+      );
+      if (cue && mode === 'signal') {
+        if (i === 0) opts.focus = cue;
+        else opts.target = i === 1 ? 'whichCue' : 'signal';
+      }
+      return opts;
+    });
+  }
   function deal(spec, seed, prev) {
     let scene = S.generate(spec, seed, prev);
     if (!spec.target || spec.target === 'scan' || spec.focus || spec.first) return scene;
@@ -137,5 +182,5 @@
       scene = S.generate(spec, (seed + i) >>> 0, prev);
     return scene;
   }
-  Object.assign(S, { topics, modes, benchmark, drill, reschedule, deal });
+  Object.assign(S, { topics, modes, benchmark, drill, reschedule, deal, previewPlan });
 })(Game);

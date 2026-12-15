@@ -1,8 +1,21 @@
 ((S) => {
   const { icon, path, geometry } = S;
   const shapes = {
-    wave: `<g class="waves">${[0, 1, 2].map((x) => `<path style="--i:${x}" d="M22 29Q6 42 22 55M78 29Q94 42 78 55"/>`).join('')}</g>`,
-    wiggle: `<path d="M8 36Q5 28 10 20M14 34Q12 28 16 24M92 48Q95 56 90 64M86 50Q88 56 84 60"/>`,
+    // Each ripple has its own silhouette, including when motion is turned off.
+    wave: `<g class="waves">${[
+      'M21 36Q16 43 21 50M79 36Q84 43 79 50',
+      'M16 30Q7 43 16 56M84 30Q93 43 84 56',
+      'M11 24Q-2 43 11 62M89 24Q102 43 89 62',
+    ]
+      .map(
+        (d, i) =>
+          `<g style="--i:${i}"><path d="${d}" stroke="#27326e" stroke-width="5.6"/><path d="${d}" stroke="#65f5ff" stroke-width="2.65"/></g>`
+      )
+      .join('')}</g>`,
+    wiggle: `<g class="jolts" stroke="#57223f" stroke-width="2.2" fill="#ff873b">
+      <path d="M7 17L13 11L24 28ZM6 32L8 25L19 33ZM20 7L27 6L27 20Z"/>
+      <path d="M93 69L87 75L76 58ZM94 54L92 61L81 53ZM80 79L73 80L73 66Z"/>
+    </g>`,
     star: `<g class="twinkle"><path d="M19 11Q20 23 30 24Q20 25 19 36Q18 25 8 24Q18 23 19 11ZM82 48Q83 58 92 59Q83 60 82 71Q81 60 72 59Q81 58 82 48Z" fill="#fff5a4" stroke-width="1.8"/><path d="M80 13V24M75 18H86" stroke-width="3"/></g>`,
     bubble: `<g class="bubbles" fill="#b9f4ff" stroke-width="1.9"><circle cx="14" cy="48" r="6"/><circle cx="21" cy="30" r="4"/><circle cx="82" cy="24" r="7"/><circle cx="88" cy="41" r="3.7"/></g>`,
     orbit: `<g class="satellite"><ellipse cx="50" cy="43" rx="45" ry="17" transform="rotate(-30 50 43)" fill="none" stroke-width="2.1" stroke-dasharray="7 4"/><circle cx="85" cy="15" r="6" fill="#ff885a" stroke-width="2"/></g>`,
@@ -94,11 +107,14 @@
     const sound = S.db.options.sound;
     return `<header class="top ${active ? '' : 'alone'}">${active ? `<button class="wordback" data-action="home">${icon('back', 20)} Home</button>` : ''}<nav>${active === 'summary' ? `<button class="textTool" data-action="progress">${icon('graph', 18)}Progress</button>` : active ? '' : `<button class="textTool" data-action="help">${icon('help', 20)}How to play</button>`}${topTool('audio', sound ? 'Mute sound' : 'Enable sound', sound ? 'sound' : 'muted')}${topTool('settings', 'Settings', 'gear')}</nav></header>`;
   }
-  function meter(p = S.db.player) {
+  function meter(p = S.db.player, link = false) {
     const l = S.levelOf(p.points),
       a = S.goal(l),
       b = S.goal(l + 1);
-    return `<div class="levelMeter"><div class="levelLine"><strong>${icon('star', 18)}Level ${l}</strong><span>${p.points - a} / ${b - a} XP</span></div><div class="track"><i style="width:${((p.points - a) * 100) / (b - a)}%"></i></div></div>`;
+    const next =
+      link && S.unlocks[l] ? `<span class="nextPrize">${icon('next', 14)}${S.unlocks[l]}</span>` : '';
+    const tag = link ? 'button' : 'div';
+    return `<${tag} class="levelMeter"${link ? ' data-action="unlocks" title="View unlocks"' : ''}><span class="levelLine"><strong>${icon('star', 18)}Level ${l}</strong>${next}<span>${p.points - a} / ${b - a} XP</span></span><span class="track"><i style="width:${((p.points - a) * 100) / (b - a)}%"></i></span></${tag}>`;
   }
   function sky() {
     const rng = S.seeded(861);
@@ -147,11 +163,14 @@
       `<section class="lobby">
     ${wing(set.slice(0, 3), 0)}${wing(set.slice(3), 3)}
     <div class="playMenu">
-    <h1><img src="assets/sift.svg" alt="SIFT" draggable="false">${starPair}<svg class="speedLines" viewBox="0 0 72 76" aria-hidden="true"><path d="M64 16H8L58 23ZM51 35H20L48 42ZM48 53H1L54 61Z" fill="#b3a4ff"/></svg></h1>
-    ${meter()}
+    <h1><img src="assets/sift.svg?v=3.1" alt="SIFT" draggable="false">${starPair}<svg class="speedLines" viewBox="0 0 72 76" aria-hidden="true"><path d="M64 16H8L58 23ZM51 35H20L48 42ZM48 53H1L54 61Z" fill="#b3a4ff"/></svg></h1>
+    ${meter(S.db.player, true)}
     <button class="primary start" data-action="start">${icon('play', 25)}Play</button>
     <div class="shortcuts"><button data-action="custom" class="secondary">${icon('sliders', 21)}Custom game</button><button data-action="progress" class="secondary">${icon('graph', 21)}Progress</button></div>
-    <button class="plain testLink" data-action="benchmark">${icon('trophy', 21)}Benchmark${icon('next', 16)}</button>
+    <div class="extras">
+      <button class="plain testLink" data-action="daily">${S.dailyLink()}</button>
+      <button class="plain testLink" data-action="benchmark">${icon('trophy', 20)}Benchmark</button>
+    </div>
     </div></section>`
     );
   }

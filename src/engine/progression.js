@@ -19,8 +19,8 @@
     bolt: 'Lightning',
   };
   const descriptions = {
-    wave: 'Ripples spread out on both sides.',
-    wiggle: 'The card rocks between two motion marks.',
+    wave: 'Blue ripples spread out on both sides.',
+    wiggle: 'The card rocks between orange corner marks.',
     star: 'Four-pointed stars twinkle.',
     bubble: 'Small bubbles float up.',
     orbit: 'A satellite circles the object.',
@@ -41,6 +41,7 @@
     'Double recall',
     'Hidden search',
     'Double swaps',
+    'Spot the change',
   ];
   const gates = { recall: 1, space: 1, signal: 2, hunt: 3, swap: 5, sequence: 6 };
   const cueAt = [2, 4, 6, 7, 8, 9, 10];
@@ -116,7 +117,9 @@
     const study = Math.round(clamp(4.5 + count * 0.88 - rank * 0.43 + l.assist, 4, 28));
     const answer = Math.round(clamp(14 - rank * 0.48 + l.assist + count * 0.13, 6, 23));
     const first = p.rounds === 0;
-    const target = p.revisit.find((x) => x.key === key && x.due <= p.rounds)?.kind;
+    const due = p.revisit.find((x) => x.key === key && x.due <= p.rounds)?.kind;
+    const target =
+      due || (key === 'recall' && level >= 14 && !first && l.attempts % 4 === 0 ? 'change' : undefined);
     const steps = Math.min(count, 2 + Math.floor((rank + 1) / 2), 8);
     return {
       key,
@@ -149,11 +152,17 @@
                 : [],
       pool: Math.min(48, 16 + (level - 1) * 8),
       questions:
-        target === 'serial' || (level >= 11 && rank >= (key === 'sequence' ? 8 : 5) && rng() < 0.55) ? 2 : 1,
+        target === 'change'
+          ? 1
+          : target === 'serial' || (level >= 11 && rank >= (key === 'sequence' ? 8 : 5) && rng() < 0.55)
+            ? 2
+            : 1,
       practice: false,
     };
   }
   function practice(opt, i, sequence, rng = Math.random) {
+    if (opt.mode === 'change')
+      return { ...practice({ ...opt, mode: 'recall', questions: 1 }, i, sequence, rng), target: 'change' };
     const key =
       opt.mode === 'classic'
         ? i % 2

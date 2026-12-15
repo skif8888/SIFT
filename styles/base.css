@@ -1,20 +1,17 @@
 @font-face {
-  font-family: Work;
+  font-family: Fredoka;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url(../assets/fonts/Fredoka.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'Lilita One';
   font-weight: 400;
-  src: url(../assets/fonts/WorkSans_400Regular.ttf);
-}
-@font-face {
-  font-family: Work;
-  font-weight: 700;
-  src: url(../assets/fonts/WorkSans_700Bold.ttf);
-}
-@font-face {
-  font-family: Barlow;
-  font-style: italic;
-  font-weight: 700;
-  src: url(../assets/fonts/BarlowCondensed_700Bold_Italic.ttf);
+  font-display: swap;
+  src: url(../assets/fonts/LilitaOne.ttf) format('truetype');
 }
 :root {
+  --display: 'Lilita One', Fredoka, sans-serif;
   color-scheme: dark;
   --bg: #18152d;
   --ink: #221e39;
@@ -39,10 +36,9 @@ body {
   min-width: 280px;
   color: var(--paper);
   font:
-    16px/1.45 Work,
+    450 16px/1.42 Fredoka,
     Arial,
     sans-serif;
-  letter-spacing: -0.02em;
   background: var(--bg);
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
@@ -55,10 +51,10 @@ p {
 }
 h2,
 h3 {
-  letter-spacing: -0.042em;
   line-height: 1.1;
 }
 h2 {
+  font: 400 1em/1.08 var(--display);
   font-size: clamp(28px, 4vw, 40px);
 }
 h3 {
@@ -83,7 +79,7 @@ button {
   border: none;
   background: none;
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;

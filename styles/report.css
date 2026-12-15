@@ -19,8 +19,8 @@
   gap: 12px;
 }
 .reportHead h1 {
+  font: 400 1em var(--display);
   font-size: clamp(34px, 4vw, 47px);
-  letter-spacing: -0.07em;
   line-height: 1.04;
 }
 .reportHead nav {
@@ -34,7 +34,6 @@
 .joinBar .seg button {
   border-radius: 13px;
   font-size: 15px;
-  letter-spacing: -0.035em;
   color: var(--sub);
   padding: 11px 15px;
   min-height: 40px;
@@ -102,7 +101,6 @@
   padding: 0 40px 0 15px;
   cursor: pointer;
   font-weight: 700;
-  letter-spacing: -0.03em;
 }
 .picker option {
   background: #282340;
@@ -129,11 +127,9 @@
 }
 .panel h2 {
   font-size: 28px;
-  letter-spacing: -0.055em;
 }
 .panel h3 {
   font-size: 20px;
-  letter-spacing: -0.045em;
 }
 .panel .fine,
 .pointLabel {
@@ -186,12 +182,10 @@
   font-size: 14px;
   color: #d4ceeb;
   font-weight: 400;
-  letter-spacing: -0.03em;
 }
 .metricBands b,
 .metric b {
   font-size: clamp(23px, 2.4vw, 33px);
-  letter-spacing: -0.06em;
   white-space: nowrap;
 }
 .metric small {
@@ -303,7 +297,6 @@
 }
 .sidePanel .levelLine strong {
   font-size: 22px;
-  letter-spacing: -0.05em;
 }
 .nextUnlock {
   font-size: 14px;
@@ -558,7 +551,6 @@
 .breakRow {
   grid-template-columns: minmax(105px, 1.3fr) 65px 1fr 46px;
   padding: 8px 0;
-  letter-spacing: -0.032em;
 }
 .breakRow small {
   color: #c4c0dc;
@@ -1012,4 +1004,43 @@ button.breakRow:hover {
 .inside .logItem small {
   white-space: normal;
   line-height: 1.15;
+}
+
+.pointLabel {
+  width: 100%;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  min-height: 38px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+.pointLabel svg {
+  color: var(--mint);
+}
+.point:active {
+  transform: translateX(-50%);
+}
+.unlockPanel > .fine {
+  margin-top: 16px;
+}
+.unlockPanel .unlockList {
+  margin-top: 16px;
+}
+.unlockEntry {
+  justify-content: flex-start;
+  text-align: left;
+}
+.unlockEntry.upNext {
+  background: #4a3a57;
+  color: #ffda7a;
+}
+@media (hover: hover) {
+  .unlockEntry:hover,
+  .pointLabel:hover {
+    background: #4b4274;
+    color: var(--paper);
+  }
+  .unlockEntry:hover {
+    transform: translateY(-2px);
+  }
 }

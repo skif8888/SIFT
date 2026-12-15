@@ -62,7 +62,6 @@
 }
 .game .task:not(.free) h2 {
   font-size: clamp(26px, min(3.55vw, 4.8svh), 38px);
-  letter-spacing: -0.055em;
 }
 .game .task .roundLine {
   font-size: 16px;
@@ -164,8 +163,7 @@
   }
 }
 .gridBox .tileName {
-  font-weight: 700;
-  letter-spacing: -0.05em;
+  font-weight: 600;
 }
 .tileName {
   max-width: 99%;
@@ -192,7 +190,6 @@
 }
 .task.ask .answers.picture button span {
   font-size: min(3.6vw, 16px);
-  letter-spacing: -0.04em;
 }
 .task.ask .answers.picture.withHint button span {
   font-size: min(2.7vw, 15px);
@@ -292,12 +289,10 @@
 }
 .feedback .outcome h2 {
   font-size: clamp(30px, 3.8vw, 46px);
-  letter-spacing: -0.065em;
 }
 .feedback .outcome strong {
   color: #ffd468;
   white-space: nowrap;
-  letter-spacing: -0.04em;
 }
 .feedback .perk {
   grid-area: gain;
@@ -330,7 +325,6 @@
   font-size: 20px;
   color: #ddd9ef;
   line-height: 1.35;
-  letter-spacing: -0.035em;
   text-wrap: pretty;
 }
 .feedback .answerInfo > b {
@@ -371,9 +365,8 @@
   padding: 30px 0;
 }
 .finish .display {
-  font-family: Barlow, Impact, sans-serif;
-  font-style: italic;
-  letter-spacing: -0.045em;
+  font-family: var(--display);
+  font-weight: 400;
   line-height: 0.98;
   font-size: clamp(85px, 16vh, 125px) !important;
   position: relative;
@@ -404,7 +397,6 @@
 .roundStats b {
   font-size: 24px;
   color: var(--paper);
-  letter-spacing: -0.04em;
 }
 .roundStats > div + div {
   border-left: 1px solid #ffffff24;
@@ -449,7 +441,7 @@ dialog::backdrop {
   padding: 10px 3px;
 }
 .seg.wrap {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .seg,
 .cueChoices {
@@ -621,9 +613,6 @@ dialog::backdrop {
 @media (max-width: 380px) {
   .seg.wrap {
     grid-template-columns: repeat(3, 1fr);
-  }
-  .seg.wrap button:first-child {
-    grid-column: span 2;
   }
   .seg.wrap button {
     font-size: 13px;
@@ -807,5 +796,61 @@ body:has(dialog[open]) #root.home * {
   }
   .feedback .answerInfo .why {
     font-size: 13px;
+  }
+}
+
+.example:has(.effectPair) {
+  width: auto;
+  aspect-ratio: auto;
+}
+.lesson .effectPair > div {
+  width: min(28vw, 15svh, 128px);
+}
+#changeCount {
+  font-variant-numeric: tabular-nums;
+}
+
+.rankUps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px 14px;
+}
+.rankUps span {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+  font-weight: 600;
+}
+@media (max-height: 640px) and (orientation: portrait) {
+  .game .task.study,
+  .game .task.ask {
+    padding-block: 4px;
+    gap: 8px;
+  }
+  .game .task.study .gridBox {
+    margin: 0 auto 4px;
+  }
+  .game .task.study:has(.board.pick) h2 {
+    font-size: 21px;
+  }
+  .task.study p.caption {
+    min-height: 16px;
+    line-height: 1.15;
+  }
+  .task.study .gridBox,
+  .task.ask .gridBox:not(.replay) {
+    min-width: min(100%, calc(var(--cols) * 55px));
+  }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  .game .task.study,
+  .game .task.ask:not(.free) {
+    row-gap: 8px;
+  }
+  .game .task.study h2 {
+    font-size: 21px;
   }
 }

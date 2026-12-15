@@ -57,7 +57,7 @@
     result.options.length = [6, 10, 16, 24].includes(s.options?.length) ? s.options.length : 6;
     result.options.volume = num(s.options?.volume, 0, 100, 55);
     const x = s.custom || {};
-    if (['mixed', 'classic', ...Object.keys(S.skills)].includes(x.mode)) c.mode = x.mode;
+    if (['mixed', 'classic', 'change', ...Object.keys(S.skills)].includes(x.mode)) c.mode = x.mode;
     if (S.scenes.includes(x.count)) c.count = x.count;
     for (const [k, min, max] of [
       ['study', 2, 30],

@@ -65,10 +65,9 @@
   pointer-events: none;
 }
 .tileName {
-  font-weight: 700;
+  font-weight: 600;
   font-size: clamp(10px, 12cqw, 20px);
   line-height: 1.04;
-  letter-spacing: -0.04em;
 }
 .nolabels .art {
   width: 72%;
@@ -209,29 +208,34 @@
 .nolabels .fx {
   top: 6%;
 }
-.fx.wave {
-  color: #49308b;
-}
-.waves path {
-  transform-origin: 50% 42%;
-  stroke-width: 3;
-  animation: ripple 1.65s ease-out infinite;
-  animation-delay: calc(-0.54s * var(--i));
+.waves > g {
+  transform-origin: 50% 43%;
+  animation: ripple 1.65s ease-in-out infinite;
+  animation-delay: calc(-1.65s + 0.19s * var(--i));
 }
 @keyframes ripple {
-  0% {
-    opacity: 0;
-    transform: scale(0.8, 0.7);
-  }
-  27% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 0.8;
-  }
+  0%,
+  62%,
   100% {
-    opacity: 0;
-    transform: scale(1.32, 1.2);
+    opacity: 0.7;
+  }
+  26% {
+    opacity: 1;
+    transform: scale(1.045, 1.1);
+  }
+}
+.jolts {
+  transform-origin: 50% 43%;
+  animation: snapMarks 2.2s ease-out infinite;
+}
+@keyframes snapMarks {
+  9%,
+  26% {
+    transform: scale(1.07);
+  }
+  18%,
+  35% {
+    transform: scale(0.94);
   }
 }
 .rocks {
@@ -311,12 +315,6 @@
   34% {
     transform: scale(0.97);
   }
-}
-.still .waves path:nth-child(2) {
-  transform: scale(1.16, 1.12);
-}
-.still .waves path:nth-child(3) {
-  transform: scale(1.32, 1.22);
 }
 .high .tileName {
   font-size: clamp(10px, 13cqw, 22px);

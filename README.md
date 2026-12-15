@@ -1,6 +1,6 @@
 # <img src="assets/icons/favicon-512.png" alt="" width="34" height="34"> SIFT
 
-**[Play SIFT in your browser](https://skif8888.github.io/SIFT/)**
+**[Play SIFT in your browser](https://skif8888.github.io/SIFT/)**   |   [Daily challenge](https://skif8888.github.io/SIFT/#daily)
 
 SIFT stands for **Spatial Inference and Feature Tracking**. It's an open-source working memory game from Project Chimera. Study a board of cards. When it disappears, you find out which details you need.
 
@@ -45,20 +45,28 @@ Choose **Play** for an untimed first round with four cards. Tap **Ready** to hid
 | --- | --- |
 | Recall | Remember objects, colors and groups. How many animals did you see? |
 | Positions | Remember where a card was or name its neighbor. Neighbors share a side. |
-| Signals | Remember which cards wiggled, gave off waves or showed another effect. |
+| Signals | Remember which cards showed each effect. Waves has blue ripples on both sides. Wiggle has orange bursts at opposite corners. |
 | Schulte | Find all the cards that fit a rule. In hidden search, the rule appears after the cards disappear. |
 | Swaps | Trade two cards in your head. Their colors and effects move with them. |
 | Sequence | Repeat a path of lights, sometimes in reverse. |
 
 **Custom game** lets you try all six skills and all 48 cards right away. Choose a board size from 4 to 25 cards, set the timers or open **Advanced** to change the questions and effects.
 
+**Spot the change** brings the board back with up to three different pictures. The card colors and effects stay put. Mark the new pictures, then switch between **Original** and **Changed** to see what you missed. Each correct spot earns an equal share of the score. Try **Custom game → Changes** or reach level 14 in adaptive play.
+
+### Daily challenge
+
+[Play today's six boards](https://skif8888.github.io/SIFT/#daily), one for each skill. Everyone gets the same layouts, questions and timers for the day. A fresh set arrives at midnight UTC.
+
+Finish a round and the game saves it in this browser. Come back the same day to continue. **Copy result** gives you a score and six colored squares to share without spoiling the questions. Daily rounds leave XP, skill ranks and benchmark results alone.
+
 ### Progress and practice
 
-- **Progress → Overview** tracks scores, response times and board sizes. Filter by skill or mode to compare similar rounds.
+- **Progress → Overview** tracks scores, response times and board sizes. Tap a point to review the board or see the rounds behind a grouped score.
 - **Skills** breaks down results by question type. Pick a question to revisit a miss or practice on six fresh boards.
 - **History** lets you replay recent rounds, filter mistakes and export results as CSV.
 - **Benchmark** gives you 12 rounds, two per skill. The layouts change while the question types and time limits stay the same.
-- **Unlocks** shows which features open at each level.
+- **Unlocks** lets you try three practice boards from any level. Tap your level on the home screen to get there.
 
 <details>
 <summary>How scoring and difficulty work</summary>
@@ -83,7 +91,7 @@ Use a mouse, touch or keyboard.
 | 1–9 | Choose a numbered answer or a spot on a small board |
 | Arrow keys, then Space | Move and select on a larger board |
 | Backspace | Undo the last step in a sequence |
-| Escape | Pause. Resuming gives you a fresh board at the same difficulty. |
+| Escape | Pause. Resume with fresh cards at the same difficulty. The daily challenge restarts the same board. |
 
 SIFT saves progress in your browser after each round when storage is available. It keeps up to 2,400 rounds and replays for the latest 240.
 
@@ -108,4 +116,4 @@ With Node.js 20 or newer, run `npm test` to check the game logic or `npm run dev
 
 Dark proposed the idea of asking unexpected questions about a board after it disappears. The object data draws on Semantic Schulte v3 by ! Mighty. Eucalculia inspired the gradual introduction of new rules.
 
-SIFT is open source under the [Apache License 2.0](LICENSE). The bundled [fonts](assets/fonts) include their own licenses.
+SIFT is open source under the [Apache License 2.0](LICENSE). The game uses [Fredoka](assets/fonts/Fredoka-OFL.txt) and [Lilita One](assets/fonts/LilitaOne-OFL.txt) under the SIL Open Font License. Both fonts are bundled for offline play.

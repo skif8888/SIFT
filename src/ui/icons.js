@@ -1,5 +1,6 @@
 ((S) => {
   const paths = {
+    copy: '<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 2"/>',
     play: '<path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z" fill="currentColor" stroke="none"/>',
     right: '<path d="M4 12h16m-7-7 7 7-7 7"/>',
     back: '<path d="M20 12H4m7 7-7-7 7-7"/>',

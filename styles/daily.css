@@ -1,0 +1,105 @@
+.dailyBrief {
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  text-align: center;
+}
+.dayDate {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--gold);
+}
+.dailyBrief h3 {
+  font: 400 clamp(24px, 6vw, 32px)/1.08 var(--display);
+  margin: -6px 0 0;
+}
+.dailyBrief h3.dayScore {
+  font-size: 64px;
+  text-shadow: 0 4px #654c9f;
+}
+.dayTrail {
+  display: grid;
+  width: min(100%, 370px);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(5px, 1.5vw, 12px);
+}
+.dayStep {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--sub);
+}
+.dayStep .tone {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 27%;
+}
+.dayStep .tone svg {
+  width: 54%;
+  height: 54%;
+}
+.dayStep.good,
+.dayStep.current {
+  color: var(--mint);
+}
+.dayStep.partial {
+  color: var(--gold);
+}
+.dayStep.bad {
+  color: var(--red);
+}
+.dayStep.current .tone {
+  box-shadow: 0 0 0 2px var(--mint);
+}
+.dailyBrief > p {
+  max-width: 325px;
+  text-wrap: balance;
+  line-height: 1.28;
+}
+.effectPair {
+  display: flex;
+  gap: 23px;
+  justify-content: center;
+}
+.effectPair > div {
+  display: grid;
+  width: clamp(68px, 19vw, 92px);
+  gap: 11px;
+  font-size: 16px;
+  text-align: center;
+  --radius: 20%;
+}
+.effectPair .fx {
+  top: 7%;
+}
+.dayActions,
+#shareText {
+  width: 100%;
+}
+.dailyBrief small {
+  margin-top: -6px;
+  color: var(--sub);
+}
+#shareText {
+  font:
+    500 16px/1.5 Fredoka,
+    sans-serif;
+  color: var(--paper);
+  background: #1d1938;
+  border-radius: 12px;
+  border: none;
+  padding: 14px;
+  margin-bottom: 12px;
+  resize: vertical;
+}
+@media (max-height: 690px) {
+  .dailyBrief {
+    gap: 12px;
+  }
+  .dailyBrief .effectPair > div {
+    width: 60px;
+  }
+}

@@ -22,7 +22,11 @@
     i.src = S.path(it.id);
     return i;
   });
-  const loaded = Promise.allSettled([...art.map((i) => i.decode()), document.fonts.ready]);
+  const loaded = Promise.allSettled([
+    ...art.map((i) => i.decode()),
+    document.fonts.load('600 18px Fredoka'),
+    document.fonts.load('32px "Lilita One"'),
+  ]);
   function options() {
     S.volume();
     document.body.classList.toggle('still', !db.options.motion);
@@ -94,15 +98,16 @@
   }
 
   function progress(k = 'overview', reset = true) {
-    if (reset) S.resetReport(k);
+    if (reset) S.resetReport(k, state === 'summary' ? g.mode : undefined);
     else S.filters.tab = k;
     tab = k;
     paint('progress', S.progress());
   }
-  function start(mode = 'play', plan = []) {
+  function start(mode = 'play', plan = [], daily = null) {
     if (modal.open) modal.close();
-    const total =
-      mode === 'play'
+    const total = daily
+      ? S.dailySkills.length
+      : mode === 'play'
         ? db.options.length
         : mode === 'test'
           ? 12
@@ -113,18 +118,54 @@
     if (mode === 'custom' && db.custom.mode === 'mixed')
       while (seq.length < total) seq.push(...S.shuffle(Object.keys(S.skills)));
     g = {
-      id: Date.now() * 256 + (randomSeed() % 256),
+      id: daily?.rows[0]?.session || Date.now() * 256 + (randomSeed() % 256),
+      day: daily?.day,
       mode,
       plan,
       total,
       custom: mode !== 'play',
       seq,
-      results: [],
+      results: daily?.results || [],
       prev: {},
       trained: new Set(),
     };
+    if (g.results.length === total) return summary();
     S.play('start');
     begin();
+  }
+  function runDaily(b) {
+    const day = S.dayKey();
+    if (b.dataset.day !== day) return S.dailyInfo();
+    const rows = S.dailyRows(day);
+    const results = rows.map(S.reconstruct);
+    if (results.some((r) => !r)) {
+      if (rows.length === S.dailySkills.length) {
+        modal.close();
+        return progress('history');
+      }
+      // Old saves may retain scores after their boards have expired.
+      return start('daily', [], { day, rows: [], results: [] });
+    }
+    start('daily', [], { day, rows, results });
+  }
+  async function copyDaily(b) {
+    const rows = b.dataset.day ? S.dailyRows(b.dataset.day) : g.results.map((r) => r.entry);
+    const text = S.dailyShare(rows);
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (b.isConnected) b.innerHTML = icon('tick', 19) + 'Copied';
+    } catch {
+      S.modal(
+        'Copy result',
+        '<textarea id="shareText" readonly rows="4" aria-label="Daily result"></textarea>' +
+          S.act('close', 'Done', 'primary')
+      );
+      const box = document.getElementById('shareText');
+      box.value = text;
+      box.focus();
+      box.select();
+    }
   }
   function focused(rows) {
     const targets = rows.filter((x) => x.score < 1).reverse();
@@ -138,16 +179,22 @@
   }
   function begin(restart = false) {
     const i = g.results.length;
-    const opts = restart
-      ? g.scene.opts
-      : g.mode === 'test'
-        ? S.benchmark(i)
-        : g.mode === 'focus'
-          ? g.plan[i]
-          : g.mode === 'custom'
-            ? S.practice(db.custom, i, g.seq)
-            : S.adaptive(db.player);
-    g.scene = S.deal(opts, randomSeed(), g.prev);
+    if (g.mode === 'daily') {
+      g.prev = {};
+      g.scene = S.dailyScene(g.day, i);
+    } else {
+      const spec = restart
+        ? g.scene.opts
+        : g.mode === 'test'
+          ? S.benchmark(i)
+          : g.mode === 'focus'
+            ? g.plan[i]
+            : g.mode === 'custom'
+              ? S.practice(db.custom, i, g.seq)
+              : S.adaptive(db.player);
+      g.scene = S.deal(spec, randomSeed(), g.prev);
+    }
+    const opts = g.scene.opts;
     g.studyMs = 0;
     g.pathIndex = -1;
     g.answers = [];
@@ -237,6 +284,14 @@
   function toggle(el, i) {
     if (state === 'ask' && g.scene.questions[g.answers.length].format === 'order') return orderPick(el, i);
     const set = state === 'study' ? g.marked : g.selected;
+    const q = state === 'ask' && g.scene.questions[g.answers.length];
+    if (q?.kind === 'change' && !set.has(i) && set.size === q.answer.length) {
+      if (set.size > 1) return say('Tap a marked picture to deselect it.');
+      const previous = root.querySelector('.pick[aria-pressed="true"]');
+      previous?.setAttribute('aria-pressed', 'false');
+      previous?.querySelector('.pin')?.remove();
+      set.clear();
+    }
     if (endAt && performance.now() >= endAt) return;
     if (set.has(i)) {
       set.delete(i);
@@ -248,6 +303,10 @@
       el.insertAdjacentHTML('beforeend', `<b class="pin">${icon('tick', 17)}</b>`);
     }
     el.setAttribute('aria-pressed', String(set.has(i)));
+    if (q?.kind === 'change') {
+      root.querySelector('#changeCount').textContent = set.size + ' / ' + q.answer.length;
+      root.querySelector('[data-action=submit]').disabled = set.size !== q.answer.length;
+    }
   }
   function answer(given, expired = false) {
     if (state !== 'ask') return;
@@ -363,7 +422,7 @@
   function pause() {
     if (['study', 'ask', 'mask', 'shift', 'lesson'].includes(state)) {
       g.from = state;
-      paint('pause', S.pause(), 150);
+      paint('pause', S.pause(g), 150);
     }
   }
   function sound() {
@@ -402,7 +461,14 @@
   const actions = {
     home,
     start: () => start(),
-    again: () => start(g.mode, g.plan),
+    again: () => (g.mode === 'daily' ? start() : start(g.mode, g.plan)),
+    daily: () => S.dailyInfo(),
+    runDaily,
+    copyDaily,
+    unlocks: () => progress('unlocks'),
+    preview: (b, i) => start('focus', S.previewPlan(i)),
+    chartPoint: (b, i) => S.chartPoint(i, openRecord),
+    practicePoint: (b, i) => focused(S.pointRows(i)),
     practice: () => start('custom'),
     benchmark: S.benchmarkInfo,
     test: () => start('test'),
@@ -480,6 +546,15 @@
       b.classList.remove('tap');
       void b.offsetWidth;
       b.classList.add('tap');
+      const cue = Object.keys(S.signals).find((key) => b.querySelector('.fx.' + key));
+      root.querySelector('.cueName')?.remove();
+      if (cue) {
+        const name = document.createElement('span');
+        name.className = 'cueName';
+        name.textContent = S.signals[cue];
+        b.append(name);
+        setTimeout(() => name.remove(), 1500);
+      }
     },
   };
   document.addEventListener('click', (event) => {
@@ -505,8 +580,6 @@
           .querySelector('[data-filter="' + d.filter + '"][data-value="' + d.value + '"]')
           ?.focus({ preventScroll: true });
       }
-    } else if (d.point != null) {
-      S.pointInfo(+d.point, true);
     } else if (d.choice) {
       const key = d.choice;
       db.custom[key] = key === 'mode' ? d.value : Number(d.value);
@@ -685,8 +758,10 @@
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
+    else if (state === 'home' && !modal.open) S.refreshDailyLink();
   });
   window.addEventListener('pagehide', pause);
   options();
   home();
+  if (location.hash === '#daily') S.dailyInfo();
 })(Game);

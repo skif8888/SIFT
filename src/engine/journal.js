@@ -87,6 +87,7 @@
           score: ratio(r.score),
           ms: clampInt(r.ms, 0, 7200000),
           mode: legacy ? 'play' : r.mode,
+          ...(!legacy && r.mode === 'daily' && S.validDay(r.day) ? { day: r.day } : {}),
           session: legacy ? 0 : clampInt(r.session, 0, Number.MAX_SAFE_INTEGER),
           number: clampInt(r.number, 1, 30),
           total: clampInt(r.total, 1, 30),
@@ -116,6 +117,7 @@
     const entry = {
       time: Date.now(),
       mode: g.mode,
+      ...(g.mode === 'daily' ? { day: g.day } : {}),
       session: g.id,
       total: g.total,
       number: g.results.length + 1,

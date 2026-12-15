@@ -88,6 +88,38 @@ body {
   width: 100%;
   margin-bottom: 26px;
 }
+.levelMeter,
+.levelMeter .track {
+  display: block;
+}
+button.levelMeter {
+  padding: 0;
+  position: relative;
+  min-height: 44px;
+}
+.levelLine .nextPrize {
+  color: #ffd46e;
+  font-weight: 500;
+  font-size: 14px;
+  gap: 3px;
+  margin-right: auto;
+  margin-left: 7px;
+}
+@media (hover: hover) {
+  button.levelMeter:hover .track i {
+    filter: brightness(1.15);
+  }
+  button.levelMeter:hover .levelLine {
+    color: var(--gold);
+  }
+}
+@media (max-width: 365px), (min-width: 701px) and (max-width: 765px) {
+  .levelLine .nextPrize {
+    font-size: 12px;
+    margin-left: 3px;
+    gap: 0;
+  }
+}
 .levelLine {
   display: flex;
   align-items: center;
@@ -109,7 +141,7 @@ body {
   color: var(--sub);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 600;
 }
 .levelMeter .track {
   height: 10px;
@@ -130,8 +162,7 @@ body {
 }
 .playMenu .start {
   height: 70px;
-  font-size: 26px;
-  letter-spacing: -0.055em;
+  font: 400 30px/1 var(--display);
   gap: 12px;
   background: linear-gradient(0deg, #5feac3, #8affd5);
   box-shadow:
@@ -152,8 +183,7 @@ body {
 }
 .shortcuts .secondary {
   font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  font-weight: 600;
   padding: 13px 10px;
   min-height: 57px;
   gap: 10px;
@@ -171,18 +201,33 @@ body {
 .shortcuts button:last-child svg {
   color: #ffc86b;
 }
-.testLink {
-  margin-top: 22px;
-  color: #d9d4f1;
-  gap: 10px;
-  padding: 0 15px;
+.extras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
-.testLink svg:first-child {
+.testLink {
+  margin-top: 20px;
+  color: #e4dff8;
+  gap: 7px;
+  padding: 0 2px;
+  font-size: clamp(14px, 1.5vw, 17px);
+  white-space: nowrap;
+}
+.testLink svg {
   color: #ffd668;
 }
-.testLink svg:last-child {
-  margin-left: 3px;
-  opacity: 0.72;
+.testLink:has(svg)[data-action='daily'] svg {
+  color: var(--mint);
+}
+@media (max-width: 760px) {
+  .testLink {
+    font-size: clamp(13px, 3.9vw, 16px);
+    gap: 5px;
+  }
+  .extras {
+    gap: 6px;
+  }
 }
 .wing {
   width: min(30vw, 410px);
@@ -502,7 +547,7 @@ body {
     gap: 0;
   }
   .playMenu {
-    width: min(43vw, 310px);
+    width: min(48vw, 326px);
   }
   .playMenu h1 {
     width: auto;
@@ -594,5 +639,34 @@ body {
   .lobby .wing .drift1 {
     top: 83%;
     width: 64%;
+  }
+}
+
+.cueName {
+  position: absolute;
+  bottom: -7%;
+  padding: 0.25em 0.65em;
+  border-radius: 1em;
+  font-size: clamp(13px, 13cqw, 21px);
+  font-weight: 600;
+  color: #fff9e9;
+  background: #251d45;
+  box-shadow: 0 3px #100e27;
+  z-index: 1;
+  animation: hop 0.28s ease;
+}
+@media (orientation: landscape) and (max-height: 535px) {
+  .wing .drift1 {
+    width: 68%;
+  }
+  .playMenu .shortcuts .secondary {
+    font-size: clamp(13px, 2.1vw, 15px);
+    padding-inline: 3px;
+  }
+  .extras {
+    gap: 4px;
+  }
+  .testLink {
+    font-size: clamp(13px, 2.1vw, 15px);
   }
 }

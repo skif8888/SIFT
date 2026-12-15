@@ -15,7 +15,7 @@
   const top = (g, pause = true) => {
     const n = g.total,
       j = g.results.length;
-    return `<header class="hud"><b class="roundIndex">Round ${Math.min(j + (pause ? 1 : 0), n)} <span>/ ${n}</span></b><div class="hudTools">${S.topTool('audio', db.options.sound ? 'Mute sound' : 'Enable sound', db.options.sound ? 'sound' : 'muted')}${pause ? `<button class="tool" aria-label="Pause" data-action="pause">${icon('pause', 19)}</button>` : `<button class="tool" aria-label="End session" data-action="home">${icon('x')}</button>`}</div>
+    return `<header class="hud"><b class="roundIndex">${g.mode === 'daily' ? 'Daily' : 'Round'} ${Math.min(j + (pause ? 1 : 0), n)} <span>/ ${n}</span></b><div class="hudTools">${S.topTool('audio', db.options.sound ? 'Mute sound' : 'Enable sound', db.options.sound ? 'sound' : 'muted')}${pause ? `<button class="tool" aria-label="Pause" data-action="pause">${icon('pause', 19)}</button>` : `<button class="tool" aria-label="End session" data-action="home">${icon('x')}</button>`}</div>
    <div class="steps">${S.seq(n)
      .map(
        (i) =>
@@ -38,19 +38,22 @@
         ? [S.signals[s], S.descriptions[s] + ' Remember which cards show this effect.']
         : brief[c.key];
     const hidden = c.key === 'hunt' && c.hidden;
-    const art = s
-      ? tile({ ...S.sample[0], cue: s }, 0, { mini: true })
-      : c.key === 'sequence'
-        ? board(Array(4).fill(null), { kind: 'pathDemo', order: [1, 3, 2] })
-        : c.key === 'hunt'
-          ? board(
-              [S.sample[0], S.sample[2], S.sample[8], S.sample[5]].map((x) => ({ ...x, cue: '' })),
-              { marks: { 0: 'target', 2: 'target' }, labels: false }
-            )
-          : board(Array(4).fill(null), { marks: { 0: 'moving', 3: 'moving' } });
+    const art =
+      s === 'wiggle'
+        ? S.effectPair()
+        : s
+          ? tile({ ...S.sample[0], cue: s }, 0, { mini: true })
+          : c.key === 'sequence'
+            ? board(Array(4).fill(null), { kind: 'pathDemo', order: [1, 3, 2] })
+            : c.key === 'hunt'
+              ? board(
+                  [S.sample[0], S.sample[2], S.sample[8], S.sample[5]].map((x) => ({ ...x, cue: '' })),
+                  { marks: { 0: 'target', 2: 'target' }, labels: false }
+                )
+              : board(Array(4).fill(null), { marks: { 0: 'moving', 3: 'moving' } });
     return (
       top(g) +
-      `<section class="task lesson"><div class="example">${art}</div><div class="eyebrow">${s ? 'New effect' : g.custom ? 'How to play' : 'New skill'}</div><h2>${hidden ? 'Hidden search' : name}</h2><p>${hidden ? 'Study the cards. After they vanish, you’ll see a rule. Mark every matching spot from memory.' : text}</p>${act('study', 'Try it ' + icon('right'), 'primary')}</section>`
+      `<section class="task lesson"><div class="example">${art}</div><div class="eyebrow">${s && !g.custom ? 'New effect' : g.custom ? 'How to play' : 'New skill'}</div><h2>${hidden ? 'Hidden search' : name}</h2><p>${hidden ? 'Study the cards. After they vanish, you’ll see a rule. Mark every matching spot from memory.' : text}</p>${act('study', 'Try it ' + icon('right'), 'primary')}</section>`
     );
   };
   function study(g) {
@@ -63,22 +66,29 @@
         top(g) +
         `<section class="task study pathway">${timeHead(c)}<h2>${c.reverse ? 'Watch the path. Recall it backwards.' : 'Watch the path'}</h2>${gridBox(g, board(scene.before, { kind: 'display', labels }))}<p class="caption"><strong id="pulseCount">0 / ${scene.path.length}</strong></p></section>`
       );
-    const caption = c.first
-      ? 'Take your time. Ready hides the cards.'
+    const change = c.target === 'change';
+    const caption = change
+      ? 'Remember each picture.'
+      : c.first
+        ? 'Take your time. Ready hides the cards.'
+        : select
+          ? 'Remember the other cards too.'
+          : c.hidden
+            ? 'You’ll get the rule when the cards disappear.'
+            : c.key === 'swap'
+              ? `Get ready for ${c.swaps === 1 ? 'a swap' : 'two swaps'}.`
+              : c.key === 'signal'
+                ? 'Notice which cards have an effect.'
+                : 'Tap Ready to hide the cards.';
+    const title = change
+      ? scene.questions[0].answer.length === 1
+        ? 'Spot the change'
+        : 'Spot the changes'
       : select
-        ? 'Select all matches. Remember the whole board.'
-        : c.hidden
-          ? 'You’ll get the rule when the cards disappear.'
-          : c.key === 'swap'
-            ? `Get ready for ${c.swaps === 1 ? 'a swap' : 'two swaps'}.`
-            : c.key === 'signal'
-              ? 'Notice which cards have an effect.'
-              : 'Tap Ready to hide the cards.';
-    const title = select
-      ? 'Mark ' + scene.rule.text
-      : c.key === 'signal'
-        ? 'Remember the effects'
-        : 'Remember the cards';
+        ? 'Mark ' + scene.rule.text
+        : c.key === 'signal'
+          ? 'Remember the effects'
+          : 'Remember the cards';
     return (
       top(g) +
       `<section class="task study">${timeHead(c, c.first ? 'First round' : null)}<h2>${title}</h2>
@@ -110,8 +120,9 @@
         q.format === 'location' ? 'place' : ['locations', 'order'].includes(q.format) ? 'pick' : 'display';
       body = gridBox(
         g,
-        board(Array(c.count).fill(null), {
+        board(q.kind === 'change' ? scene.after : Array(c.count).fill(null), {
           kind,
+          labels: db.options.labels,
           hints: q.hint,
           allowed: q.allowed,
           selected: [...g.selected],
@@ -119,7 +130,9 @@
         !!q.options
       );
     }
-    if (q.format === 'order')
+    if (q.kind === 'change') {
+      body += `<button class="primary advance" data-action="submit" disabled>Confirm <span id="changeCount">0 / ${q.answer.length}</span></button>`;
+    } else if (q.format === 'order')
       body += `<div class="seqFoot"><button disabled data-action="undo" class="secondary small">${icon('reset', 18)}Undo</button><b id="ordered">0 / ${q.answer.length}</b><button data-action="submit" class="primary small" disabled>Confirm ${icon('tick', 18)}</button></div>`;
     else if (q.options) {
       body +=
@@ -173,7 +186,7 @@
     const given = showScan ? marked : answers[index].given;
     const correct = showScan ? grade.scan === 1 : grade.recall[index] === 1;
     const marks = {};
-    if (!replay) {
+    if (!replay || q.kind === 'change') {
       if (Array.isArray(q.answer)) {
         for (const [j, i] of q.answer.entries())
           marks[i] =
@@ -216,13 +229,16 @@
           ? 'Partly right'
           : 'Look again';
     const order = q.format === 'order';
-    const right = order
-      ? 'Correct order'
-      : q.format === 'locations'
-        ? 'Matching spots'
-        : Array.isArray(q.answer)
-          ? S.title(response(q, q.answer, c.count))
-          : q.answer;
+    const right =
+      q.kind === 'change'
+        ? q.why
+        : order
+          ? 'Correct order'
+          : q.format === 'locations'
+            ? 'Matching spots'
+            : Array.isArray(q.answer)
+              ? S.title(response(q, q.answer, c.count))
+              : q.answer;
     const theirs =
       given == null
         ? 'Time ran out'
@@ -255,10 +271,10 @@
     <div class="answerInfo"><p>${q.text} ${q.ruleText || ''}</p>
     <b>${icon('tick', 21)}${right}</b>
     ${!correct ? `<span class="yours">${theirs}</span>` : ''}
-    ${q.why && q.why !== String(right) + '.' && !(correct && ['effect', 'whichCue', 'category', 'seen', 'where', 'identify', 'side'].includes(q.kind)) ? `<p class="why">${q.why}</p>` : ''}
+    ${q.kind !== 'change' && q.why && q.why !== String(right) + '.' && !(correct && ['effect', 'whichCue', 'category', 'seen', 'where', 'identify', 'side'].includes(q.kind)) ? `<p class="why">${q.why}</p>` : ''}
     <div class="elapsed">${icon('time', 16)}${S.seconds(spent)} ${showScan ? 'search' : 'answer'}</div></div>
     <div class="evidence">${gridBox({ scene }, board(set, { kind: 'reveal', marks, labels: db.options.labels, order: order ? q.answer : null }), true)}
-    ${scene.swaps.length ? `<div class="seg replaySwitch"><button data-action="watch" aria-label="Replay swaps">${icon('redo', 17)} Replay</button><button data-replay="before" aria-pressed="${replay}">Before</button><button data-replay="after" aria-pressed="${!replay}">After</button></div>` : scene.path ? `<div class="seg replaySwitch pathWatch"><button data-action="watch">${icon('redo', 17)} Replay path</button></div>` : ''}</div>
+    ${q.kind === 'change' ? `<div class="seg replaySwitch"><button data-replay="before" aria-pressed="${replay}">Original</button><button data-replay="after" aria-pressed="${!replay}">Changed</button></div>` : scene.swaps.length ? `<div class="seg replaySwitch"><button data-action="watch" aria-label="Replay swaps">${icon('redo', 17)} Replay</button><button data-replay="before" aria-pressed="${replay}">Before</button><button data-replay="after" aria-pressed="${!replay}">After</button></div>` : scene.path ? `<div class="seg replaySwitch pathWatch"><button data-action="watch">${icon('redo', 17)} Replay path</button></div>` : ''}</div>
     <div class="footNext">${next}${g.archive && !good ? '<button class="plain" data-action="retryOne" data-index="' + db.journal.indexOf(rec.entry) + '">Practice this skill</button>' : ''}</div>
     </section>`
     );
@@ -269,6 +285,14 @@
       stats = S.stats(rows),
       count = g.results.length;
     const peak = Math.max(...rows.map((x) => x.count));
+    const ranked = new Map();
+    for (const { scene, progress } of g.results) {
+      if (!progress) continue;
+      const key = scene.opts.key;
+      if (!ranked.has(key)) ranked.set(key, progress.oldRank);
+    }
+    const gains = [...ranked].filter(([key, rank]) => db.player.skills[key].rank > rank);
+    const daily = g.mode === 'daily';
     const previous = g.mode === 'test' ? S.benchmarks()[1] : null;
     const step = previous ? Math.round((stats.score - S.stats(previous).score) * 100) : 0;
     const gain = g.results.reduce((n, r) => n + (r.progress?.gain || 0), 0);
@@ -279,16 +303,22 @@
    <h2 class="display">${pct(stats.score)}${S.starPair}</h2>
    ${g.mode === 'test' ? `<p>${previous ? (step ? Math.abs(step) + (Math.abs(step) === 1 ? ' point ' : ' points ') + (step > 0 ? 'above' : 'below') + ' your last run' : 'Matched your last score') : 'Your first benchmark is saved.'}</p>` : ''}
    ${!g.custom ? `<div class="earn">${icon('star', 18)} +${gain} XP<span>Level ${S.levelOf(db.player.points)}</span></div>` : ''}
+   ${gains.length ? `<div class="rankUps">${gains.map(([k]) => `<span class="${k}">${icon(k, 16)}${skills[k]} rank ${db.player.skills[k].rank + 1}</span>`).join('')}</div>` : ''}
    <div class="roundStats"><div><b>${stats.perfect} / ${count}</b>Perfect</div><div><b>${S.seconds(stats.speed)}</b>Median correct</div><div><b>${peak}</b>Most cards</div></div>
    <div class="recapTitle"><b>Review rounds</b><span>${stats.perfect === count ? 'All correct' : count - stats.perfect + ' to revisit'}</span></div>
    <div class="roundsGrid">${g.results.map(({ scene, grade }, i) => `<button data-review="${i}" class="${grade.score === 1 ? 'yes' : grade.score ? 'part' : 'no'}" aria-label="Review round ${i + 1}, ${skills[scene.opts.key]}, ${pct(grade.score)}">${icon(scene.opts.key)}<b>${i + 1}</b></button>`).join('')}</div>
-   ${act('again', (g.custom ? 'Play again' : 'Keep playing') + icon('right'), 'primary advance')}
+   ${
+     daily
+       ? S.act('copyDaily', icon('copy', 19) + 'Copy result', 'primary advance')
+       : act('again', (g.custom ? 'Play again' : 'Keep playing') + icon('right'), 'primary advance')
+   }
+   ${daily ? act('again', 'Play adaptive ' + icon('right', 18), 'plain') : ''}
    ${stats.perfect < count ? act('focusMistakes', icon('focus', 20) + 'Practice mistakes', 'plain mistakes') : ''}
    </section>`
     );
   }
-  function pause() {
-    return `<section class="task lesson pausePane"><div class="eyebrow">Session</div><h2>Paused</h2><p>Finished rounds are saved. Resume with fresh cards at the same difficulty.</p>${act('resume', icon('play') + 'Resume', 'primary advance')}${act('home', 'End session')}</section>`;
+  function pause(g) {
+    return `<section class="task lesson pausePane"><div class="eyebrow">Session</div><h2>Paused</h2><p>Finished rounds are saved. ${g.mode === 'daily' ? 'Resume to restart this board.' : 'Resume with fresh cards at the same difficulty.'}</p>${act('resume', icon('play') + 'Resume', 'primary advance')}${act('home', 'End session')}</section>`;
   }
 
   Object.assign(S, { lesson, study, shift, ask, result, summary, pause });

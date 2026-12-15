@@ -101,6 +101,27 @@
     const matches = rule ? ids.filter((i) => rule.ok(before[i])) : [];
     const questions = [],
       scene = { seed, opts, before, after, swaps, moved, rule, matches, questions };
+    // This opt-in branch keeps older saved seeds on their original question stream.
+    if (key === 'recall' && opts.target === 'change' && opts.questions === 1 && !opts.first) {
+      const amount = Math.min(depth, n < 6 ? 1 : n < 12 ? 2 : 3);
+      const positions = mix(ids)
+        .slice(0, amount)
+        .sort((a, b) => a - b);
+      const unused = mix(S.cards.filter((card) => !before.some((o) => o.id === card.id)));
+      for (const index of positions) {
+        const { color, cue, group } = before[index];
+        // At higher difficulty prefer a plausible replacement, e.g. one fruit for another.
+        const match = depth > 1 ? unused.findIndex((o) => o.group === group) : -1;
+        const [replacement] = unused.splice(Math.max(0, match), 1);
+        after[index] = { ...replacement, color, cue };
+      }
+      const why = positions.map((i) => before[i].name + ' → ' + after[i].name).join(', ');
+      const text = amount === 1 ? 'Which picture changed?' : 'Which ' + amount + ' pictures changed?';
+      const q = select('change', text, positions, why);
+      q.format = 'locations';
+      questions.push(q);
+      return scene;
+    }
     const objectNames = after.map((x) => x.name);
     const at = (i) => spot(i, n),
       obj = (i) => after[i].name.toLowerCase();

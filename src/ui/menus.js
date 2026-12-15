@@ -1,8 +1,9 @@
 ((S) => {
   const { db, icon, board, signals, skills, tile } = S;
   const act = (a, t, c = 'plain') => `<button class="${c}" data-action="${a}">${t}</button>`;
-  const modes = { mixed: 'Mixed', classic: 'Classic', ...skills };
+  const modes = { mixed: 'Mixed', classic: 'Classic', change: 'Changes', ...skills };
   const modeDesc = {
+    change: 'Find the pictures that change when the board returns.',
     mixed: 'A changing mix of all six skills.',
     sequence: 'Watch a path of lit cards, then repeat it from memory.',
     classic: 'Alternate between the original recall and swap rounds.',
@@ -41,7 +42,7 @@
   ${slider('study', 'Study time', 2, 30, c.study, 's')}${slider('answer', 'Answer time', 3, 30, c.answer, 's')}${slider('rounds', 'Rounds', 1, 24, c.rounds)}
   <details ${expanded ? 'open' : ''}><summary>Advanced ${icon('down', 18)}</summary>
   <h3>Question difficulty</h3>${choice('depth', [1, 2, 3], ['Basic', 'Varied', 'Complex'])}
-  <div class="pair"><span>Questions per scene</span>${choice('questions', [1, 2])}</div>
+  ${m === 'change' ? '<p class="fine">Harder boards change up to three pictures and use similar objects.</p>' : `<div class="pair"><span>Questions per scene</span>${choice('questions', [1, 2])}</div>`}
   ${swap ? `<div class="pair"><span>Swaps per turn</span>${choice('swaps', [1, 2])}</div>` : ''}
   ${hunt ? switcher('hidden', 'Reveal the Schulte rule after hiding', c.hidden, true) : ''}
   ${['mixed', 'sequence'].includes(m) ? slider('steps', 'Sequence length', 2, Math.min(8, c.count), Math.min(c.steps, c.count)) + switcher('reverse', 'Reverse order', c.reverse, true) : ''}
@@ -78,6 +79,7 @@
    )}<div><h3>Schulte rounds</h3><p>Tap every match, then press Done. Remember the whole board for a surprise question.</p></div></div>
   <div>${board([null, null, null, null], { kind: 'pathDemo', order: [1, 3, 2] })}<div><h3>Sequence</h3><p>Watch the order of the lights. Tap the spots in order or backwards, as shown. Backspace undoes a step.</p></div></div>
   </div>
+  <details><summary>Spot the change ${icon('down', 18)}</summary><p>Study the pictures. When the board returns, pick the ones that changed. The colors and effects stay put. Try it in Custom game or unlock it in Recall at level 14.</p></details>
   <details><summary>Scoring ${icon('down', 18)}</summary><p>Each perfect adaptive round earns 3 XP. Half credit or more earns 1 XP. A visible Schulte search and the follow-up questions each count for half. Extra marks reduce your score.</p><p>Two fast wins or three steady wins in the last four rounds can raise a skill’s rank. Each skill adjusts separately.</p></details>
   <details><summary>Seven visual effects ${icon('down', 18)}</summary>${cueList()}</details>
   <details><summary>Keyboard shortcuts ${icon('down', 18)}</summary><p>Space or Enter starts, hides or confirms. Use 1–9 for displayed choices or grid spots. For counts, type the answer. Use the arrow keys to move around a grid and Esc to pause.</p></details>
