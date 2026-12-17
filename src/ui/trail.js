@@ -143,7 +143,7 @@
          )
          .join('')}
       </div>
-      ${next ? act('nextStage', 'Stage ' + (i + 2) + ' / ' + stages[i + 1].name + icon('right', 20), 'primary advance') : act('again', icon('redo', 20) + 'Play again', 'primary advance')}
+      ${next ? act('nextStage', 'Stage ' + (i + 2) + icon('right', 20), 'primary advance') : act('again', icon('redo', 20) + 'Play again', 'primary advance')}
       <div class="trailReturn">${act('stageMap', icon('trail', 19) + 'Trail map')}${next ? act('again', icon('redo', 17) + 'Retry') : ''}${earned < 3 ? act('focusMistakes', icon('focus', 17) + 'Practice misses') : ''}</div>
     </section>`
     );
