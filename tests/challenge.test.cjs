@@ -91,7 +91,7 @@ test('A partial daily set resumes from a save, isolated from other modes and mid
     }
   }
   assert.equal(
-    S.dailyShare(S.dailyRows(today)),
+    S.dailyShare(S.dailyRows(today), today),
     'SIFT Daily  2026-12-15\n🟩🟥🟩🟩🟩🟩  83%\nhttps://skif8888.github.io/SIFT/#daily'
   );
   save({ ...run(), id: 22 }, S.dailyScene(today, 0));
@@ -105,6 +105,26 @@ test('Invalid and non-contiguous daily history cannot complete a challenge', () 
   Object.assign(S.db, bad);
   assert(!('day' in S.db.journal[0]));
   assert.deepEqual(S.dailyRows(today), []);
+});
+test('Interleaved archived days keep their own progress and share links through a save', () => {
+  Object.assign(S.db, S.empty());
+  const recent = run(today),
+    archive = { ...run('2026-11-18'), id: 57 };
+  const before = structuredClone(S.db.player);
+  for (let i = 0; i < 6; i++) {
+    save(archive, S.dailyScene(archive.day, i));
+    if (i < 3) save(recent, S.dailyScene(today, i));
+  }
+  S.save();
+  Object.assign(S.db, S.normalize(JSON.parse(disk['sift.v3'])));
+  const past = S.dailyRows(archive.day);
+  assert.equal(past.length, 6);
+  assert.equal(S.dailyRows(today).length, 3);
+  assert.equal(S.dailyShare(S.dailyRows(today), today), '');
+  assert.ok(S.dailyShare(past, today).endsWith('#daily=' + archive.day));
+  assert.deepEqual(S.db.player, before);
+  for (const row of past)
+    assert.deepEqual(S.reconstruct(row).scene.before, S.dailyScene(archive.day, row.number - 1).before);
 });
 test('Changes only replaces pictures, with a unique, selectable answer for every size', () => {
   Object.assign(S.db, S.empty());

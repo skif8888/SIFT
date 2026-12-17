@@ -125,6 +125,20 @@
         fx('pop', 0.22, 0.93 + pitch * 0.012);
         note('marimba', 62 + pitch, 0.24);
         break;
+      case 'lift': {
+        const rise = [62, 66, 69, 71, 74, 78][Math.min(5, Math.max(0, step - 1))];
+        if (cards) fx('place', 0.26, 1.08);
+        else {
+          note('marimba', rise, 0.25);
+          note('kalimba', rise + 7, 0.14, 0.054, 0.1);
+          if (step > 0 && step % 5 === 0) note('bell', 86, 0.08, 0.134);
+        }
+        break;
+      }
+      case 'replace':
+        if (cards) fx('click', 0.17, 1.12);
+        else note('harp', 67 + pitch, 0.17, 0.01, -0.1);
+        break;
       case 'link':
         // Both notes mark the same flash. Only the step affects the interval.
         if (cards) fx('click', 0.21, 1.16);

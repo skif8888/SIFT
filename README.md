@@ -1,6 +1,6 @@
 # <img src="assets/icons/favicon-512.png" alt="" width="34" height="34"> SIFT
 
-**[Play SIFT in your browser](https://skif8888.github.io/SIFT/)**   |   [Try Pairs](https://skif8888.github.io/SIFT/#pairs)   |   [Start Trail](https://skif8888.github.io/SIFT/#trail)   |   [Try Interference](https://skif8888.github.io/SIFT/#interference)   |   [Try Rebuild](https://skif8888.github.io/SIFT/#rebuild)   |   [Daily challenge](https://skif8888.github.io/SIFT/#daily)
+**[Play SIFT in your browser](https://skif8888.github.io/SIFT/)**   |   [Sky Run](https://skif8888.github.io/SIFT/#sky)   |   [Try Pairs](https://skif8888.github.io/SIFT/#pairs)   |   [Start Trail](https://skif8888.github.io/SIFT/#trail)   |   [Try Interference](https://skif8888.github.io/SIFT/#interference)   |   [Try Rebuild](https://skif8888.github.io/SIFT/#rebuild)   |   [Daily challenge](https://skif8888.github.io/SIFT/#daily)
 
 SIFT stands for **Spatial Inference and Feature Tracking**. It's an open-source working memory game from Project Chimera. Study a board of cards. When it disappears, you find out which details you need.
 
@@ -56,6 +56,17 @@ Choose **Play** for an untimed first round with four cards. Tap **Ready** to hid
 
 **Spot the change** brings the board back with up to three different pictures. The card colors and effects stay put. Mark the new pictures, then switch between **Original** and **Changed** to see what you missed. Each correct spot earns an equal share of the score. Try **Custom game → Changes** or reach level 14 in adaptive play.
 
+### Sky Run
+
+[Take off](https://skif8888.github.io/SIFT/#sky) with four cards and three hearts. Memorize the pictures, then tap the hidden spot that matches the prompt. Watch the gold tile. Its new picture replaces the old one and can come up later.
+
+- Each hit lifts you 100 metres. A miss or timeout costs a heart. A perfect sky restores one, up to three.
+- Climb through ten skies, from four cards to sixteen. Find all 100 pictures to reach 10,000 metres. Your best altitude unlocks five more pilots.
+- Between skies, choose **Save & exit** to keep your place or **End flight** to record your score. A reload resumes from the last cleared sky.
+- **Records** keeps your last 24 flights. Select a bar to see that flight. Open **Mistakes** to rewind the board and see the picture that replaced the one you remembered.
+- The accuracy table separates original pictures from replacements. Pick a board size to practice without a timer or hearts.
+- **Challenge** creates a link with the route and your score. Friends get the same pictures and replacements, even if they make different mistakes. Practice and friend flights leave your personal best unchanged.
+
 ### Pairs
 
 [Try three boards](https://skif8888.github.io/SIFT/#pairs). Two pictures light up together. When the board disappears, find each partner in the shuffled columns. Tap one picture on each side or drag a line between them. To swap partners, connect two pictures that already have links.
@@ -97,7 +108,7 @@ The link contains the game settings, a seed to recreate the boards and your roun
 
 [Play today's six boards](https://skif8888.github.io/SIFT/#daily), one for each skill. Everyone gets the same layouts, questions and timers for the day. A fresh set arrives at midnight UTC.
 
-Finish a round and the game saves it in this browser. Come back the same day to continue. **Copy result** gives you a score and six colored squares to share without spoiling the questions. Daily rounds leave XP, skill ranks and benchmark results alone.
+Open the [Daily calendar](https://skif8888.github.io/SIFT/#calendar) to play any of the last 28 days, continue a saved challenge or see your scores. **Copy result** shares six colored squares and a score. An archived challenge links back to its date while it’s in the calendar. Daily rounds leave XP, skill ranks and benchmark results alone.
 
 ### Progress and practice
 
@@ -145,7 +156,7 @@ Use a mouse, touch or keyboard.
 | Left or Right | Select a stage on Trail or follow the middle arrow during Interference |
 | 1–5 twice | In Pairs, pick a row on the left, then a row on the right. Count from the top. |
 | Backspace | Undo the last move in Sequence, Pairs or Rebuild |
-| Escape | Pause. Daily and Custom games restart the same board. Other modes resume with fresh cards at the same difficulty. |
+| Escape | Pause. Sky Run freezes the clock. Daily and Custom games restart the same board. Other modes resume with fresh cards at the same difficulty. |
 
 SIFT saves progress in your browser after each round when storage is available. It keeps up to 2,400 rounds and replays for the latest 240.
 

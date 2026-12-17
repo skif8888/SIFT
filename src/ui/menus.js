@@ -149,6 +149,7 @@
    )}<div><h3>Schulte rounds</h3><p>Tap every match, then press Done. Remember the whole board for a surprise question.</p></div></div>
   <div>${board([null, null, null, null], { kind: 'pathDemo', order: [1, 3, 2] })}<div><h3>Sequence</h3><p>Watch the order of the lights. Tap the spots in order or backwards, as shown. Backspace undoes a step.</p></div></div>
   </div>
+  <details><summary>Sky Run ${icon('down', 18)}</summary><p>Find a hidden picture. A new picture takes its spot. Remember the change for later. You have three hearts and ten skies to climb.</p>${act('sky', 'Try Sky Run', 'secondary small')}</details>
   <details><summary>Trail ${icon('down', 18)}</summary><p>Play three boards per stage. Each perfect board earns a star. Get two in one run to move on. Your best stars stay saved, separate from your level.</p>${act('trail', 'Open Trail', 'secondary small')}</details>
   <details><summary>Pairs ${icon('down', 18)}</summary><p>Remember which pictures light up together. Tap one on each side or drag a line between partners. Use 1–5 for the left row, then the right. Backspace undoes a link.</p>${act('tryPairs', 'Try three boards', 'secondary small')}</details>
   <details><summary>Turns and Mirrors ${icon('down', 18)}</summary><p>Remember the cards, then turn or flip the hidden board. Choose where the picture landed. Replay the move with the pictures visible after you answer.</p><div class="fileRow">${act('tryTurns', 'Try turns', 'secondary small')}${act('tryMirrors', 'Try flips', 'secondary small')}</div></details>
@@ -205,7 +206,7 @@
   function confirmReset() {
     modal(
       'Start over?',
-      `<p>This clears levels, Trail stars, skill ranks, benchmarks and saved rounds. Your settings stay the same.</p><div class="fileRow">${act('settings', 'Cancel', 'secondary small')}${act('confirmReset', 'Clear progress', 'primary small')}</div>`
+      `<p>This clears levels, Trail stars, Sky Run flights, skill ranks, benchmarks and saved rounds. Your settings stay the same.</p><div class="fileRow">${act('settings', 'Cancel', 'secondary small')}${act('confirmReset', 'Clear progress', 'primary small')}</div>`
     );
   }
 

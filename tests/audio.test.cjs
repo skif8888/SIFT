@@ -104,6 +104,8 @@ test('Cards excludes instruments, and backgrounding or muting stops scheduled no
     'tap',
     'piece',
     'link',
+    'lift',
+    'replace',
     'deal',
     'wrong',
     'partial',

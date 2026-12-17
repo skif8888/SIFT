@@ -46,15 +46,23 @@
     // A completed set stays final even if a stale browser tab has an older partial run.
     return valid.reverse().find((r) => r.length === dailySkills.length) || valid.at(-1) || [];
   }
-  function dailyShare(rows) {
+  // Work in UTC even for players who cross a daylight-saving boundary.
+  function dailyWindow(today = dayKey()) {
+    if (!validDay(today)) return [];
+    return Array.from({ length: 28 }, (_, index) =>
+      dayKey(new Date(Date.parse(today) - (27 - index) * 86400000))
+    );
+  }
+  function dailyShare(rows, today = dayKey()) {
     if (rows.length !== dailySkills.length || !validDay(rows[0]?.day)) return '';
     const pattern = rows.map((r) => (r.score === 1 ? '🟩' : r.score > 0 ? '🟨' : '🟥')).join('');
     const stats = S.stats(rows);
     return [
       `SIFT Daily  ${rows[0].day}`,
       `${pattern}  ${Math.round(stats.score * 100)}%`,
-      'https://skif8888.github.io/SIFT/#daily',
+      'https://skif8888.github.io/SIFT/#daily' +
+        (rows[0].day !== today && dailyWindow(today).includes(rows[0].day) ? '=' + rows[0].day : ''),
     ].join('\n');
   }
-  Object.assign(S, { dailySkills, dayKey, validDay, dailyScene, dailyRows, dailyShare });
+  Object.assign(S, { dailySkills, dayKey, validDay, dailyScene, dailyRows, dailyShare, dailyWindow });
 })(Game);

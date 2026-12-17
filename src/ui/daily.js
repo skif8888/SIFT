@@ -17,8 +17,47 @@
       })
       .join('')}</div>`;
   }
-  function dailyInfo() {
-    const day = S.dayKey();
+  function showCalendar(selected) {
+    const days = S.dailyWindow(),
+      today = days.at(-1);
+    const date = (day, options) => new Date(day).toLocaleDateString('en', { ...options, timeZone: 'UTC' });
+    const label = (day) => date(day, { month: 'short', day: 'numeric' });
+    const offset = (new Date(days[0]).getUTCDay() + 6) % 7;
+    const week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<span>${d}</span>`).join('');
+    const content = days
+      .map((day, i) => {
+        const rows = S.dailyRows(day);
+        const full = rows.length === S.dailySkills.length;
+        const mark = full
+          ? Math.round(S.stats(rows).score * 100) + '%'
+          : rows.length
+            ? rows.length + '/6'
+            : '';
+        const desc = day === today ? 'Today' : label(day);
+        const monthChange = day.slice(-2) === '01';
+        const status = mark || (day === today ? 'Today' : monthChange ? date(day, { month: 'short' }) : '');
+        return `<button data-action="pickDay" data-day="${day}" class="${full ? 'solved' : rows.length ? 'begun' : ''}"
+        ${day === today ? 'aria-current="date"' : ''} ${i === 0 ? 'style="grid-column:' + (offset + 1) + '"' : ''}
+        aria-label="${desc}${mark ? ', ' + mark : ''}" title="${label(day)}">
+        <b>${Number(day.slice(-2))}</b>${status ? '<small>' + status + '</small>' : ''}</button>`;
+      })
+      .join('');
+    S.modal(
+      'Daily calendar',
+      `<section class="dayArchive">
+        <div class="dateRange">${calendar}${label(days[0])} – ${label(today)}</div>
+        <div class="dateGrid">${week}${content}</div>
+        <div class="dateKey"><span>In progress</span><span>Complete</span></div>
+        <button data-action="daily" class="primary">Today’s challenge ${icon('right', 19)}</button>
+    </section>`
+    );
+    if (days.includes(selected))
+      document.querySelector('.dateGrid [data-day="' + selected + '"]')?.focus({ preventScroll: true });
+  }
+  function dailyInfo(requested) {
+    const today = S.dayKey();
+    const day = S.dailyWindow(today).includes(requested) ? requested : today;
+    const past = day !== today;
     const label = new Date(day).toLocaleDateString('en', {
       weekday: 'long',
       month: 'long',
@@ -33,7 +72,16 @@
       : count
         ? 'Round ' + (count + 1) + ' of 6'
         : 'One board per skill';
-    const action = complete ? 'Review boards' : count ? 'Continue' : 'Start challenge';
+    const expired = rows.some((row) => !row.replay);
+    const action = complete
+      ? expired
+        ? 'View history'
+        : 'Review boards'
+      : count
+        ? expired
+          ? 'Restart challenge'
+          : 'Continue'
+        : 'Start challenge';
     const trail = S.dailySkills
       .map((k, i) => {
         const row = rows[i],
@@ -54,11 +102,11 @@
       ${content}
       <div class="dayActions">
         ${complete ? `<button class="primary" data-action="copyDaily" data-day="${day}">${icon('copy', 19)}Copy result</button>` : ''}
-        <button class="${complete ? 'plain' : 'primary'}" autofocus data-action="runDaily" data-day="${day}">${action} ${icon('right', 20)}</button>
+        <button class="${complete ? 'plain' : 'primary'}" autofocus data-action="runDaily" data-day="${day}" data-archive="${past}">${action} ${icon('right', 20)}</button>
       </div>
-      <small>New boards at 00:00 UTC</small>
+      <button class="openDays" data-action="calendar" data-day="${day}">${calendar}Daily calendar ${icon('next', 16)}</button>
     </section>`
     );
   }
-  Object.assign(S, { dailyInfo, dailyLink, refreshDailyLink, effectPair });
+  Object.assign(S, { dailyInfo, showCalendar, dailyLink, refreshDailyLink, effectPair });
 })(Game);

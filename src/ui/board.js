@@ -177,6 +177,7 @@
     <button class="primary start" data-action="start"><span class="playShine" aria-hidden="true"></span>${icon('play', 25)}Play</button>
     <div class="shortcuts"><button data-action="custom" class="secondary">${icon('sliders', 21)}Custom game</button><button data-action="progress" class="secondary">${icon('graph', 21)}Progress</button></div>
     <div class="extras">
+      <button class="plain testLink" data-action="sky">${S.aerostat(S.db.sky.pilot, true)}Sky Run</button>
       <button class="plain testLink" data-action="trail">${S.sticker('trail')}Trail</button>
       <button class="plain testLink" data-action="daily">${S.dailyLink()}</button>
       <button class="plain testLink" data-action="benchmark">${S.sticker('trophy')}Benchmark</button>

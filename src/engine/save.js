@@ -16,6 +16,7 @@
     journal: [],
     trail: [],
     scenery: 0,
+    ...(S.emptyFlight ? { sky: S.emptyFlight() } : {}),
     options: { ...settings },
     player: S.fresh(),
     custom: S.defaultCustom(),
@@ -28,6 +29,7 @@
       c = result.custom;
     result.journal = S.cleanJournal(s.version === 2 ? s.player.history : s.journal, s.version === 2);
     if (S.cleanTrail) result.trail = S.cleanTrail(s.trail);
+    if (S.cleanFlight) result.sky = S.cleanFlight(s.sky);
     if (
       S.trailStatus &&
       Number.isInteger(s.scenery) &&

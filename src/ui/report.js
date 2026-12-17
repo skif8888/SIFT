@@ -542,6 +542,10 @@
   }
   function progress() {
     const rows = since(db.journal);
+    const flight =
+      filters.tab === 'overview' && db.sky.flights
+        ? `<button class="flightReport" data-action="skyHistory">${S.aerostat(db.sky.pilot, true)}<strong>Sky Run</strong><span>Best ${S.flightHeight(db.sky.best)}</span>${icon('next', 18)}</button>`
+        : '';
     const content = { overview, skills: skillPage, history: historyPage, benchmarks: benchmarkPage, unlocks }[
       filters.tab
     ](rows);
@@ -551,7 +555,7 @@
         tabs
       )
         .map(([v, t]) => `<button data-tab="${v}" aria-pressed="${v === filters.tab}">${t}</button>`)
-        .join('')}</nav></header>${content}</section>`
+        .join('')}</nav></header>${content}${flight}</section>`
     );
   }
   function downloadCSV() {

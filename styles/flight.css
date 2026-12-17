@@ -1,0 +1,1344 @@
+/* Sky Run, from the lake to the stars */
+.lobby .playMenu .extras {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+}
+.lobby .playMenu .extras .testLink {
+  font-size: clamp(13px, 1.14vw, 15.5px);
+}
+@media (min-width: 701px) and (max-width: 1070px), (max-width: 360px) {
+  .lobby .playMenu .extras .testLink {
+    font-size: 12px;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .lobby .playMenu .extras {
+    width: max(100%, min(71vw, 355px));
+    left: 50%;
+    transform: translateX(-50%);
+    position: relative;
+    grid-template-columns: repeat(4, auto);
+  }
+  .lobby .playMenu .extras .testLink {
+    font-size: 12px;
+  }
+}
+#root.airspace {
+  isolation: isolate;
+  overflow: clip;
+  background: #1b1739;
+  padding: 0 clamp(16px, 5vw, 76px) max(env(safe-area-inset-bottom), 18px);
+}
+.airScape {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    var(--sky-top),
+    var(--sky-mid) 42%,
+    var(--sky-line) 72%,
+    var(--sun) 94%
+  );
+}
+.airScape svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(transparent, black min(123px, 24svh));
+}
+.airScape::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 23%, #20194857 51%, #2219466b 73%, transparent);
+}
+.airScape.hushed::after {
+  background:
+    linear-gradient(180deg, #13122c80, #161230a8 75%, #1d173bb3),
+    radial-gradient(ellipse at 50% 43%, var(--sky-mid), transparent 80%);
+}
+.airspace .flightTop {
+  max-width: 1340px;
+  gap: 14px;
+}
+.airspace .wordback {
+  color: var(--paper);
+}
+.airspace .primary {
+  font: 400 23px/1 var(--display);
+  min-height: 60px;
+  background-color: var(--mint);
+  background-image: linear-gradient(#c0ffe64f, transparent);
+  box-shadow:
+    inset 0 2px #effff7a0,
+    0 6px #38a886,
+    0 11px #1a1440;
+}
+.airspace .primary:active {
+  box-shadow:
+    inset 0 2px #effff755,
+    0 3px #247761,
+    0 6px #1a1440;
+}
+.airspace .secondary {
+  background-color: #494075;
+  background-image: linear-gradient(180deg, #9484d544, transparent);
+  box-shadow:
+    inset 0 2px #fcf4ff33,
+    0 4px #2b254f,
+    0 8px #161131;
+}
+.airspace .primary:disabled {
+  background-color: #9c94bb;
+  opacity: 1;
+  box-shadow:
+    inset 0 2px #fff3,
+    0 5px #62558b,
+    0 10px #221740;
+}
+.airspace .primary:where(:enabled):hover {
+  background-color: #9affdd;
+}
+.airspace .secondary:where(:enabled):hover {
+  background-color: #594f90;
+}
+.airspace .flightIntro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(40px, 7vw, 114px);
+  width: min(100%, 990px);
+  margin: auto;
+  padding: 20px 0 min(10svh, 98px);
+}
+.hangar {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+.flyer {
+  position: relative;
+  width: min(100%, 50svh, 396px);
+  isolation: isolate;
+}
+.flyer::before {
+  content: '';
+  position: absolute;
+  inset: 0 -16%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #ffe2ac63, transparent 68%);
+  z-index: -1;
+}
+.flyer.locked .airship {
+  filter: saturate(0.62) drop-shadow(0 12px 0 #16093740);
+}
+.airship {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 11px 1px #20103b45);
+  animation: soar 5.5s ease-in-out infinite alternate;
+}
+.silkPennant {
+  transform-origin: 202px 273px;
+  animation: breeze 2s ease-in-out infinite alternate;
+}
+@keyframes breeze {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(9deg) scaleX(0.95);
+  }
+}
+@keyframes soar {
+  from {
+    transform: rotate(-4deg) translateY(3px);
+  }
+  to {
+    transform: rotate(3deg) translateY(-11px);
+  }
+}
+.choosePilot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  isolation: isolate;
+  min-width: 212px;
+  background: #282047ee;
+  box-shadow:
+    0 4px #181433,
+    inset 0 1px #ffffff38;
+  padding: 6px;
+  border-radius: 28px;
+}
+.choosePilot > div {
+  min-width: 118px;
+  flex: 1;
+  text-align: center;
+}
+.choosePilot b {
+  font: 400 20px/1 var(--display);
+}
+.choosePilot small {
+  color: #ffd47c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.choosePilot .tool,
+.mistakeTitle .tool {
+  background-color: #544688;
+  color: #fff4ea;
+  box-shadow: 0 3px #161031;
+}
+.choosePilot .tool:hover,
+.mistakeTitle .tool:hover {
+  background-color: #7766ba;
+}
+.startFlight {
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 428px;
+  justify-self: center;
+  gap: clamp(14px, 2.7svh, 24px);
+}
+.startFlight::before {
+  pointer-events: none;
+  content: '';
+  position: absolute;
+  inset: -22% -19%;
+  background: radial-gradient(ellipse, #20153fbe 19%, #29165270 49%, transparent 73%);
+  z-index: -1;
+}
+.runTitle {
+  font: 400 clamp(58px, min(9.4vw, 14.4svh), 116px)/1.08 var(--display);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  padding: 0 0.09em 0.12em;
+  color: var(--gold);
+  background: linear-gradient(#fff9cf 21%, #ffe793 45%, #ffb432 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0.046em #bc5725) drop-shadow(0 0.045em #33154d) drop-shadow(0 0.053em #9767dd)
+    drop-shadow(0 0.045em #1c1537);
+}
+.flightBest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 600;
+  color: #ffe69d;
+  text-shadow: 0 2px #251739;
+}
+.flightBest svg {
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 3px #261643);
+}
+.startFlight p {
+  color: #fff9e9;
+  font-size: clamp(17px, 1.9vw, 22px);
+  font-weight: 500;
+  line-height: 1.28;
+  text-shadow: 0 2px 3px #241338;
+}
+.airOptions {
+  display: flex;
+  width: 100%;
+  gap: 13px;
+}
+.airOptions .secondary {
+  min-width: 0;
+  padding: 9px 5px;
+  gap: 8px;
+  font-size: clamp(15px, 1.43vw, 18px);
+}
+.skyGuide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 17px;
+}
+.skyGuide > div:first-child:not(.practiceSizes) {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  color: var(--gold);
+}
+.skyGuide .tile {
+  width: min(22vw, 104px);
+  --radius: 18%;
+}
+.skyGuide p {
+  color: var(--paper);
+  font-size: 17px;
+}
+.skyGuide small {
+  color: var(--sub);
+  font-size: 15px;
+}
+.practiceSizes {
+  display: flex;
+  gap: 9px;
+  justify-content: center;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.practiceSizes button {
+  padding: 9px;
+  width: 86px;
+  background: #494075;
+  border-radius: 14px;
+  min-height: 112px;
+  flex-direction: column;
+  box-shadow:
+    inset 0 1px #fff2,
+    0 3px #171331;
+  color: white;
+}
+.practiceSizes button:hover {
+  background: #615597;
+}
+.miniCells {
+  display: grid;
+  grid-template-columns: repeat(var(--width), 1fr);
+  align-content: center;
+  gap: 3px;
+  width: 58px;
+  height: 58px;
+}
+.miniCells i {
+  border-radius: 23%;
+  background: #c1afff;
+  aspect-ratio: 1;
+}
+.miniCells i:nth-last-child(2) {
+  background: var(--mint);
+}
+/* One full board, free of moving scenery. The goal stays still across the reveal. */
+.skyStatus,
+.lives,
+.skyLeg,
+.airLine,
+.airCombo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.skyStatus {
+  font-size: 18px;
+  font-weight: 600;
+  gap: 20px;
+}
+.skyAltitude {
+  color: #ffe28c;
+  font: 400 clamp(23px, 3vw, 32px)/1 var(--display);
+  text-shadow: 0 2px #17132d;
+}
+.lives {
+  gap: 1px;
+}
+.heart {
+  width: clamp(24px, 2.5vw, 32px);
+  height: auto;
+}
+.skyPlay {
+  width: min(100%, 1000px);
+  display: grid;
+  grid-template-columns: minmax(0, 38fr) minmax(0, 52fr);
+  gap: 10%;
+  margin: auto;
+  align-items: center;
+  justify-items: center;
+  padding: 20px 0 min(7vh, 54px);
+}
+.airInfo {
+  width: 100%;
+  max-width: 368px;
+  display: grid;
+  grid-template-rows: auto calc(clamp(80px, 13.4svh, 128px) + 108px) 29px 75px;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.climb {
+  display: grid;
+  gap: 11px;
+  width: 100%;
+}
+.skyLeg {
+  color: #ffe59c;
+  font-weight: 600;
+  font-size: 20px;
+}
+.airLine {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--sub);
+}
+.airLine .airIcon {
+  width: 32px;
+  height: 32px;
+}
+.skyDashes {
+  display: flex;
+  gap: 5px;
+}
+.skyDashes i {
+  height: 8px;
+  flex: 1;
+  background: #c6a9ff47;
+  border-radius: 6px;
+}
+.skyDashes i.passed {
+  background: #79f4ce;
+}
+.skyDashes i.failed {
+  background: #ff7992;
+}
+.skyDashes i.current {
+  background: #ffc365;
+}
+.skyPrompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 17px;
+  color: var(--paper);
+  flex-direction: column;
+}
+.airWords {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.skyPrompt h2,
+.airMessage h2 {
+  font-size: clamp(29px, 3.8vw, 45px);
+  text-shadow: 0 0.07em #211941;
+}
+.airHint {
+  color: #ffdc81;
+  font-size: clamp(16px, 1.9vw, 20px);
+  font-weight: 600;
+}
+.airHint.loss {
+  color: #ff99ad;
+}
+.cuePicture {
+  width: clamp(80px, 13.4svh, 128px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 4px 1px #23133282);
+}
+.cuePicture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cuePicture.appears img {
+  animation: showCard 0.21s ease-out;
+}
+.airClock {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+}
+.airClock .track {
+  flex: 1;
+  height: 12px;
+  background-color: #1814338c;
+  border-radius: 24px;
+  overflow: hidden;
+}
+.airClock .track i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--mint);
+  transform-origin: left center;
+}
+.airClock b {
+  width: 3.6em;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.airClock.low b {
+  color: var(--gold);
+}
+.airClock.low .track i {
+  background-color: var(--gold);
+}
+.airClock.off,
+.zen .airClock {
+  visibility: hidden;
+}
+.airActions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 52px;
+  color: #e3ddfe;
+  font-size: 18px;
+  font-weight: 500;
+}
+.airCombo {
+  color: #ffdb83;
+  font-weight: 600;
+}
+.airCombo svg {
+  width: 26px;
+  height: 28px;
+}
+.memoryBox {
+  --dist: clamp(9px, 1.3vw, 17px);
+  width: min(100%, calc((100svh - 176px) * var(--ac) / var(--ar)), calc(176px * var(--ac)));
+  display: grid;
+  grid-template-columns: repeat(var(--ac), minmax(0, 1fr));
+  gap: var(--dist);
+  --radius: 18%;
+  position: relative;
+  isolation: isolate;
+}
+.memoryBox::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--dist));
+  background: #221b45;
+  box-shadow:
+    inset 0 2px #efe8ff36,
+    0 5px #100f2c,
+    0 14px 36px #160c3766;
+  border-radius: calc(21% / var(--ac));
+  z-index: -1;
+}
+.skyBack {
+  aspect-ratio: 1;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 18%;
+  background-color: #63529b;
+  background-image: linear-gradient(143deg, #9786d5aa, #8972df0c 78%);
+  box-shadow:
+    inset 0 3px #cdb3ff55,
+    0 5px #423174;
+  isolation: isolate;
+}
+.skyBack svg {
+  width: 52%;
+  height: 52%;
+  fill: #af9aeb;
+  filter: drop-shadow(0 2px #37216385);
+  opacity: 0.67;
+  position: absolute;
+}
+.skyBack small {
+  position: absolute;
+  top: 10%;
+  left: 13%;
+  font: 400 clamp(12px, 1.3vw, 18px)/1 var(--display);
+  color: #e4dafa;
+}
+@media (hover: hover) {
+  button.skyBack:hover {
+    background-color: #7c6bb8;
+    transform: translateY(-2px);
+  }
+}
+button.skyBack:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 3px #cdb3ff55,
+    0 2px #432873;
+}
+.memoryBox .painted:is(.wanted, .gotIt, .emptyPick, .newOne) {
+  box-shadow:
+    0 0 0 4px var(--signal),
+    0 0 23px 4px color-mix(in srgb, var(--signal) 36%, transparent);
+  animation: showCard 0.17s ease-out;
+}
+.wanted,
+.newOne {
+  --signal: var(--gold);
+}
+.memoryBox .wanted {
+  --mark: var(--gold);
+}
+.gotIt {
+  --signal: var(--mint);
+}
+.emptyPick {
+  --signal: #ff647f;
+}
+@keyframes showCard {
+  from {
+    scale: 0.91;
+  }
+  70% {
+    scale: 1.025;
+  }
+}
+.skyPlay.gaining .airIcon {
+  animation: riseUp 0.42s ease-in-out;
+}
+@keyframes riseUp {
+  45% {
+    transform: translateY(-28%) rotate(-12deg);
+  }
+}
+.skyPlay.firstFlip .skyBack,
+.skyPlay .justHidden {
+  animation: turnOver 0.18s ease-out;
+}
+@keyframes turnOver {
+  from {
+    transform: perspective(500px) rotateY(62deg);
+  }
+  to {
+    transform: perspective(500px) rotateY(0deg);
+  }
+}
+.airMessage {
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7vw;
+  text-align: center;
+  width: min(100%, 820px);
+  padding: 22px 0;
+}
+.airMessage > .airship {
+  width: min(44vw, 42svh, 320px);
+}
+.airMessage > div {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  width: min(100%, 335px);
+}
+.airMessage .plain {
+  color: var(--paper);
+}
+.airMessage .skyStatus {
+  justify-content: center;
+}
+.airMessage h2 {
+  font-size: clamp(36px, 5.6vw, 58px);
+}
+.airMessage p {
+  font-size: 18px;
+  color: var(--paper);
+}
+.runNumbers {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  width: 100%;
+  gap: 6px;
+}
+.runNumbers > div {
+  display: grid;
+  gap: 2px;
+  font-weight: 500;
+  color: #e6dffb;
+  font-size: 15px;
+  text-align: center;
+}
+.runNumbers b {
+  font: 400 clamp(23px, 2.3vw, 32px)/1.05 var(--display);
+  color: var(--paper);
+}
+.endFlight .runTitle {
+  font-size: clamp(47px, min(8vw, 12svh), 96px);
+}
+
+.flightReport {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-top: 16px;
+  gap: 12px;
+  padding: 13px 20px;
+  border-radius: 20px;
+  box-shadow: 0 3px #100f2a;
+  background-color: #39315b;
+}
+.flightReport span {
+  margin-left: auto;
+  color: var(--gold);
+  font-size: 15px;
+}
+.flightReport:hover {
+  background: #463c74;
+}
+.airLog {
+  width: min(100%, 760px);
+  margin: clamp(20px, 4svh, 42px) auto;
+  display: grid;
+  gap: 22px;
+}
+.airLog .panel {
+  padding: clamp(16px, 3vw, 26px);
+}
+.emptyFlights {
+  max-width: 330px;
+  margin: auto;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 19px;
+}
+.emptyFlights .airship {
+  width: min(100%, 29vh, 180px);
+}
+.altBars {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  height: 146px;
+  margin: 18px 0;
+  background: repeating-linear-gradient(#dfd2ff17, #dfd2ff17 1px, transparent 1px, transparent 25%);
+  overflow-x: auto;
+  border-bottom: 1px solid #bca3ff66;
+}
+.altBars button {
+  padding: 0 2px;
+  max-width: 50px;
+  min-width: 28px;
+  flex: 1;
+  align-items: flex-end;
+}
+.altBars button i {
+  border-radius: 8px 8px 0 0;
+  background-color: #9c85dd;
+  width: 100%;
+}
+.altBars button:hover i {
+  background-color: var(--mint);
+}
+.altBars button[aria-pressed='true'] i {
+  background: linear-gradient(#ffe694, #ffa546);
+}
+#flightDetail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 54px;
+}
+#flightDetail div {
+  display: grid;
+  gap: 2px;
+}
+#flightDetail b {
+  color: var(--gold);
+  font: 400 23px var(--display);
+}
+#flightDetail span,
+.airLog .fine {
+  color: var(--sub);
+  font-size: 15px;
+}
+#flightDetail .small {
+  width: auto;
+}
+.airLog .fine {
+  margin: 8px 0 14px;
+}
+.gridReport {
+  display: grid;
+  grid-template-columns: 18% 34% 48%;
+  gap: 0;
+  align-items: center;
+  width: 100%;
+  min-height: 47px;
+  font-size: 17px;
+  border-radius: 11px;
+  text-align: center;
+}
+.gridReport span {
+  display: inline-flex;
+  gap: 9px;
+  justify-content: center;
+  align-items: center;
+}
+div.gridReport {
+  color: var(--sub);
+  min-height: 32px;
+  font-size: 15px;
+}
+button.gridReport:nth-of-type(odd) {
+  background: #ffffff09;
+}
+.gridReport small {
+  color: var(--sub);
+  font-size: 14px;
+}
+button.gridReport:hover {
+  background: #4c4077;
+}
+.mistakeTitle,
+.trueCard {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.trueCard {
+  justify-content: center;
+  margin: 14px 0;
+  text-align: left;
+}
+.trueCard img {
+  width: 53px;
+  height: 53px;
+}
+.trueCard strong {
+  font: 400 24px var(--display);
+}
+.skyReview {
+  width: min(98%, 42svh, 344px);
+  margin: 16px auto 23px;
+}
+.skyReview .board {
+  gap: 9px;
+}
+.skyReview + .fine {
+  text-align: center;
+  margin: 0 0 15px;
+}
+.skyReview .tileName {
+  font-size: min(12cqw, 14px);
+}
+@media (max-width: 790px) and (orientation: portrait) {
+  #root.airspace {
+    padding: 0 max(16px, 4vw) max(16px, env(safe-area-inset-bottom));
+  }
+  #root.airspace .flightTop {
+    min-height: 54px;
+    padding-top: max(9px, env(safe-area-inset-top));
+  }
+  .airspace .flightIntro {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(17px, 3svh, 28px);
+    padding: 10px 0 8px;
+  }
+  .hangar {
+    gap: 6px;
+  }
+  .flyer {
+    width: min(52vw, 27svh, 280px);
+  }
+  .choosePilot {
+    min-width: 202px;
+    padding: 4px;
+  }
+  .choosePilot > div {
+    min-width: 106px;
+  }
+  .choosePilot b {
+    font-size: 17px;
+  }
+  .startFlight {
+    gap: clamp(13px, 1.9svh, 22px);
+  }
+  .startFlight p {
+    font-size: clamp(17px, 2.4svh, 22px);
+  }
+  .airScape::after {
+    background: linear-gradient(180deg, transparent 10%, #2c15466e 50%, #20133ac9);
+  }
+  .runTitle {
+    font-size: min(22vw, 9.7svh);
+  }
+  .flightBest {
+    font-size: 18px;
+  }
+  .flightBest svg {
+    width: 27px;
+    height: 27px;
+  }
+  .skyPlay {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    padding: 20px 0 4px;
+    position: relative;
+  }
+  .airInfo {
+    display: contents;
+  }
+  .airLine {
+    width: 100%;
+    font-size: 16px;
+  }
+  .airLine .airIcon {
+    height: 25px;
+    width: 25px;
+  }
+  .skyLeg {
+    font-size: 17px;
+  }
+  .skyStatus {
+    gap: 9px;
+    font-size: 16px;
+  }
+  .climb,
+  .airClock,
+  .airActions {
+    width: min(99%, 490px);
+  }
+  .climb {
+    gap: 7px;
+    order: -2;
+  }
+  .skyDashes i {
+    height: 6px;
+  }
+  .skyPrompt {
+    min-height: clamp(82px, 12svh, 113px);
+    width: 100%;
+    flex-direction: row;
+    gap: 13px;
+  }
+  .skyPrompt h2 {
+    font-size: clamp(24px, 7vw, 39px);
+  }
+  .airWords {
+    text-align: left;
+    gap: 3px;
+  }
+  .skyPlay[data-phase='study'] .skyPrompt {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .cuePicture {
+    width: clamp(70px, 10svh, 106px);
+  }
+  .airClock {
+    order: -1;
+  }
+  .airClock b {
+    font-size: 15px;
+  }
+  .memoryBox {
+    width: min(calc(100% - 24px), calc((100svh - 411px) * var(--ac) / var(--ar)), 500px);
+    --dist: clamp(8px, 2.6vw, 13px);
+  }
+  .memoryBox.smallDeck {
+    max-width: 340px;
+  }
+  .memoryBox .tileName {
+    font-size: min(12.5cqw, 18px);
+  }
+  .airActions {
+    order: 10;
+    margin-top: 12px;
+    min-height: 64px;
+  }
+  .airActions .primary {
+    max-width: 319px;
+  }
+  .airMessage {
+    flex-direction: column;
+    gap: 19px;
+  }
+  .airMessage > .airship {
+    width: min(52vw, 30svh);
+  }
+  .airLog {
+    margin: 18px auto;
+  }
+}
+@media (max-width: 790px) and (orientation: portrait) and (max-height: 780px) {
+  .skyPlay {
+    gap: 10px;
+    padding-top: 6px;
+  }
+  .skyPlay .memoryBox {
+    width: min(calc(100% - 24px), calc((100svh - 349px) * var(--ac) / var(--ar)), 440px);
+  }
+  .skyPlay .airActions {
+    margin-top: 8px;
+    min-height: 54px;
+  }
+  .skyPlay .airActions .primary {
+    min-height: 50px;
+  }
+  .flyer {
+    width: min(44vw, 23svh);
+  }
+  .airspace .flightIntro {
+    gap: 15px;
+  }
+  .startFlight {
+    gap: 12px;
+  }
+  .startFlight .primary {
+    min-height: 52px;
+    font-size: 21px;
+  }
+  .startFlight .secondary {
+    min-height: 46px;
+  }
+}
+@media (max-width: 415px) {
+  .airLog .runNumbers > div,
+  .runNumbers > div {
+    font-size: 13px;
+  }
+  .airLog .runNumbers b,
+  .runNumbers b {
+    font-size: 20px;
+  }
+  .gridReport span {
+    gap: 4px;
+    font-size: 14px;
+  }
+  .gridReport small {
+    font-size: 12px;
+  }
+  #flightDetail span {
+    font-size: 13px;
+  }
+  #flightDetail .small {
+    font-size: 14px;
+    min-width: 0;
+    padding: 0 9px;
+  }
+  .flightReport {
+    gap: 7px;
+    padding: 8px 10px;
+  }
+  .flightReport span {
+    font-size: 13px;
+  }
+  .flightReport svg {
+    flex-shrink: 0;
+  }
+}
+@media (max-height: 660px) and (orientation: portrait) {
+  .flyer {
+    width: min(38vw, 19svh);
+  }
+  .choosePilot {
+    padding: 1px 3px;
+  }
+  .airspace .flightIntro {
+    padding: 7px 0;
+    gap: 11px;
+  }
+  .runTitle {
+    font-size: 8.8svh;
+  }
+  .startFlight {
+    gap: 10px;
+  }
+  .startFlight .primary {
+    min-height: 47px;
+  }
+  .startFlight .secondary {
+    min-height: 43px;
+    font-size: 15px;
+  }
+  .startFlight p {
+    font-size: 16px;
+  }
+  .skyPlay {
+    gap: 7px;
+  }
+  .skyPrompt {
+    min-height: 63px;
+  }
+  .cuePicture {
+    width: 60px;
+  }
+  .skyPlay .memoryBox {
+    width: min(calc(100% - 18px), calc((100svh - 290px) * var(--ac) / var(--ar)), 400px);
+  }
+  .airActions {
+    font-size: 16px;
+  }
+}
+@media (max-height: 645px) and (orientation: landscape) {
+  #root.airspace {
+    padding: 0 4vw max(11px, env(safe-area-inset-bottom));
+  }
+  .airspace .flightTop {
+    min-height: 45px;
+    padding: 4px 0;
+  }
+  .skyPlay {
+    padding: 8px 0;
+    gap: 5%;
+    grid-template-columns: 38fr 57fr;
+  }
+  .memoryBox {
+    width: min(calc(100% - 12px), calc((100svh - 108px) * var(--ac) / var(--ar)), 450px);
+    --dist: 9px;
+  }
+  .memoryBox .tileName {
+    font-size: min(12cqw, 15px);
+  }
+  .airInfo {
+    grid-template-rows: auto calc(min(14svh, 80px) + 70px) 23px 57px;
+    gap: 9px;
+  }
+  .skyPrompt {
+    gap: 6px;
+  }
+  .skyPrompt h2 {
+    font-size: clamp(23px, 3.8vw, 33px);
+  }
+  .airHint {
+    font-size: 16px;
+  }
+  .cuePicture {
+    width: min(14svh, 80px);
+  }
+  .skyPlay .primary {
+    min-height: 48px;
+    font-size: 20px;
+  }
+  .airActions {
+    font-size: 16px;
+  }
+  .airspace .flightIntro {
+    padding: 4px 0 8px;
+    gap: 6vw;
+  }
+  .hangar {
+    gap: 7px;
+  }
+  .choosePilot {
+    padding: 2px 3px;
+    min-width: 0;
+  }
+  .choosePilot > div {
+    min-width: 92px;
+  }
+  .choosePilot b {
+    font-size: 16px;
+  }
+  .choosePilot small {
+    font-size: 12px;
+  }
+  .startFlight {
+    gap: 12px;
+  }
+  .startFlight p {
+    font-size: 17px;
+  }
+  .flyer {
+    width: min(39vw, 45svh);
+  }
+  .airspace .primary,
+  .airspace .secondary {
+    padding: 8px 5px;
+    min-height: 45px;
+    gap: 6px;
+  }
+  .airspace .secondary {
+    font-size: 15px;
+  }
+  .flightBest {
+    font-size: 18px;
+  }
+  .flightBest svg {
+    width: 25px;
+    height: 25px;
+  }
+  .runNumbers b {
+    font-size: 22px;
+  }
+  .airspace .airOptions {
+    gap: 9px;
+  }
+  .airspace .runTitle {
+    font-size: min(11vw, 13svh);
+  }
+  .airMessage > div {
+    gap: 12px;
+  }
+  .airMessage h2 {
+    font-size: 36px;
+  }
+  .airMessage > .airship {
+    width: 32vw;
+  }
+}
+@media (max-height: 425px) and (orientation: landscape) {
+  .airspace .flightIntro {
+    gap: 3vw;
+    padding: 0;
+  }
+  .airspace .startFlight {
+    gap: 7px;
+  }
+  .airspace .runTitle {
+    font-size: 11.5svh;
+  }
+  .startFlight p {
+    font-size: 15px;
+  }
+  .airspace .secondary {
+    font-size: 14px;
+  }
+  .airspace .primary {
+    font-size: 19px;
+  }
+  .choosePilot .tool {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .skyPlay {
+    padding: 2px 0;
+    grid-template-columns: 41fr 54fr;
+  }
+  .skyStatus {
+    gap: 10px;
+  }
+  .airInfo {
+    gap: 5px;
+    grid-template-rows: auto 100px 23px 50px;
+  }
+  .airInfo .skyPrompt {
+    gap: 3px;
+  }
+  .skyPlay .cuePicture {
+    width: 46px;
+  }
+  .airWords {
+    gap: 0;
+  }
+  .airHint {
+    font-size: 14px;
+  }
+  .airActions {
+    font-size: 15px;
+    min-height: 44px;
+  }
+  .skyLeg {
+    font-size: 16px;
+  }
+  .climb {
+    gap: 4px;
+  }
+  .airLine .airIcon {
+    height: 24px;
+    width: 24px;
+  }
+  .skyDashes i {
+    height: 5px;
+  }
+  .memoryBox {
+    --dist: 7px;
+  }
+  .memoryBox .tileName {
+    display: none;
+  }
+  .memoryBox .art {
+    width: 77%;
+    height: 77%;
+  }
+  .airMessage > .airship {
+    width: min(25vw, 48svh);
+  }
+}
+
+.skyStopActions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+}
+.skyStopActions .plain {
+  flex: 1;
+  padding: 6px;
+  min-height: 44px;
+}
+@media (max-height: 354px) and (orientation: landscape) {
+  .airspace .endFlight .runNumbers > div {
+    font-size: 13px;
+  }
+  .airspace .endFlight .runNumbers b {
+    font-size: 18px;
+  }
+  .airspace .endFlight .startFlight {
+    gap: 6px;
+  }
+  .airspace .endFlight .primary,
+  .airspace .endFlight .secondary {
+    min-height: 39px;
+  }
+  .airMessage > div {
+    gap: 7px;
+  }
+  .skyStopActions .plain {
+    font-size: 15px;
+  }
+}
+
+.skyTrace {
+  display: flex;
+  align-items: center;
+  margin: -6px auto 15px;
+  gap: 12px;
+  width: min(100%, 345px);
+  font-size: 15px;
+  white-space: nowrap;
+  color: var(--sub);
+}
+.skyTrace input[type='range'] {
+  min-width: 50px;
+  min-height: 36px;
+  accent-color: var(--mint);
+}
+.skyReview .changedSpot {
+  box-shadow: 0 0 0 4px var(--gold);
+}
+.skyReplay:has(+ .skyTrace) .skyReview {
+  width: min(97%, 35svh, 316px);
+}
+.skyReplay .fine {
+  min-height: 1.35em;
+}
+@media (max-width: 380px) {
+  .skyReplay .fine {
+    font-size: 14px;
+  }
+}

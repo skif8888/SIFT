@@ -163,8 +163,9 @@
     begin();
   }
   function runDaily(b) {
-    const day = S.dayKey();
-    if (b.dataset.day !== day) return S.dailyInfo();
+    const today = S.dayKey();
+    const day = b.dataset.archive === 'true' ? b.dataset.day : today;
+    if (b.dataset.day !== day || !S.dailyWindow(today).includes(day)) return S.dailyInfo();
     const rows = S.dailyRows(day);
     const results = rows.map(S.reconstruct);
     if (results.some((r) => !r)) {
@@ -509,7 +510,20 @@
       begin();
     }
   }
+  const flight = S.flightController({
+    root,
+    modal,
+    home,
+    loaded,
+    say,
+    seed: randomSeed,
+    mount(view, html) {
+      paint('flight', html);
+      root.className = 'airspace ' + view;
+    },
+  });
   function pause() {
+    if (state === 'flight') return flight.pause();
     if (['study', 'ask', 'mask', 'shift', 'lesson', 'arrows', 'arrowDemo'].includes(state)) {
       S.hush();
       g.from = state;
@@ -559,6 +573,8 @@
   }
   const actions = {
     home,
+    sky: () => flight.lobby(),
+    skyHistory: () => flight.history(),
     trail: () => showTrail(),
     setSky: (b, i) => {
       if (!Number.isInteger(i) || i < 0 || i * S.perWorld > S.trailStatus().cleared) return;
@@ -610,6 +626,8 @@
     },
     shareChallenge: (b, i) => S.copyChallenge(b, db.journal[i]),
     daily: () => S.dailyInfo(),
+    calendar: (b) => S.showCalendar(b.dataset.day),
+    pickDay: (b) => S.dailyInfo(b.dataset.day),
     runDaily,
     copyDaily,
     unlocks: () => progress('unlocks'),
@@ -709,6 +727,7 @@
       db.journal = [];
       db.trail = [];
       db.scenery = 0;
+      db.sky = S.emptyFlight();
       refresh();
     },
     confirmLoad: () => {
@@ -742,6 +761,7 @@
     if (!modal.open && performance.now() < lock && !b.closest('.hud')) return;
     S.unlock();
     const d = b.dataset;
+    if (state === 'flight' && d.air) return flight.action(b);
     if ((d.reviewq != null || d.replay || d.action === 'watch') && state === 'result') stop();
     if (['home', 'close', 'returnReview', 'stageMap'].includes(d.action)) {
       S.hush();
@@ -758,7 +778,11 @@
         'custom',
         'benchmark',
         'trail',
+        'sky',
+        'skyHistory',
         'daily',
+        'calendar',
+        'pickDay',
         'help',
         'unlocks',
         'progress',
@@ -902,6 +926,7 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || modal.open) return;
+    if (state === 'flight') return flight.key(e);
     if (e.key === 'Escape') {
       if (e.repeat) return;
       if ((state === 'result' || state === 'summary') && g.mode === 'trail') actions.stageMap();
@@ -1020,7 +1045,20 @@
   function openLink() {
     if (state !== 'home') return;
     if (location.hash === '#daily') S.dailyInfo();
-    else if (location.hash === '#trail') showTrail();
+    else if (location.hash === '#calendar') S.showCalendar();
+    else if (location.hash.startsWith('#daily=')) {
+      const day = location.hash.slice(7);
+      if (S.dailyWindow().includes(day)) S.dailyInfo(day);
+      else {
+        S.showCalendar();
+        say('Choose a day from the past four weeks.');
+      }
+    } else if (location.hash === '#sky') flight.lobby();
+    else if (location.hash.startsWith('#sky=')) {
+      const invite = S.readSky(location.hash);
+      if (invite) flight.lobby(invite);
+      else say('This flight link is incomplete or outdated.');
+    } else if (location.hash === '#trail') showTrail();
     else if (location.hash === '#pairs') actions.tryPairs();
     else if (location.hash === '#turns') actions.tryTurns();
     else if (location.hash === '#mirrors') actions.tryMirrors();
