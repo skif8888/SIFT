@@ -538,7 +538,7 @@ button.levelMeter {
     margin-top: 13px;
   }
 }
-@media (orientation: landscape) and (max-height: 535px) {
+@media (orientation: landscape) and (max-height: 600px) {
   .top.alone {
     position: absolute;
     right: 2%;
@@ -659,7 +659,7 @@ button.levelMeter {
   z-index: 1;
   animation: hop 0.28s ease;
 }
-@media (orientation: landscape) and (max-height: 535px) {
+@media (orientation: landscape) and (max-height: 600px) {
   .wing .drift1 {
     width: 68%;
   }

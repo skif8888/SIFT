@@ -281,7 +281,7 @@
     width: min(100%, calc(max(188px, 100svh - 344px) * var(--ratio)));
   }
 }
-@media (max-height: 530px) and (min-width: 568px) and (orientation: landscape) {
+@media (max-height: 600px) and (min-width: 568px) and (orientation: landscape) {
   .game .task.ask.reconstruct {
     gap: 10px 4%;
     padding-block: 42px 0;

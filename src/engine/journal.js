@@ -36,6 +36,7 @@
       reverse: k === 'sequence' && !!o.reverse,
       hidden: k === 'hunt' && !!o.hidden,
       practice: !!o.practice,
+      ...(o.practice && S.validMoves(o.repeatMoves, o) ? { repeatMoves: o.repeatMoves.slice() } : {}),
       ...(o.practice && o.interference && S.arrowCounts.includes(o.interference)
         ? { interference: o.interference }
         : {}),
@@ -132,7 +133,10 @@
           score: ratio(r.score),
           ms: clampInt(r.ms, 0, 7200000),
           mode: legacy ? 'play' : r.mode,
-          ...(!legacy && ['custom', 'focus'].includes(r.mode) ? cleanArrows(r) : {}),
+          ...(!legacy && ['custom', 'focus', 'trail'].includes(r.mode) ? cleanArrows(r) : {}),
+          ...(r.mode === 'trail' && Number.isInteger(r.stage) && S.stages?.[r.stage]
+            ? { stage: r.stage }
+            : {}),
           ...(!legacy &&
           r.mode === 'custom' &&
           r.number === r.total &&
@@ -170,6 +174,7 @@
     const entry = {
       time: Date.now(),
       mode: g.mode,
+      ...(g.mode === 'trail' ? { stage: g.stage } : {}),
       ...(g.mode === 'daily' ? { day: g.day } : {}),
       session: g.id,
       total: g.total,

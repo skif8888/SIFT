@@ -166,6 +166,7 @@
         .join('') +
       '</div>';
     return (
+      S.homeBackdrop() +
       sky() +
       head() +
       `<section class="lobby">
@@ -176,6 +177,7 @@
     <button class="primary start" data-action="start">${icon('play', 25)}Play</button>
     <div class="shortcuts"><button data-action="custom" class="secondary">${icon('sliders', 21)}Custom game</button><button data-action="progress" class="secondary">${icon('graph', 21)}Progress</button></div>
     <div class="extras">
+      <button class="plain testLink" data-action="trail">${icon('trail', 21)}Trail</button>
       <button class="plain testLink" data-action="daily">${S.dailyLink()}</button>
       <button class="plain testLink" data-action="benchmark">${icon('trophy', 20)}Benchmark</button>
     </div>

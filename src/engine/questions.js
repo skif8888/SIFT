@@ -48,6 +48,70 @@
     why: explanation,
   });
   const holeCount = (n, depth) => Math.min(n - 1, [2, 3, 5][depth - 1]);
+  // Indices always run across a row. A quarter turn is only legal on a square.
+  const moves = {
+    cw: 'Turn right 90°',
+    ccw: 'Turn left 90°',
+    half: 'Turn 180°',
+    across: 'Flip left to right',
+    down: 'Flip top to bottom',
+  };
+  function moveSpot(i, n, move) {
+    const [w, h] = geometry[n],
+      x = i % w,
+      y = Math.floor(i / w);
+    if (move === 'across') return y * w + w - 1 - x;
+    if (move === 'down') return (h - 1 - y) * w + x;
+    if (move === 'half') return n - 1 - i;
+    if (w === h && move === 'cw') return x * w + w - 1 - y;
+    if (w === h && move === 'ccw') return (w - 1 - x) * w + y;
+    throw new Error('Invalid board move');
+  }
+  function validMoves(steps, options) {
+    if (
+      !Array.isArray(steps) ||
+      !['turn', 'mirror'].includes(options.target) ||
+      steps.length !== (options.depth === 3 ? 2 : 1) ||
+      options.key !== 'space'
+    )
+      return false;
+    const [w, h] = geometry[options.count];
+    return steps.every((m, i) => {
+      const flip = (i === 0) === (options.target === 'mirror');
+      return flip ? m === 'across' || m === 'down' : m === 'half' || (w === h && (m === 'cw' || m === 'ccw'));
+    });
+  }
+  function transform(scene, pick, mix) {
+    const { opts, before, after } = scene;
+    const { count: n, target, depth } = opts;
+    const [w, h] = geometry[n];
+    const turn = w !== h ? 'half' : depth === 1 ? 'cw' : pick(['cw', 'ccw', 'half']);
+    const flip = depth === 1 ? 'across' : pick(['across', 'down']);
+    const steps = target === 'turn' ? [turn, flip] : [flip, turn];
+    scene.moves =
+      opts.practice && validMoves(opts.repeatMoves, opts)
+        ? opts.repeatMoves.slice()
+        : steps.slice(0, depth === 3 ? 2 : 1);
+    const destinations = seq(n).map((i) => scene.moves.reduce((j, m) => moveSpot(j, n, m), i));
+    destinations.forEach((j, i) => {
+      after[j] = before[i];
+    });
+    // Never ask about the fixed center or a spot that returns to itself.
+    const origins = mix(seq(n).filter((i) => destinations[i] !== i));
+    for (const i of origins.slice(0, opts.questions)) {
+      const j = destinations[i],
+        card = before[i];
+      const q = select(
+        target,
+        `Where did the ${card.name.toLowerCase()} go?`,
+        [j],
+        `${card.name} started at ${spot(i, n)}.`
+      );
+      q.origin = i;
+      scene.questions.push(q);
+    }
+    return scene;
+  }
   function restoration(before, depth, mix, preferred) {
     const n = before.length;
     // Include a practice spot without rerolling the seed or changing the rest of the board.
@@ -128,6 +192,7 @@
     const questions = [],
       scene = { seed, opts, before, after, swaps, moved, rule, matches, questions };
     // This opt-in branch keeps older saved seeds on their original question stream.
+    if (key === 'space' && ['turn', 'mirror'].includes(opts.target)) return transform(scene, pick, mix);
     if (key === 'space' && opts.target === 'restore' && opts.questions === 1) {
       questions.push(restoration(before, depth, mix, opts.practice ? opts.preferSpot : undefined));
       return scene;
@@ -694,5 +759,20 @@
     }
     return scene;
   }
-  Object.assign(S, { seq, geometry, spot, colors, seeded, shuffle, near, generate, title, list, holeCount });
+  Object.assign(S, {
+    seq,
+    geometry,
+    spot,
+    colors,
+    seeded,
+    shuffle,
+    near,
+    generate,
+    title,
+    list,
+    holeCount,
+    moves,
+    moveSpot,
+    validMoves,
+  });
 })(Game);

@@ -1,5 +1,9 @@
 ((S) => {
   const paths = {
+    turn: '<path d="M20 6v6h-6M20 12a8 8 0 1 0-2 5"/><path d="M9 10h4v4H9Z" fill="currentColor"/>',
+    mirror: '<path d="M12 2v3m0 5v4m0 5v3M8 5 2 17h6Zm8 0 6 12h-6Z"/>',
+    trail:
+      '<path d="M3 19h12a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h4" /><circle cx="4" cy="19" r="2" fill="currentColor"/><path fill="currentColor" d="m18 2 1.1 2.3 2.7.4-1.9 1.9.4 2.7L18 8l-2.4 1.3.5-2.7-2-1.9 2.7-.4Z"/>',
     restore:
       '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="14.5" y="2.5" width="7" height="7" rx="1.5" transform="rotate(18 18 6)" fill="currentColor"/>',
     mixed:

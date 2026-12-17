@@ -43,6 +43,8 @@
     'Double swaps',
     'Spot the change',
     'Rebuild',
+    'Turns',
+    'Mirrors',
   ];
   const gates = { recall: 1, space: 1, signal: 2, hunt: 3, swap: 5, sequence: 6 };
   const cueAt = [2, 4, 6, 7, 8, 9, 10];
@@ -127,6 +129,10 @@
       if (key === 'space' && level >= 15) target = 'restore';
     }
     const steps = Math.min(count, 2 + Math.floor((rank + 1) / 2), 8);
+    // Keep Rebuild in its original slot and give due reviews priority.
+    if (!target && key === 'space' && level >= 16 && l.attempts % 4 === 2)
+      target = level >= 17 && l.attempts % 8 === 6 ? 'mirror' : 'turn';
+    const moving = target === 'turn' || target === 'mirror';
     return {
       key,
       level,
@@ -142,7 +148,7 @@
       steps,
       reverse: key === 'sequence' && rank >= 5 && rng() < 0.35,
       answer: first ? 0 : target === 'restore' ? Math.max(14, answer) : answer,
-      depth: rank >= 7 ? 3 : rank >= 3 ? 2 : 1,
+      depth: moving ? (rank >= 12 ? 3 : rank >= 4 ? 2 : 1) : rank >= 7 ? 3 : rank >= 3 ? 2 : 1,
       swaps: key === 'swap' ? (level >= 13 && rank >= 8 ? 2 : 1) : 0,
       hidden: key === 'hunt' && target !== 'scan' && level >= 12 && rank >= 6 && rng() < 0.35,
       focus: key === 'signal' ? cues.find((c) => !p.seen.includes(c)) : null,
@@ -158,7 +164,7 @@
                 : [],
       pool: Math.min(48, 16 + (level - 1) * 8),
       questions:
-        target === 'change' || target === 'restore'
+        target === 'change' || target === 'restore' || (moving && rank < 10)
           ? 1
           : target === 'serial' || (level >= 11 && rank >= (key === 'sequence' ? 8 : 5) && rng() < 0.55)
             ? 2
@@ -167,6 +173,8 @@
     };
   }
   function practice(opt, i, sequence, rng = Math.random) {
+    if (['turn', 'mirror'].includes(opt.mode))
+      return { ...practice({ ...opt, mode: 'space' }, i, sequence, rng), target: opt.mode };
     if (opt.mode === 'change' || opt.mode === 'restore') {
       const mode = opt.mode === 'restore' ? 'space' : 'recall';
       return { ...practice({ ...opt, mode, questions: 1 }, i, sequence, rng), target: opt.mode };

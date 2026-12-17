@@ -1,0 +1,245 @@
+.modeGrid .turn {
+  --accent: #8fe8ff;
+}
+.modeGrid .mirror {
+  --accent: #ffbe7a;
+}
+.moveLine,
+.moveLine span,
+.moveTask h2,
+.moveExample,
+.coveredMove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.moveLine {
+  font-size: clamp(13px, 3vw, 16px);
+  font-weight: 550;
+  color: #ded4ff;
+  flex-wrap: wrap;
+  row-gap: 3px;
+}
+.moveLine span {
+  gap: 5px;
+}
+.moveLine span svg,
+.moveTask h2 svg,
+.moveExample b,
+.moveLine .active {
+  color: var(--gold);
+}
+.feedback .moveLine {
+  justify-content: flex-start;
+  font-size: 14px;
+  gap: 5px;
+}
+.moveExample {
+  width: min(100%, 440px);
+  gap: clamp(10px, 4vw, 25px);
+  margin-bottom: 10px;
+}
+.moveExample b {
+  font-size: clamp(14px, 3.8vw, 18px);
+  display: grid;
+  place-items: center;
+  min-width: 76px;
+  gap: 7px;
+}
+.miniMove,
+.covers {
+  display: grid;
+  gap: 5%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 32%;
+  aspect-ratio: 1;
+}
+.miniMove span,
+.covers > div {
+  aspect-ratio: 1;
+  border-radius: 21%;
+  background: #4a4272;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    inset 0 2px #ffffff19,
+    0 4px #16132b;
+}
+.miniMove .lit {
+  background: #94dbff;
+  box-shadow: 0 4px #4c96d4;
+}
+.miniMove img {
+  width: 85%;
+  height: 85%;
+}
+.coveredMove {
+  width: min(84%, 360px, max(136px, calc(100svh - 374px)));
+  margin-block: 14px;
+}
+.coveredMove:has(.covers + svg) {
+  width: min(96%, 550px, max(262px, calc(200svh - 740px)));
+  color: var(--gold);
+}
+.covers {
+  flex: 1;
+  min-width: 0;
+  gap: clamp(4px, 1vw, 10px);
+  aspect-ratio: auto;
+  grid-template-columns: repeat(var(--width), minmax(0, 1fr));
+}
+.covers > div {
+  container-type: inline-size;
+}
+.covers .beacon {
+  display: grid;
+  place-items: center;
+  width: 53cqw;
+  aspect-ratio: 1;
+}
+.beacon svg {
+  width: 100%;
+  height: auto;
+}
+.beacon.b0 {
+  color: var(--gold);
+}
+.beacon.b2 {
+  color: #82ecff;
+}
+.beacon i {
+  width: 68%;
+  aspect-ratio: 1;
+  background: var(--mint);
+  border-radius: 50%;
+}
+.beacon.b3 i {
+  background: #ff96b5;
+  transform: rotate(45deg);
+  border-radius: 20%;
+}
+.movePanel {
+  margin-top: 16px;
+}
+.movePanel .fine {
+  margin: 8px 0 12px;
+}
+.movePanel button {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+}
+.movePanel button:nth-of-type(odd) {
+  background: #ffffff07;
+}
+.movePanel button strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  min-width: 6ch;
+  text-align: right;
+}
+.movePanel button .track {
+  width: min(32%, 330px);
+  margin-left: auto;
+  height: 7px;
+  flex-shrink: 0;
+  background: #ffffff1a;
+}
+@media (max-width: 740px) {
+  .movePanel button .track {
+    display: none;
+  }
+  .movePanel button strong {
+    margin-left: auto;
+  }
+}
+.movePanel .moveLine {
+  justify-content: flex-start;
+}
+@media (hover: hover) {
+  .movePanel button:hover {
+    background: #443b67;
+  }
+}
+@media (max-width: 520px) {
+  .feedback .moveLine {
+    justify-content: center;
+  }
+  .moveLine {
+    column-gap: 4px;
+  }
+  .movePanel button {
+    padding-inline: 3px;
+  }
+  .movePanel button .moveLine {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .movePanel button .moveLine > svg {
+    display: none;
+  }
+}
+@media (max-height: 580px) {
+  .game .task.moveTask {
+    gap: 10px;
+    padding-block: 6px;
+  }
+  .moveTask .coveredMove {
+    margin-block: 4px;
+    width: min(76%, max(110px, calc(100svh - 278px)));
+  }
+  .moveTask .coveredMove:has(.covers + svg) {
+    width: min(100%, max(233px, calc(200svh - 590px)));
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 560px) {
+  .game.shift .task.moveTask {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(100%, 740px);
+    gap: 8px 20px;
+    align-content: center;
+  }
+  .moveTask .coveredMove,
+  .moveTask .coveredMove:has(.covers + svg) {
+    grid-row: 1/6;
+    grid-column: 1;
+    width: min(100%, 50svh);
+    justify-self: center;
+  }
+  .moveTask .coveredMove:has(.covers + svg) {
+    width: 100%;
+  }
+  .game.shift .task.moveTask h2 {
+    font-size: 21px;
+  }
+  .moveTask .advance {
+    justify-self: center;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 560px) {
+  .game .lesson:has(.moveExample) {
+    padding-top: 48px;
+    display: grid;
+    grid-template-columns: 46% 50%;
+    max-width: 860px;
+    width: 100%;
+    gap: 9px 4%;
+    justify-items: center;
+  }
+  .lesson .moveExample {
+    grid-column: 1;
+    grid-row: 1/5;
+    gap: 7px;
+  }
+  .moveExample b {
+    font-size: 14px;
+  }
+  .game .lesson:has(.moveExample) p {
+    font-size: 15px;
+  }
+}

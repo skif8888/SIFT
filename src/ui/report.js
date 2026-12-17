@@ -300,7 +300,7 @@
         const x = stats(view.filter((r) => r.key === k));
         return `<button class="skillMini ${k}" ${showSkill(k)}>${iconFor(k)}<span>${skills[k]}</span><div class="track"><i style="width:${(x.score || 0) * 100}%"></i></div><b>${percent(x.score)}</b></button>`;
       })
-      .join('')}</div></div>${S.arrowPanel(view)}${positionPanel(view)}`;
+      .join('')}</div></div>${S.arrowPanel(view)}${S.movePanel(view)}${positionPanel(view)}`;
   }
   function skillPlan(key) {
     const hits = db.journal.filter((x) => x.key === key).slice(-24),
@@ -330,14 +330,16 @@
     const rows = topicRows(kind),
       recent = [...rows].reverse().filter((r) => r.replay);
     if (!rows.length) return;
-    const items = rows.map((r) => r.items.find((it) => it.kind === kind));
+    const items = rows.flatMap((r) =>
+      r.items.filter((it) => it.kind === kind).map((it) => ({ ...it, count: r.count }))
+    );
     const ok = items.filter((it) => it.score === 1 && !it.late);
     const sizes = [...new Set(rows.map((r) => r.count))].sort((a, b) => a - b);
-    const misses = recent.filter((r) => r.items.find((it) => it.kind === kind).score < 1);
+    const misses = recent.filter((r) => r.items.some((it) => it.kind === kind && it.score < 1));
     const last = misses[0] || recent[0];
     const sizesText = sizes
       .map((n) => {
-        const same = items.filter((it, i) => rows[i].count === n),
+        const same = items.filter((it) => it.count === n),
           current = same.slice(-5),
           prev = same.slice(-10, -5);
         const ratio = (a) => percent(S.mean(a.map((it) => it.score)));
@@ -409,7 +411,7 @@
     const r = rows.at(-1),
       a = stats(rows);
     return `<button class="logItem" data-action="details" data-index="${r.session}"><div class="dateTime"><b>${date(r.time)}</b><small>${time(r.time)}</small></div>
-  <div class="logBody"><b>${S.modes[r.mode]}</b><small>${rows.length} of ${r.total} rounds</small></div><b class="responseTime">${seconds(a.speed)}</b><strong>${percent(a.score)}</strong>${icon('next', 17)}</button>`;
+  <div class="logBody"><b>${S.sessionLabel(r)}</b><small>${rows.length} of ${r.total} rounds</small></div><b class="responseTime">${seconds(a.speed)}</b><strong>${percent(a.score)}</strong>${icon('next', 17)}</button>`;
   };
   function roundRow(r) {
     const live = !!r.replay,
@@ -423,12 +425,13 @@
     const a = stats(rows);
     const last = rows.at(-1),
       c = S.parseMatch(last.challenge)?.options;
-    const label = c ? S.modeNames[c.mode] + ' with ' + c.count + ' cards' : S.modes[rows[0].mode];
+    const label = c ? S.modeNames[c.mode] + ' with ' + c.count + ' cards' : S.sessionLabel(rows[0]);
     S.modal(
       label,
       `<p class="fine">${date(rows[0].time, true)} at ${time(rows[0].time)}</p><div class="smallStats">${metric('Score', percent(a.score))}${metric('Response', seconds(a.speed))}${metric('Perfect', a.perfect + ' / ' + a.n)}</div>
    ${S.arrowLine(rows)}
    <div class="historyList">${rows.map(roundRow).join('')}</div>
+   ${S.stages[last.stage] ? `<button class="secondary small" data-action="chooseStage" data-index="${last.stage}">${icon('trail', 18)}View on Trail</button>` : ''}
    ${c ? `<div class="repeatActions"><button class="secondary small" data-action="freshBoards" data-index="${db.journal.indexOf(last)}">${icon('mixed', 18)}Play fresh boards</button>${S.challengeButton(last)}</div>` : ''}
    ${a.perfect < a.n ? `<button class="primary" data-action="retrySet" data-index="${id}">Practice mistakes ${icon('right', 19)}</button>` : ''}`
     );
@@ -516,7 +519,7 @@
   }
   function downloadCSV() {
     const header =
-      'Date UTC,Session,Mode,Round,Skill,Rank,Board size,Score percent,Study ms,Total answer ms,Correct answers,Recall questions,Answer deadlines,Questions,Daily date UTC,Board percent,Arrows correct,Arrow count,Median correct arrow ms';
+      'Date UTC,Session,Mode,Round,Skill,Rank,Board size,Score percent,Study ms,Total answer ms,Correct answers,Recall questions,Answer deadlines,Questions,Daily date UTC,Board percent,Arrows correct,Arrow count,Median correct arrow ms,Trail stage';
     const body = db.journal.map((r) =>
       [
         new Date(r.time).toISOString(),
@@ -538,6 +541,7 @@
         r.arrows?.filter((a) => a.choice === a.target).length ?? '',
         r.arrows?.length ?? '',
         S.arrowStats([r])?.ms ?? '',
+        r.stage == null ? '' : r.stage + 1,
       ].join(',')
     );
     const anchor = document.createElement('a');

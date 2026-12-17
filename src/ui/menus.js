@@ -1,8 +1,18 @@
 ((S) => {
   const { db, icon, board, signals, skills, tile } = S;
   const act = (a, t, c = 'plain') => `<button class="${c}" data-action="${a}">${t}</button>`;
-  const modes = { mixed: 'Mixed', classic: 'Classic', restore: 'Rebuild', change: 'Changes', ...skills };
+  const modes = {
+    mixed: 'Mixed',
+    classic: 'Classic',
+    restore: 'Rebuild',
+    change: 'Changes',
+    turn: 'Turns',
+    mirror: 'Mirrors',
+    ...skills,
+  };
   const modeDesc = {
+    turn: 'Rotate the hidden board and find a picture’s new spot.',
+    mirror: 'Flip the hidden board and find a picture’s new spot.',
     restore: 'Fill the gaps with the pictures you remember.',
     change: 'Find the pictures that change when the board returns.',
     mixed: 'A changing mix of all six skills.',
@@ -15,6 +25,8 @@
     hunt: 'Select cards that match a rule, then answer from memory.',
   };
   const previews = {
+    turn: [0, 2],
+    mirror: [4, 7],
     mixed: [0, 1, 4],
     classic: [0, 2, 1],
     restore: [2, 0, 4],
@@ -76,6 +88,7 @@
   <p class="fine arrowHint">Follow the middle arrow before recall. Arrows count for 25% of the score.</p>
   <details ${expanded ? 'open' : ''}><summary>Advanced ${icon('down', 18)}</summary>
   <h3>Question difficulty</h3>${choice('depth', [1, 2, 3], ['Basic', 'Varied', 'Complex'])}
+  ${['turn', 'mirror'].includes(m) ? '<p class="fine">Basic uses one fixed move. Varied changes direction. Complex combines a turn and a flip. Rectangles turn 180°.</p>' : ''}
   ${m === 'restore' ? '<p class="fine">Fill 2, 3 or up to 5 gaps. Varied and Complex add one extra picture.</p>' : m === 'change' ? '<p class="fine">Harder boards change up to three pictures and use similar objects.</p>' : `<div class="pair"><span>Questions per scene</span>${choice('questions', [1, 2])}</div>`}
   ${swap ? `<div class="pair"><span>Swaps per turn</span>${choice('swaps', [1, 2])}</div>` : ''}
   ${hunt ? switcher('hidden', 'Reveal the Schulte rule after hiding', c.hidden, true) : ''}
@@ -113,6 +126,8 @@
    )}<div><h3>Schulte rounds</h3><p>Tap every match, then press Done. Remember the whole board for a surprise question.</p></div></div>
   <div>${board([null, null, null, null], { kind: 'pathDemo', order: [1, 3, 2] })}<div><h3>Sequence</h3><p>Watch the order of the lights. Tap the spots in order or backwards, as shown. Backspace undoes a step.</p></div></div>
   </div>
+  <details><summary>Trail ${icon('down', 18)}</summary><p>Play three boards per stage. Each perfect board earns a star. Get two in one run to move on. Your best stars stay saved, separate from your level.</p>${act('trail', 'Open Trail', 'secondary small')}</details>
+  <details><summary>Turns and Mirrors ${icon('down', 18)}</summary><p>Remember the cards, then turn or flip the hidden board. Choose where the picture landed. Replay the move with the pictures visible after you answer.</p><div class="fileRow">${act('tryTurns', 'Try turns', 'secondary small')}${act('tryMirrors', 'Try flips', 'secondary small')}</div></details>
   <details><summary>Spot the change ${icon('down', 18)}</summary><p>Study the pictures. When the board returns, pick the ones that changed. The colors and effects stay put. Try it in Custom game or unlock it in Recall at level 14.</p></details>
   <details><summary>Rebuild ${icon('down', 18)}</summary><p>Remember the pictures and their positions. Tap a picture to fill the gold spot, or drag it to a gap. Tap a filled spot to change it. You earn credit for each correct spot. Rebuild opens at level 15 or right away in Custom game.</p></details>
   <details><summary>Challenge a friend ${icon('down', 18)}</summary><p>Finish any Custom game and choose Challenge a friend. Send the copied link for the same boards and timers. It includes your scores and game settings. You can copy it again from Progress under History.</p></details>
@@ -142,6 +157,7 @@
   ${switcher('labels', 'Show object names', o.labels)}
   ${switcher('contrast', 'Label card colors', o.contrast)}
   <p class="fine">Turn motion off to use still symbols.</p>
+  <details><summary>Home scenery ${icon('down', 18)}</summary>${S.sceneryPicker()}</details>
   <details><summary>Saved progress ${icon('down', 18)}</summary>
   <p class="fine">Your progress stays in this browser. Download a copy before moving the folder or changing devices.</p>
   <div class="fileRow">${act('backup', 'Export save', 'secondary small')}${act('import', 'Load save', 'secondary small')}</div>
@@ -154,7 +170,7 @@
   function confirmReset() {
     modal(
       'Start over?',
-      `<p>This clears levels, skill ranks, benchmarks and saved rounds. Your settings stay the same.</p><div class="fileRow">${act('settings', 'Cancel', 'secondary small')}${act('confirmReset', 'Clear progress', 'primary small')}</div>`
+      `<p>This clears levels, Trail stars, skill ranks, benchmarks and saved rounds. Your settings stay the same.</p><div class="fileRow">${act('settings', 'Cancel', 'secondary small')}${act('confirmReset', 'Clear progress', 'primary small')}</div>`
     );
   }
 

@@ -248,3 +248,10 @@ body.still *:after {
   animation: none !important;
   transition: none !important;
 }
+/* Keep the hit area still when a new round appears under the pointer. */
+@media (hover: hover) {
+  #root.game .primary:hover:not(:active),
+  body.still #root .primary:hover:not(:active) {
+    transform: none;
+  }
+}

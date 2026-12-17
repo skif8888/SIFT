@@ -14,7 +14,8 @@
     tip = 0,
     loadCandidate,
     epoch = 0,
-    tab = 'overview';
+    tab = 'overview',
+    selectedStage = 0;
   const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
   document.title = S.brand;
   const art = S.cards.map((it) => {
@@ -50,7 +51,7 @@
   function paint(next, html, guard = 0) {
     stop();
     state = next;
-    root.className = next === 'home' || next === 'progress' ? next : 'game ' + next;
+    root.className = ['home', 'progress', 'trail'].includes(next) ? next : 'game ' + next;
     root.innerHTML = html;
     lock = performance.now() + guard;
     root.focus({ preventScroll: true });
@@ -105,7 +106,20 @@
     tab = k;
     paint('progress', S.progress());
   }
-  function start(mode = 'play', plan = [], daily = null, invite = null) {
+  function showTrail(index = S.trailStatus().current, focusSelector) {
+    if (!Number.isInteger(index) || !S.stages[index]) return;
+    if (modal.open) modal.close();
+    selectedStage = index;
+    g = {};
+    paint('trail', S.trailView(index));
+    if (focusSelector) root.querySelector(focusSelector)?.focus({ preventScroll: true });
+  }
+  function playStage(index, resume = false) {
+    if (index > S.trailStatus().current || !S.stages[index]) return;
+    const results = resume ? S.trailResume(index) : [];
+    start('trail', S.trailPlan(index), null, null, results);
+  }
+  function start(mode = 'play', plan = [], daily = null, invite = null, resumed = []) {
     if (modal.open) modal.close();
     const match = mode === 'custom' ? invite || S.matchPlan(db.custom, randomSeed()) : null;
     const total = daily
@@ -114,21 +128,26 @@
         ? db.options.length
         : mode === 'test'
           ? 12
-          : mode === 'focus'
+          : mode === 'focus' || mode === 'trail'
             ? plan.length
             : match.rounds.length;
     g = {
-      id: daily?.rows[0]?.session || Date.now() * 256 + (randomSeed() % 256),
+      id: daily?.rows[0]?.session || resumed[0]?.entry.session || Date.now() * 256 + (randomSeed() % 256),
+      stage: mode === 'trail' ? plan[0].stage : undefined,
       day: daily?.day,
       mode,
       plan,
       total,
       custom: mode !== 'play',
       match,
-      results: daily?.results || [],
+      results: daily?.results || resumed,
       prev: {},
       trained: new Set(),
     };
+    if (resumed.length) {
+      const { scene } = resumed.at(-1);
+      g.prev = { kind: scene.questions[0].kind, rule: scene.rule?.key };
+    }
     if (g.results.length === total) return summary();
     S.play('start');
     const arrows = match?.options.interference || plan[0]?.interference;
@@ -192,7 +211,7 @@
         ? g.scene.opts
         : g.mode === 'test'
           ? S.benchmark(i)
-          : g.mode === 'focus'
+          : g.mode === 'focus' || g.mode === 'trail'
             ? g.plan[i]
             : S.adaptive(db.player);
       g.scene = S.deal(spec, randomSeed(), g.prev);
@@ -209,6 +228,9 @@
     const intro =
       opts.showLesson ||
       opts.focus ||
+      (g.scene.moves &&
+        !g.trained.has(opts.target) &&
+        !db.journal.some((row) => row.items.some((x) => x.kind === opts.target))) ||
       (opts.target === 'restore' &&
         !g.trained.has('restore') &&
         !db.journal.some((row) => row.items.some((x) => x.kind === 'restore'))) ||
@@ -216,7 +238,7 @@
         !g.trained.has(opts.key) &&
         (g.custom || !db.player.skills[opts.key].attempts));
     if (!restart && intro) {
-      g.trained.add(opts.target === 'restore' ? 'restore' : opts.key);
+      g.trained.add(opts.target === 'restore' || g.scene.moves ? opts.target : opts.key);
       paint('lesson', S.lesson(g), 180);
     } else study();
   }
@@ -252,16 +274,17 @@
     g.fraction = fraction();
     S.play('go');
     paint('mask', '<div class="veil"></div>');
-    clock(0.32, () => (g.scene.swaps.length ? shift() : recall()));
+    clock(0.32, () => (g.scene.moves || g.scene.swaps.length ? shift() : recall()));
   }
   function shift() {
     S.play('swap');
     paint('shift', S.shift(g), 180);
+    if (g.scene.moves) S.animateCover(root, g.scene, g.turn);
     clock(4, swapped);
   }
   function swapped() {
     g.turn++;
-    if (g.turn < g.scene.swaps.length) shift();
+    if (g.turn < (g.scene.moves || g.scene.swaps).length) shift();
     else recall();
   }
   function arrowDemo() {
@@ -386,9 +409,11 @@
     const record = { scene, answers, marked: [...marked], grade, progress: gain };
     record.entry = S.record(g, record);
     g.prev = { kind: scene.questions[0].kind, rule: scene.rule?.key };
-    if (!S.save()) say('Progress is in memory only. Export it in Settings.');
-
     g.results.push(record);
+    if (g.mode === 'trail' && g.results.length === g.total) {
+      g.stageResult = S.finishStage(g.stage, g.results);
+    }
+    if (!S.save()) say('Progress is in memory only. Export it in Settings.');
     g.show = 'after';
     g.feedbackIndex =
       grade.scan != null && grade.scan < 1
@@ -449,7 +474,11 @@
       mode: row.mode,
     };
     if (kind === 'scan' && rec.grade.scan != null) g.feedbackIndex = -1;
-    else if (kind && rec.scene.questions.some((q) => q.kind === kind))
+    else if (
+      kind &&
+      rec.scene.questions[g.feedbackIndex]?.kind !== kind &&
+      rec.scene.questions.some((q) => q.kind === kind)
+    )
       g.feedbackIndex = rec.scene.questions.findIndex((q) => q.kind === kind);
     feedback();
   }
@@ -501,7 +530,9 @@
   function refresh() {
     options();
     S.save(true);
-    state === 'progress' ? progress(tab) : home();
+    if (state === 'progress') progress(tab);
+    else if (state === 'trail') showTrail();
+    else home();
     if (modal.open) modal.close();
   }
   function redraw() {
@@ -518,6 +549,39 @@
   }
   const actions = {
     home,
+    trail: () => showTrail(),
+    setSky: (b, i) => {
+      if (!Number.isInteger(i) || i < 0 || i * S.perWorld > S.trailStatus().cleared) return;
+      db.scenery = i;
+      S.play('select');
+      if (!S.save()) say('This choice is in memory only.');
+      if (modal.open) {
+        const group = modal.querySelector('.skyPicker');
+        group?.querySelectorAll('button').forEach((el) => el.setAttribute('aria-pressed', String(el === b)));
+        if (state === 'home') root.querySelector('.homeBackdrop').outerHTML = S.homeBackdrop();
+      } else {
+        b.innerHTML = icon('tick', 18) + 'Home scenery set';
+        b.disabled = true;
+      }
+    },
+    chooseStage: (b, i) => {
+      if (b?.getAttribute('aria-pressed') === 'true' && i <= S.trailStatus().current)
+        return playStage(i, true);
+      S.play('select');
+      showTrail(i, '[data-action=chooseStage][aria-pressed=true]');
+    },
+    chapter: (b, i) => {
+      if (!S.worlds[i]) return;
+      const index = Math.max(i * S.perWorld, Math.min((i + 1) * S.perWorld - 1, S.trailStatus().current));
+      S.play('select');
+      showTrail(index, '[data-action=chooseStage][aria-pressed=true]');
+    },
+    stageMap: () => showTrail(g.stage),
+    launchStage: () => playStage(selectedStage, true),
+    restartStage: () => playStage(selectedStage),
+    nextStage: () => playStage(g.stage + 1),
+    tryTurns: () => start('focus', S.previewPlan(16)),
+    tryMirrors: () => start('focus', S.previewPlan(17)),
     start: () => start(),
     again: () => {
       if (g.mode === 'daily') return start();
@@ -564,7 +628,8 @@
       const rec = g.results[g.review ?? g.results.length - 1];
       stop();
       const question = rec.scene.questions[g.feedbackIndex];
-      S.watchBoard(root, rec.scene, question?.format === 'order' ? question.answer : null);
+      if (rec.scene.moves) S.replayMoves(root, rec.scene, question);
+      else S.watchBoard(root, rec.scene, question?.format === 'order' ? question.answer : null);
     },
     exportStats: () => S.downloadCSV(),
     returnReview,
@@ -618,6 +683,8 @@
     confirmReset: () => {
       db.player = S.fresh();
       db.journal = [];
+      db.trail = [];
+      db.scenery = 0;
       refresh();
     },
     confirmLoad: () => {
@@ -768,7 +835,8 @@
     if (e.altKey || e.ctrlKey || e.metaKey || modal.open) return;
     if (e.key === 'Escape') {
       if (e.repeat) return;
-      if (state === 'progress' || state === 'summary') home();
+      if ((state === 'result' || state === 'summary') && g.mode === 'trail') actions.stageMap();
+      else if (['progress', 'summary', 'trail'].includes(state)) home();
       else if (state === 'review') returnReview();
       else if (state === 'pause') actions.resume();
       else if (state === 'result') home();
@@ -777,6 +845,11 @@
     }
     if (e.repeat || performance.now() < lock) return;
     if (e.target instanceof HTMLSelectElement) return;
+    if (state === 'trail' && ['ArrowRight', 'ArrowLeft'].includes(e.key)) {
+      e.preventDefault();
+      actions.chooseStage(null, selectedStage + (e.key === 'ArrowRight' ? 1 : -1));
+      return;
+    }
     if (state === 'arrows' || state === 'arrowDemo') {
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
@@ -836,11 +909,12 @@
     S.unlock();
     const map = {
       home: 'start',
+      trail: selectedStage > S.trailStatus().current ? 'trail' : 'launchStage',
       lesson: 'study',
       study: 'ready',
       shift: 'swapped',
       result: 'next',
-      summary: 'again',
+      summary: g.mode === 'trail' && root.querySelector('[data-action=nextStage]') ? 'nextStage' : 'again',
       pause: 'resume',
       review: 'returnReview',
     };
@@ -876,6 +950,9 @@
   function openLink() {
     if (state !== 'home') return;
     if (location.hash === '#daily') S.dailyInfo();
+    else if (location.hash === '#trail') showTrail();
+    else if (location.hash === '#turns') actions.tryTurns();
+    else if (location.hash === '#mirrors') actions.tryMirrors();
     else if (location.hash === '#interference') actions.tryArrows();
     else if (location.hash === '#rebuild') start('focus', S.previewPlan(15));
     else if (location.hash.startsWith('#match=')) {

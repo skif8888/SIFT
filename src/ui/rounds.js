@@ -15,7 +15,7 @@
   const top = (g, pause = true) => {
     const n = g.total,
       j = g.results.length;
-    return `<header class="hud"><b class="roundIndex">${g.mode === 'daily' ? 'Daily' : 'Round'} ${Math.min(j + (pause ? 1 : 0), n)} <span>/ ${n}</span></b><div class="hudTools">${S.topTool('audio', db.options.sound ? 'Mute sound' : 'Enable sound', db.options.sound ? 'sound' : 'muted')}${pause ? `<button class="tool" aria-label="Pause" data-action="pause">${icon('pause', 19)}</button>` : `<button class="tool" aria-label="End session" data-action="home">${icon('x')}</button>`}</div>
+    return `<header class="hud"><b class="roundIndex">${g.mode === 'trail' ? 'Stage ' + (g.stage + 1) : (g.mode === 'daily' ? 'Daily' : 'Round') + ' ' + Math.min(j + (pause ? 1 : 0), n) + ' <span>/ ' + n + '</span>'}</b><div class="hudTools">${S.topTool('audio', db.options.sound ? 'Mute sound' : 'Enable sound', db.options.sound ? 'sound' : 'muted')}${pause ? `<button class="tool" aria-label="Pause" data-action="pause">${icon('pause', 19)}</button>` : `<button class="tool" aria-label="${g.mode === 'trail' ? 'Back to Trail' : 'End session'}" data-action="${g.mode === 'trail' ? 'stageMap' : 'home'}">${icon('x')}</button>`}</div>
    <div class="steps">${S.seq(n)
      .map(
        (i) =>
@@ -32,6 +32,7 @@
     return `<div class="gridBox ${small ? 'replay' : ''}" style="--cols:${w};--ratio:${w / h}">${html}</div>`;
   };
   const lesson = (g) => {
+    if (g.scene.moves) return top(g) + S.moveLesson(g.scene);
     const c = g.scene.opts,
       s = c.focus,
       [name, text] = s
@@ -75,40 +76,46 @@
       );
     const change = c.target === 'change',
       restore = c.target === 'restore';
-    const caption = restore
-      ? 'Put the missing pictures back after the board disappears.'
-      : change
-        ? 'Remember each picture.'
-        : c.first
-          ? 'Take your time. Ready hides the cards.'
+    const caption = scene.moves
+      ? scene.moves.length > 1
+        ? 'Two moves follow. Track the whole board.'
+        : 'Track the whole board when it moves.'
+      : restore
+        ? 'Put the missing pictures back after the board disappears.'
+        : change
+          ? 'Remember each picture.'
+          : c.first
+            ? 'Take your time. Ready hides the cards.'
+            : select
+              ? 'Remember the other cards too.'
+              : c.hidden
+                ? 'You’ll get the rule when the cards disappear.'
+                : c.key === 'swap'
+                  ? `Get ready for ${c.swaps === 1 ? 'a swap' : 'two swaps'}.`
+                  : c.key === 'signal'
+                    ? 'Notice which cards have an effect.'
+                    : 'Tap Ready to hide the cards.';
+    const title =
+      scene.moves || restore
+        ? 'Remember each position'
+        : change
+          ? scene.questions[0].answer.length === 1
+            ? 'Spot the change'
+            : 'Spot the changes'
           : select
-            ? 'Remember the other cards too.'
-            : c.hidden
-              ? 'You’ll get the rule when the cards disappear.'
-              : c.key === 'swap'
-                ? `Get ready for ${c.swaps === 1 ? 'a swap' : 'two swaps'}.`
-                : c.key === 'signal'
-                  ? 'Notice which cards have an effect.'
-                  : 'Tap Ready to hide the cards.';
-    const title = restore
-      ? 'Remember each position'
-      : change
-        ? scene.questions[0].answer.length === 1
-          ? 'Spot the change'
-          : 'Spot the changes'
-        : select
-          ? 'Mark ' + scene.rule.text
-          : c.key === 'signal'
-            ? 'Remember the effects'
-            : 'Remember the cards';
+            ? 'Mark ' + scene.rule.text
+            : c.key === 'signal'
+              ? 'Remember the effects'
+              : 'Remember the cards';
     return (
       top(g) +
-      `<section class="task study">${timeHead(c, c.first ? 'First round' : restore ? 'Rebuild' : null)}<h2>${title}</h2>
+      `<section class="task study">${timeHead(c, scene.moves ? S.modeNames[c.target] : c.first ? 'First round' : restore ? 'Rebuild' : null)}<h2>${title}</h2>
   ${gridBox(g, board(scene.before, { kind: select ? 'pick' : 'display', labels, selected: [...g.marked] }))}
   <p class="caption">${caption}</p>${act('ready', (select ? 'Done' : 'Ready') + icon('right', 22), 'primary advance')}</section>`
     );
   }
   function shift(g) {
+    if (g.scene.moves) return top(g) + S.moveCover(g);
     const c = g.scene.opts,
       [a, b] = g.scene.swaps[g.turn];
     return (
@@ -124,8 +131,11 @@
       c = scene.opts,
       q = scene.questions[g.answers.length];
     const label =
-      (c.swaps ? 'After the swap' + (c.swaps === 2 ? 's' : '') : 'From memory') +
-      (scene.questions.length > 1 ? '  ' + (g.answers.length + 1) + '/2' : '');
+      (scene.moves
+        ? S.modeNames[c.target]
+        : c.swaps
+          ? 'After the swap' + (c.swaps === 2 ? 's' : '')
+          : 'From memory') + (scene.questions.length > 1 ? '  ' + (g.answers.length + 1) + '/2' : '');
     let body = '';
     if (q.format === 'layout')
       return (
@@ -172,7 +182,9 @@
       body +=
         q.format === 'locations'
           ? act('submit', 'Confirm ' + icon('tick', 20), 'primary advance')
-          : '<p class="caption">Choose one spot.</p>';
+          : scene.moves
+            ? S.moveLine(scene)
+            : '<p class="caption">Choose one spot.</p>';
     return (
       top(g) +
       `<section class="task ask ${q.options && !q.hint ? 'free' : ''}">${timeHead(c, label)}<h2>${q.text}</h2>${q.ruleText ? `<div class="ruleText">${q.ruleText}</div>` : ''}${body}</section>`
@@ -244,7 +256,8 @@
           if (idx !== -1) marks[idx] = 'wrong';
         }
       }
-    } else if (!layout) scene.moved.forEach((i) => (marks[i] = 'miss'));
+    } else if (scene.moves) marks[q.origin] = 'target';
+    else if (!layout) scene.moved.forEach((i) => (marks[i] = 'miss'));
     const sections = [...(grade.scan != null ? [-1] : []), ...scene.questions.map((_, i) => i)];
     const tabs =
       sections.length < 2
@@ -315,18 +328,20 @@
     ${tabs}
     <div class="answerInfo"><p>${q.text} ${q.ruleText || ''}</p>
     ${comparison || `<b>${icon('tick', 21)}${right}</b>${!correct && theirs ? `<span class="yours">${theirs}</span>` : ''}`}
-    ${!order && q.kind !== 'change' && q.why && q.why !== String(right) + '.' && !(correct && ['effect', 'whichCue', 'category', 'seen', 'where', 'identify', 'side'].includes(q.kind)) ? `<p class="why">${q.why}</p>` : ''}
+    ${!order && q.kind !== 'change' && q.why && q.why !== String(right) + '.' && !(correct && ['effect', 'whichCue', 'category', 'seen', 'where', 'identify', 'side'].includes(q.kind)) ? `<p class="why">${scene.moves ? S.moveHint(scene, q, given) : q.why}</p>` : ''}
+    ${scene.moves ? S.moveLine(scene) : ''}
     ${grade.arrows ? S.arrowLine([rec.entry]) : ''}
     <div class="elapsed">${icon('time', 16)}${S.seconds(spent)} ${showScan ? 'search' : 'answer'}</div></div>
     <div class="footNext">${next}${g.archive && !good ? '<button class="plain" data-action="retryOne" data-index="' + db.journal.indexOf(rec.entry) + '">Practice this skill</button>' : ''}</div>
     </div>
     <div class="evidence">${gridBox({ scene }, board(layout?.cards || set, { kind: 'reveal', marks, labels: db.options.labels, order: order ? q.answer : null }), true)}
-    ${layout ? (!correct ? `<div class="seg replaySwitch"><button data-replay="before" aria-pressed="${replay}">Your board</button><button data-replay="after" aria-pressed="${!replay}">Original</button></div>` : '') : q.kind === 'change' ? `<div class="seg replaySwitch"><button data-replay="before" aria-pressed="${replay}">Original</button><button data-replay="after" aria-pressed="${!replay}">Changed</button></div>` : scene.swaps.length ? `<div class="seg replaySwitch"><button data-action="watch" aria-label="Replay swaps">${icon('redo', 17)} Replay</button><button data-replay="before" aria-pressed="${replay}">Before</button><button data-replay="after" aria-pressed="${!replay}">After</button></div>` : scene.path ? `<div class="seg replaySwitch pathWatch"><button data-action="watch">${icon('redo', 17)} ${order && c.reverse ? 'Replay answer' : 'Replay path'}</button></div>` : ''}</div>
+    ${layout ? (!correct ? `<div class="seg replaySwitch"><button data-replay="before" aria-pressed="${replay}">Your board</button><button data-replay="after" aria-pressed="${!replay}">Original</button></div>` : '') : q.kind === 'change' ? `<div class="seg replaySwitch"><button data-replay="before" aria-pressed="${replay}">Original</button><button data-replay="after" aria-pressed="${!replay}">Changed</button></div>` : scene.swaps.length || scene.moves ? `<div class="seg replaySwitch"><button data-action="watch" aria-label="${scene.moves ? 'Replay moves' : 'Replay swaps'}">${icon('redo', 17)} Replay</button><button data-replay="before" aria-pressed="${replay}">Before</button><button data-replay="after" aria-pressed="${!replay}">After</button></div>` : scene.path ? `<div class="seg replaySwitch pathWatch"><button data-action="watch">${icon('redo', 17)} ${order && c.reverse ? 'Replay answer' : 'Replay path'}</button></div>` : ''}</div>
     </section>`
     );
   }
 
   function summary(g) {
+    if (g.mode === 'trail') return S.trailResult(g);
     const rows = g.results.map((r) => r.entry),
       stats = S.stats(rows),
       count = g.results.length;
@@ -370,7 +385,7 @@
     );
   }
   function pause(g) {
-    return `<section class="task lesson pausePane"><div class="eyebrow">Session</div><h2>Paused</h2><p>Finished rounds are saved. ${g.mode === 'daily' || g.match ? 'Resume to restart this board.' : 'Resume with fresh cards at the same difficulty.'}</p>${act('resume', icon('play') + 'Resume', 'primary advance')}${act('home', 'End session')}</section>`;
+    return `<section class="task lesson pausePane"><div class="eyebrow">Session</div><h2>Paused</h2><p>Finished rounds are saved. ${g.mode === 'daily' || g.match ? 'Resume to restart this board.' : 'Resume with fresh cards at the same difficulty.'}</p>${act('resume', icon('play') + 'Resume', 'primary advance')}${g.mode === 'trail' ? act('stageMap', 'Back to Trail') : act('home', 'End session')}</section>`;
   }
 
   Object.assign(S, { lesson, study, shift, ask, result, summary, pause, roundHeader: top });

@@ -13,6 +13,8 @@
   const empty = () => ({
     version: 3,
     journal: [],
+    trail: [],
+    scenery: 0,
     options: { ...settings },
     player: S.fresh(),
     custom: S.defaultCustom(),
@@ -24,6 +26,14 @@
       p = result.player,
       c = result.custom;
     result.journal = S.cleanJournal(s.version === 2 ? s.player.history : s.journal, s.version === 2);
+    if (S.cleanTrail) result.trail = S.cleanTrail(s.trail);
+    if (
+      S.trailStatus &&
+      Number.isInteger(s.scenery) &&
+      s.scenery > 0 &&
+      s.scenery * S.perWorld <= S.trailStatus(result.trail).cleared
+    )
+      result.scenery = s.scenery;
     if (s.version === 3 && Array.isArray(s.player.revisit))
       p.revisit = s.player.revisit
         .filter((t) => Object.hasOwn(S.skills, t?.key) && Object.hasOwn(S.topics, t?.kind))
@@ -57,7 +67,10 @@
     result.options.length = [6, 10, 16, 24].includes(s.options?.length) ? s.options.length : 6;
     result.options.volume = num(s.options?.volume, 0, 100, 55);
     const x = s.custom || {};
-    if (['mixed', 'classic', 'change', 'restore', ...Object.keys(S.skills)].includes(x.mode)) c.mode = x.mode;
+    if (
+      ['mixed', 'classic', 'change', 'restore', 'turn', 'mirror', ...Object.keys(S.skills)].includes(x.mode)
+    )
+      c.mode = x.mode;
     if (S.scenes.includes(x.count)) c.count = x.count;
     if (S.arrowCounts.includes(x.interference)) c.interference = x.interference;
     for (const [k, min, max] of [

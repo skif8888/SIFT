@@ -1,6 +1,6 @@
 # <img src="assets/icons/favicon-512.png" alt="" width="34" height="34"> SIFT
 
-**[Play SIFT in your browser](https://skif8888.github.io/SIFT/)**   |   [Try Interference](https://skif8888.github.io/SIFT/#interference)   |   [Try Rebuild](https://skif8888.github.io/SIFT/#rebuild)   |   [Daily challenge](https://skif8888.github.io/SIFT/#daily)
+**[Play SIFT in your browser](https://skif8888.github.io/SIFT/)**   |   [Start Trail](https://skif8888.github.io/SIFT/#trail)   |   [Try Interference](https://skif8888.github.io/SIFT/#interference)   |   [Try Rebuild](https://skif8888.github.io/SIFT/#rebuild)   |   [Daily challenge](https://skif8888.github.io/SIFT/#daily)
 
 SIFT stands for **Spatial Inference and Feature Tracking**. It's an open-source working memory game from Project Chimera. Study a board of cards. When it disappears, you find out which details you need.
 
@@ -56,6 +56,22 @@ Choose **Play** for an untimed first round with four cards. Tap **Ready** to hid
 
 **Spot the change** brings the board back with up to three different pictures. The card colors and effects stay put. Mark the new pictures, then switch between **Original** and **Changed** to see what you missed. Each correct spot earns an equal share of the score. Try **Custom game → Changes** or reach level 14 in adaptive play.
 
+### Trail
+
+[Start in Frost Bay](https://skif8888.github.io/SIFT/#trail) and work through 20 stages across four maps. The first board is untimed. Later stages combine different skills, so you might rebuild a board, track a flip and repeat a sequence in one run.
+
+- Each stage has three boards. Earn one star per perfect board. Two stars in the same run open the next stage.
+- Your best stars and fastest three-star time stay saved. Retry with new cards or resume an unfinished stage while its boards are still in your recent replays.
+- Finish a chapter to unlock its background in **Settings → Home scenery**. Trail keeps its own records and leaves adaptive XP and ranks alone.
+
+### Turns and Mirrors
+
+The board disappears. Follow the corner markers as it [turns](https://skif8888.github.io/SIFT/#turns) or [flips](https://skif8888.github.io/SIFT/#mirrors), then tap the new spot of the picture you're asked about. Only the positions change. Every picture stays upright.
+
+Turns and Mirrors join Positions at levels 16 and 17. Try either anytime in **Custom game**. Basic repeats one direction, Varied changes direction and Complex combines a turn and a flip. Rectangular boards turn 180°.
+
+Select **Replay** to watch the actual pictures move. **Practice mistakes** repeats the move with new cards. With animation off, the game shows both layouts side by side during the cue.
+
 ### Interference
 
 Can you remember the board after answering another question? [Try three rounds](https://skif8888.github.io/SIFT/#interference) or turn on **Interference** in any Custom game. After the cards disappear, pick the direction of the middle arrow. The surrounding arrows may point the other way.
@@ -79,6 +95,7 @@ Finish a round and the game saves it in this browser. Come back the same day to 
 ### Progress and practice
 
 - **Progress → Overview** tracks scores, response times and board sizes. Tap a point to review the board or see the rounds behind a grouped score.
+- **Turns and Mirrors** in Overview groups correct spots by direction and move order. Select a row to revisit a miss or your latest replay. Choose **All modes** to include Trail and Custom games.
 - **Position map** appears in Overview when you have saved replays of position questions, sequences or Rebuild. Pick a board size and tap a spot to see your record, review a miss or practice on four fresh boards.
 - **Skills** breaks down results by question type. Pick a question to revisit a miss or practice on six fresh boards.
 - **History** lets you replay recent rounds, filter mistakes and export results as CSV. Open a completed Custom game and choose **Play fresh boards** to reuse its settings without changing your current preset.
@@ -107,7 +124,7 @@ Use a mouse, touch or keyboard.
 | Space or Enter | Start, hide the board or confirm |
 | 1–9 | Choose an answer, a spot on a small board or a numbered picture in Rebuild |
 | Arrow keys, then Space | Move and select on a larger board |
-| Left or Right | Follow the middle arrow during Interference |
+| Left or Right | Select a stage on Trail or follow the middle arrow during Interference |
 | Backspace | Undo the last move in Sequence or Rebuild |
 | Escape | Pause. Daily and Custom games restart the same board. Other modes resume with fresh cards at the same difficulty. |
 

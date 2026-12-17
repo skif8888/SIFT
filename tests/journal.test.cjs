@@ -248,8 +248,8 @@ test('Composite prompts have solutions that follow directly from the actual card
 });
 test('Targeted practice can draw a new board for each recorded question family', () => {
   const tested = new Set();
-  for (let i = 0; i <= 2601; i++) {
-    const mode = i === 2601 ? 'restore' : i === 2600 ? 'change' : Object.keys(S.skills)[i % 6];
+  for (let i = 0; i <= 2603; i++) {
+    const mode = ['change', 'restore', 'turn', 'mirror'][i - 2600] || Object.keys(S.skills)[i % 6];
     const o = S.practice(
       {
         ...S.defaultCustom(),

@@ -12,6 +12,8 @@
     'hunt',
     'swap',
     'sequence',
+    'turn',
+    'mirror',
   ];
   const effects = ['wave', 'wiggle', 'star', 'bubble', 'orbit', 'heat', 'bolt'];
   const sizes = [4, 6, 9, 12, 16, 20, 25];
@@ -29,7 +31,8 @@
     const rng = S.seeded(seed);
     const order = [];
     if (options.mode === 'mixed') {
-      while (order.length < options.rounds) order.push(...S.shuffle(modes.slice(4), rng));
+      // The original six skills, in wire order, keep old Mixed links reproducible.
+      while (order.length < options.rounds) order.push(...S.shuffle(modes.slice(4, 10), rng));
     }
     const rounds = S.seq(options.rounds).map((i) => ({
       spec: S.practice(options, i, order, rng),

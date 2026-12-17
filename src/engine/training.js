@@ -5,6 +5,8 @@
     absent: 'Finding missing cards',
     change: 'Spotting changed pictures',
     restore: 'Rebuilding the board',
+    turn: 'Mental rotation',
+    mirror: 'Mirror flips',
     compare: 'Real-world size',
     semantic: 'Counting by property',
     threshold: 'Comparing counts',
@@ -43,6 +45,7 @@
     test: 'Benchmark',
     daily: 'Daily challenge',
     focus: 'Focused practice',
+    trail: 'Trail',
   };
   // Two passes of the same six tasks. New layouts, fixed load and fixed question types.
   const tests = [
@@ -132,6 +135,10 @@
       answer: prior?.answer || base.answer,
       questions: target === 'serial' ? 2 : 1,
       interference: row.arrows?.length ?? prior?.interference ?? 0,
+      // Rehearse the same movement with different cards. Old seeds still replay unchanged.
+      ...(['turn', 'mirror'].includes(target) && row.replay
+        ? { repeatMoves: S.reconstruct(row)?.scene.moves }
+        : {}),
       target,
     };
   }
@@ -149,6 +156,8 @@
       13: ['swap'],
       14: ['change'],
       15: ['restore'],
+      16: ['turn'],
+      17: ['mirror'],
     }[level] || ['signal'];
     return S.seq(3).map((i) => {
       const mode = modes[i % modes.length];
@@ -157,9 +166,9 @@
         {
           ...S.defaultCustom(),
           mode,
-          count: level === 1 ? [4, 4, 6][i] : level === 13 ? 9 : [4, 6, 9][i],
+          count: level >= 16 ? [4, 9, 9][i] : level === 1 ? [4, 4, 6][i] : level === 13 ? 9 : [4, 6, 9][i],
           steps: i + 2,
-          depth: level === 15 ? i + 1 : 2,
+          depth: level >= 15 ? i + 1 : 2,
           questions: level === 11 ? 2 : 1,
           hidden: level === 12,
           swaps: level === 13 ? 2 : 1,
@@ -172,7 +181,7 @@
         if (i === 0) opts.focus = cue;
         else opts.target = i === 1 ? 'whichCue' : 'signal';
       }
-      if (mode === 'restore' && i === 0) opts.showLesson = true;
+      if (level >= 15 && i === 0) opts.showLesson = true;
       return opts;
     });
   }

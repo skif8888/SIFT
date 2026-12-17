@@ -1,0 +1,773 @@
+.playMenu .extras {
+  grid-template-columns: auto auto auto;
+  gap: 6px;
+  justify-content: space-between;
+}
+.playMenu .extras button {
+  padding-inline: 3px;
+}
+.extras .testLink[data-action='trail'] svg {
+  color: #8ce8ff;
+}
+@media (max-width: 760px), (max-height: 620px) {
+  .playMenu .extras {
+    gap: 3px;
+  }
+  .playMenu .extras button {
+    font-size: clamp(12.5px, 3.8vw, 15px);
+    gap: 4px;
+    padding-inline: 0;
+  }
+  .playMenu .extras button :is(svg, img) {
+    width: 17px;
+  }
+}
+@media (max-width: 335px) {
+  .extras .testLink[data-action='benchmark'] svg {
+    display: none;
+  }
+}
+#root.trail {
+  padding: 0 clamp(14px, 4vw, 70px) max(env(safe-area-inset-bottom), 24px);
+  background: radial-gradient(ellipse at 50% 30%, #372e63, transparent 78%), #17142d;
+}
+#root.trail .top {
+  padding-top: max(12px, env(safe-area-inset-top));
+  min-height: 56px;
+}
+.zone0 {
+  --sky: #95e3ff;
+  --dusk: #364974;
+}
+.zone1 {
+  --sky: #94efbd;
+  --dusk: #2b585b;
+}
+.zone2 {
+  --sky: #ffbd94;
+  --dusk: #764260;
+}
+.zone3 {
+  --sky: #d5b3ff;
+  --dusk: #49396e;
+}
+.atlas {
+  width: min(100%, 960px, max(700px, 122svh));
+  margin: auto;
+  padding: 14px 0 18px;
+}
+.trailHead,
+.trailTotal,
+.trailTotal strong,
+.stageBar,
+.stageKicker,
+.trailReturn,
+.starStrip {
+  display: flex;
+  align-items: center;
+}
+.trailHead,
+.stageBar {
+  justify-content: space-between;
+}
+.trailHead {
+  padding: 0 6px;
+}
+.trailHead h1 {
+  font: 400 clamp(36px, 6svh, 56px)/1 var(--display);
+  text-shadow: 0 4px #0e0a2366;
+}
+.trailTotal {
+  gap: 20px;
+  font-weight: 550;
+  color: #d4cbf1;
+  font-size: 17px;
+}
+.trailTotal strong {
+  gap: 7px;
+  color: var(--gold);
+  font-size: 20px;
+}
+.chapters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+.chapters button {
+  border-radius: 17px;
+  min-height: 58px;
+  background-color: #393358;
+  color: #e3daf8;
+  box-shadow:
+    inset 0 1px #fff1,
+    0 4px #130e27;
+  padding: 6px 12px;
+  font-size: clamp(15px, 1.8vw, 18px);
+}
+.chapters button img {
+  width: 37px;
+  aspect-ratio: 1;
+  transition: transform 0.19s ease-out;
+}
+.chapters button[aria-pressed='true'] {
+  color: #22213a;
+  background-color: var(--sky);
+  box-shadow:
+    inset 0 2px #ffffff80,
+    0 5px var(--dusk);
+}
+.trailSheet {
+  background: #2c264c;
+  border-radius: 27px;
+  box-shadow:
+    0 7px #100d25,
+    0 20px 40px #0d092533;
+  overflow: hidden;
+}
+.trailMap {
+  position: relative;
+  width: 100%;
+  height: clamp(255px, min(34vw, 45svh), 360px);
+  isolation: isolate;
+}
+.landscape,
+.trailRoute {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.trailRoute {
+  fill: none;
+  stroke-linecap: round;
+}
+.road {
+  stroke: #1d2352a6;
+  stroke-width: 11;
+}
+.trailDashes {
+  stroke: #fff9de;
+  stroke-width: 5;
+  stroke-dasharray: 3 12;
+}
+.trailDashes .passed {
+  stroke: #ffcf50;
+  stroke-dasharray: none;
+}
+.checkpoint {
+  --size: clamp(54px, min(6.6vw, 10svh), 78px);
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  position: absolute;
+  border-radius: 50%;
+  isolation: isolate;
+  overflow: visible;
+}
+.disk {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  font: 400 calc(var(--size) * 0.46)/1 var(--display);
+  color: #e9eaff;
+  background: linear-gradient(155deg, #605787, #433b6c);
+  box-shadow:
+    inset 0 3px #ffffff36,
+    0 0 0 3px #251e49,
+    0 7px #211b45,
+    0 10px 8px #170e3444;
+  transition: transform 0.19s ease-out;
+}
+.checkpoint.done .disk {
+  background: linear-gradient(#a7ffe4, #5ceac4);
+  color: #133849;
+  box-shadow:
+    inset 0 3px #ffffff9e,
+    0 0 0 3px #1e2850,
+    0 7px #255471;
+}
+.checkpoint.open .disk {
+  background: linear-gradient(#ffe286, #ffb638);
+  color: #452039;
+  box-shadow:
+    inset 0 3px #fff2b0,
+    0 0 0 3px #382042,
+    0 7px #a65241;
+}
+.checkpoint[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: #fffad9;
+  box-shadow:
+    0 5px #fffad9,
+    0 0 20px #fff9b470;
+}
+.checkpoint:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 7px;
+}
+.checkpoint .traveler {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  width: 100%;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 4px 0 #18133550);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .traveler {
+    animation: hop 2.4s ease-in-out infinite;
+  }
+  .stageIntro {
+    animation: stageIn 0.22s ease-out;
+  }
+  .trailFinish .starStrip .lit {
+    animation: popStar 0.35s ease-out backwards;
+  }
+  .trailFinish .starStrip .lit:nth-child(2) {
+    animation-delay: 0.14s;
+  }
+  .trailFinish .starStrip .lit:nth-child(3) {
+    animation-delay: 0.28s;
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-5px) rotate(4deg);
+  }
+}
+@keyframes stageIn {
+  from {
+    transform: translateY(4px);
+    opacity: 0.5;
+  }
+}
+@keyframes popStar {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-30deg);
+  }
+  65% {
+    transform: scale(1.13) rotate(7deg);
+  }
+}
+.starStrip {
+  gap: 3px;
+  justify-content: center;
+  line-height: 1;
+}
+.starStrip i {
+  color: #655e8b;
+  display: flex;
+}
+.starStrip .lit,
+.stageReview .won {
+  color: var(--gold);
+}
+.checkpoint .starStrip,
+.lockedNum {
+  position: absolute;
+  top: calc(100% + 11px);
+  background: #201c47dc;
+  border-radius: 16px;
+  padding: 4px 8px;
+  gap: 1px;
+  color: #f5f0ff;
+  white-space: nowrap;
+  line-height: 1;
+}
+.checkpoint .starStrip svg {
+  width: calc(var(--size) * 0.235);
+  height: calc(var(--size) * 0.235);
+}
+.checkpoint .starStrip i:not(.lit) {
+  color: #8781ac;
+}
+.lockedNum {
+  font-size: 15px;
+  min-width: 32px;
+}
+.stageBar {
+  gap: 20px;
+  padding: clamp(20px, 3.6svh, 34px) clamp(22px, 3.4vw, 46px);
+}
+.stageKicker {
+  gap: 12px;
+  color: var(--sky);
+  font-weight: 600;
+  line-height: 20px;
+}
+.stageKicker svg {
+  width: 17px;
+  height: 17px;
+}
+.stageBar h2 {
+  font-size: clamp(27px, 3vw, 34px);
+  margin: 5px 0;
+}
+.stageBar p {
+  font-size: 17px;
+  color: #d5cfec;
+}
+.stageGo {
+  min-width: 275px;
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+}
+.stageGo .primary,
+.stageGo .secondary {
+  font-size: 20px;
+  padding: 12px 17px;
+}
+.stageGo small {
+  font-size: 14px;
+  color: #d4ccec;
+  line-height: 1.2;
+}
+.stageGo .plain {
+  min-height: 32px;
+}
+.game .trailFinish {
+  max-width: 500px;
+  gap: 16px;
+}
+.game .task.trailFinish h2 {
+  font-size: clamp(30px, min(7.5vw, 5.6svh), 44px);
+}
+.trailFinish .starStrip {
+  gap: 12px;
+  margin: 12px 0;
+}
+.trailFinish .starStrip i:nth-child(2) {
+  translate: 0 -8px;
+}
+.trailFinish .starStrip svg {
+  width: clamp(40px, 7svh, 66px);
+  height: auto;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 4px #1d1736);
+}
+.trailFinish .starStrip i.lit svg {
+  filter: drop-shadow(0 4px #c4743a);
+}
+.stageReview {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-block: 8px;
+}
+.stageReview button {
+  display: grid;
+  grid-template-columns: 22px 1fr auto 60px 16px;
+  justify-items: start;
+  background: #383158;
+  padding: 14px;
+  border-radius: 14px;
+  min-height: 52px;
+  color: var(--sub);
+}
+.stageReview b,
+.stageReview strong {
+  color: var(--paper);
+}
+.stageReview strong {
+  justify-self: end;
+}
+.trailReturn {
+  gap: 22px;
+}
+.trailReturn button {
+  font-size: 15px;
+  gap: 6px;
+}
+@media (hover: hover) {
+  .checkpoint:where(:not(:active)):hover .disk {
+    transform: translateY(-3px);
+  }
+  .chapters button:where(:not(:active)):hover img {
+    transform: rotate(-9deg) scale(1.11);
+  }
+  .chapters button[aria-pressed='false']:hover,
+  .stageReview button:hover {
+    background-color: #49406f;
+  }
+}
+@media (max-width: 760px) {
+  .atlas {
+    padding-block: 12px 4px;
+    max-width: 600px;
+  }
+  .chapters {
+    gap: 6px;
+    margin-block: 16px;
+  }
+  .chapters button {
+    font-size: clamp(12px, 3.2vw, 15px);
+    padding: 7px 2px;
+    border-radius: 13px;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .chapters button img {
+    width: 32px;
+  }
+  .trailHead {
+    padding-inline: 2px;
+  }
+  .trailTotal {
+    gap: 13px;
+    font-size: 14px;
+  }
+  .trailTotal strong {
+    font-size: 16px;
+    gap: 4px;
+  }
+  .trailTotal svg {
+    width: 17px;
+  }
+  .trailMap {
+    height: clamp(225px, 35svh, 310px);
+  }
+  .trailSheet {
+    border-radius: 20px;
+  }
+  .checkpoint {
+    --size: clamp(44px, 14vw, 64px);
+  }
+  .checkpoint .starStrip,
+  .lockedNum {
+    padding: 3px 5px;
+    top: calc(100% + 9px);
+  }
+  .lockedNum {
+    font-size: 13px;
+    min-width: 26px;
+  }
+  .disk svg {
+    width: 41%;
+  }
+  .stageBar {
+    display: grid;
+    text-align: center;
+    padding: 20px 14px 14px;
+    gap: 18px;
+    justify-items: center;
+  }
+  .stageKicker {
+    justify-content: center;
+    font-size: 14px;
+  }
+  .stageBar p {
+    font-size: 16px;
+    max-width: 340px;
+    text-wrap: balance;
+    min-height: 2.84em;
+  }
+  .stageGo {
+    min-width: 0;
+    width: min(100%, 328px);
+    justify-self: center;
+    gap: 7px;
+  }
+  .stageGo .primary,
+  .stageGo .secondary {
+    font-size: 19px;
+    min-height: 49px;
+  }
+  .stageGo small {
+    font-size: 13px;
+  }
+}
+@media (max-width: 485px) {
+  .trailReturn {
+    gap: 13px;
+  }
+  .trailReturn button {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .stageReview button {
+    font-size: 15px;
+    grid-template-columns: 20px 1fr 50px 16px;
+  }
+  .stageReview button span:nth-of-type(2) {
+    display: none;
+  }
+}
+@media (max-height: 700px) {
+  .atlas {
+    padding: 6px 0 0;
+  }
+  .trailHead h1 {
+    font-size: 32px;
+  }
+  .chapters {
+    margin-block: 12px;
+  }
+  .chapters button {
+    min-height: 44px;
+  }
+  .stageBar {
+    padding-block: 14px;
+    gap: 10px;
+  }
+  .stageBar p {
+    min-height: 0;
+  }
+  .stageBar .plain {
+    min-height: 30px;
+  }
+  .game .trailFinish {
+    gap: 8px;
+  }
+  .trailFinish .starStrip {
+    margin: 8px 0;
+  }
+  .stageReview {
+    margin-block: 3px;
+  }
+}
+@media (max-height: 640px) and (max-width: 760px) {
+  #root.trail {
+    padding-bottom: 10px;
+  }
+  .trailMap {
+    height: 182px;
+  }
+  .stageBar h2 {
+    margin-block: 2px;
+    font-size: 23px;
+  }
+  .stageBar p {
+    font-size: 14px;
+  }
+  .stageBar {
+    padding-block: 10px;
+    gap: 8px;
+  }
+  .chapters button {
+    font-size: 12px;
+  }
+  .chapters button img {
+    width: 24px;
+  }
+  .stageGo .primary,
+  .stageGo .secondary {
+    min-height: 44px;
+    font-size: 17px;
+  }
+  .trailHead h1 {
+    font-size: 28px;
+  }
+  .checkpoint {
+    --size: 44px;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 560px) {
+  #root.trail {
+    padding: 0 12px 10px;
+  }
+  #root.trail .top {
+    padding: 2px 6px 0;
+    max-width: 980px;
+    min-height: 44px;
+  }
+  .trailHead {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 20px;
+    white-space: nowrap;
+    z-index: 3;
+  }
+  .trailHead h1 {
+    font-size: 28px;
+  }
+  .trailTotal {
+    font-size: 14px;
+    gap: 14px;
+  }
+  .trailTotal strong {
+    font-size: 16px;
+  }
+  .atlas {
+    padding: 0;
+    max-width: 980px;
+    width: 100%;
+  }
+  .chapters {
+    margin: 5px 0 11px;
+    gap: 6px;
+  }
+  .chapters button {
+    padding: 4px;
+    flex-direction: row;
+    gap: 5px;
+    min-height: 40px;
+    font-size: clamp(12.5px, 2vw, 16px);
+    border-radius: 11px;
+  }
+  .chapters button img {
+    width: 26px;
+  }
+  .trailSheet {
+    display: grid;
+    grid-template-columns: 58% 42%;
+    border-radius: 18px;
+  }
+  .trailMap {
+    height: clamp(205px, calc(100svh - 127px), 325px);
+    align-self: stretch;
+  }
+  .stageBar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 10px;
+    gap: 9px;
+  }
+  .stageKicker {
+    justify-content: center;
+    font-size: 14px;
+  }
+  .stageIntro h2 {
+    font-size: clamp(22px, 6svh, 30px);
+    margin-block: 2px;
+  }
+  .stageIntro p {
+    font-size: clamp(13px, 3.8svh, 16px);
+    line-height: 1.2;
+    min-height: 0;
+  }
+  .stageGo {
+    min-width: 0;
+    width: 100%;
+    gap: 4px;
+  }
+  .stageGo .primary,
+  .stageGo .secondary {
+    font-size: 16px;
+    padding: 7px;
+    min-height: 42px;
+  }
+  .stageGo small {
+    font-size: 12px;
+  }
+  .checkpoint {
+    --size: clamp(44px, 6.65vw, 58px);
+  }
+}
+.homeBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.homeBackdrop .landscape {
+  top: auto;
+  bottom: 0;
+  height: 100%;
+  opacity: 0.68;
+  mask-image: radial-gradient(ellipse 42% 60% at 50% 56%, #0001 21%, #000 85%);
+}
+.homeBackdrop:not(:empty)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #15122a85, transparent 34%, #18133117 62%, #15122a80);
+}
+@media (max-width: 760px) {
+  .homeBackdrop .landscape {
+    mask-image: linear-gradient(#000 10%, #000a 42%, #0002 60%, #0003 80%, #000);
+  }
+}
+.skyPicker {
+  display: grid;
+  gap: 6px;
+  margin-block: 0 12px;
+}
+.skyPicker button,
+.skyReward {
+  border-radius: 14px;
+  background: #3a335b;
+  padding: 6px 12px 6px 6px;
+  min-height: 48px;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-start;
+  font-size: 16px;
+}
+.swatchSky {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(#473880, #16132a);
+  color: var(--gold);
+  width: 74px;
+  aspect-ratio: 1.75;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.skyPicker button > svg {
+  margin-left: auto;
+  color: var(--mint);
+}
+.skyPicker button[aria-pressed='false'] > svg {
+  visibility: hidden;
+}
+.skyPicker button[aria-pressed='true'] {
+  background: #325362;
+}
+.skyPicker button:disabled {
+  background: transparent;
+  color: var(--sub);
+}
+.skyPicker button:disabled .swatchSky {
+  opacity: 0.68;
+}
+.skyLocked {
+  font-weight: 500;
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+  align-items: center;
+  font-size: 14px;
+}
+.game .trailFinish .skyReward {
+  color: #fbf6ff;
+  min-height: 44px;
+  font-size: 15px;
+}
+.skyReward:disabled {
+  color: var(--mint);
+}
+@media (hover: hover) {
+  .skyReward:enabled:hover,
+  .skyPicker button[aria-pressed='false']:enabled:hover {
+    background: #494068;
+  }
+}
+@media (max-width: 425px) {
+  .skyPicker button,
+  .game .trailFinish .skyReward {
+    font-size: 14px;
+    gap: 7px;
+    padding-right: 6px;
+  }
+  .swatchSky {
+    width: 53px;
+  }
+  .skyLocked {
+    font-size: 12px;
+  }
+}

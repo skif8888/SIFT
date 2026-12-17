@@ -650,7 +650,7 @@ dialog::backdrop {
     gap: 7px;
   }
 }
-@media (orientation: landscape) and (max-height: 530px) and (min-width: 568px) {
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 568px) {
   #root.game .hud {
     position: absolute;
     top: 6px;
@@ -771,7 +771,7 @@ body:has(dialog[open]) #root.home * {
   }
 }
 
-@media (min-width: 701px) and (min-height: 531px) {
+@media (min-width: 701px) and (min-height: 601px) {
   .game.study .task:has(.board.pick) {
     padding-block: 7px;
     gap: 11px;
@@ -785,7 +785,7 @@ body:has(dialog[open]) #root.home * {
     max-width: calc((100svh - 333px) * var(--ratio));
   }
 }
-@media (max-height: 530px) and (orientation: landscape) {
+@media (max-height: 600px) and (orientation: landscape) {
   .game .board .tileName {
     font-size: min(14cqw, 15px);
   }
