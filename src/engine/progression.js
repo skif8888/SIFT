@@ -45,6 +45,7 @@
     'Rebuild',
     'Turns',
     'Mirrors',
+    'Pairs',
   ];
   const gates = { recall: 1, space: 1, signal: 2, hunt: 3, swap: 5, sequence: 6 };
   const cueAt = [2, 4, 6, 7, 8, 9, 10];
@@ -112,6 +113,9 @@
     let total = pool.reduce((a, k) => a + score(k), 0) * rng();
     return pool.find((k) => (total -= score(k)) <= 0) || pool[0];
   }
+  // Two different cards per link. Leave enough time for every cue even at the shortest timer.
+  const pairCount = (n, requested) => Math.min(5, Math.floor(n / 2), Math.max(2, requested || 2));
+  const pairTime = (count, seconds) => Math.max(seconds, Math.ceil(0.65 + count * 0.94));
   function adaptive(p, rng = Math.random) {
     const level = levelOf(p.points),
       key = chooseLane(p, rng),
@@ -128,7 +132,11 @@
       if (key === 'recall' && level >= 14) target = 'change';
       if (key === 'space' && level >= 15) target = 'restore';
     }
-    const steps = Math.min(count, 2 + Math.floor((rank + 1) / 2), 8);
+    if (!target && key === 'sequence' && level >= 18 && l.attempts % 3 === 1) target = 'pairs';
+    const paired = target === 'pairs' && key === 'sequence';
+    const steps = paired
+      ? pairCount(count, 2 + Math.floor((rank + 1) / 3))
+      : Math.min(count, 2 + Math.floor((rank + 1) / 2), 8);
     // Keep Rebuild in its original slot and give due reviews priority.
     if (!target && key === 'space' && level >= 16 && l.attempts % 4 === 2)
       target = level >= 17 && l.attempts % 8 === 6 ? 'mirror' : 'turn';
@@ -141,13 +149,21 @@
       first,
       study: first
         ? 0
-        : key === 'sequence'
-          ? Math.max(3, Math.round(steps * (1.15 - rank * 0.026) + 0.7))
-          : study,
+        : paired
+          ? pairTime(steps, Math.ceil(steps * (1.85 - rank * 0.046) + 0.7 + l.assist))
+          : key === 'sequence'
+            ? Math.max(3, Math.round(steps * (1.15 - rank * 0.026) + 0.7))
+            : study,
       target,
       steps,
-      reverse: key === 'sequence' && rank >= 5 && rng() < 0.35,
-      answer: first ? 0 : target === 'restore' ? Math.max(14, answer) : answer,
+      reverse: key === 'sequence' && !paired && rank >= 5 && rng() < 0.35,
+      answer: first
+        ? 0
+        : paired
+          ? Math.max(answer, 6 + 3 * steps)
+          : target === 'restore'
+            ? Math.max(14, answer)
+            : answer,
       depth: moving ? (rank >= 12 ? 3 : rank >= 4 ? 2 : 1) : rank >= 7 ? 3 : rank >= 3 ? 2 : 1,
       swaps: key === 'swap' ? (level >= 13 && rank >= 8 ? 2 : 1) : 0,
       hidden: key === 'hunt' && target !== 'scan' && level >= 12 && rank >= 6 && rng() < 0.35,
@@ -164,7 +180,7 @@
                 : [],
       pool: Math.min(48, 16 + (level - 1) * 8),
       questions:
-        target === 'change' || target === 'restore' || (moving && rank < 10)
+        paired || target === 'change' || target === 'restore' || (moving && rank < 10)
           ? 1
           : target === 'serial' || (level >= 11 && rank >= (key === 'sequence' ? 8 : 5) && rng() < 0.55)
             ? 2
@@ -173,6 +189,14 @@
     };
   }
   function practice(opt, i, sequence, rng = Math.random) {
+    if (opt.mode === 'pairs') {
+      const steps = pairCount(opt.count, opt.steps);
+      return {
+        ...practice({ ...opt, mode: 'sequence', steps, questions: 1, reverse: false }, i, sequence, rng),
+        study: pairTime(steps, opt.study),
+        target: 'pairs',
+      };
+    }
     if (['turn', 'mirror'].includes(opt.mode))
       return { ...practice({ ...opt, mode: 'space' }, i, sequence, rng), target: opt.mode };
     if (opt.mode === 'change' || opt.mode === 'restore') {
@@ -263,6 +287,8 @@
     unlocks,
     scenes,
     arrowCounts,
+    pairCount,
+    pairTime,
     goal,
     levelOf,
     fresh,

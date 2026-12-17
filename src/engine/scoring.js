@@ -42,7 +42,15 @@
     const scan = scene.rule && !scene.opts.hidden ? grade(scene.matches, marked, n) : null;
     const recall = scene.questions.map((q, i) => {
       const given = answers[i]?.given;
-      if (q.format === 'order' || q.format === 'layout') {
+      if (q.format === 'pairs' && Array.isArray(given)) {
+        const links = given.filter((v) => v != null);
+        if (
+          new Set(links).size !== links.length ||
+          links.some((v) => !Number.isInteger(v) || v < 0 || v >= q.answer.length)
+        )
+          return 0;
+      }
+      if (q.format === 'order' || q.format === 'layout' || q.format === 'pairs') {
         if (!Array.isArray(given) || given.length > q.answer.length) return 0;
         return q.answer.filter((v, j) => v === given[j]).length / q.answer.length;
       }

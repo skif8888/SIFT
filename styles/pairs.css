@@ -1,0 +1,575 @@
+/* SIFT / Pairs */
+.modeGrid .mixed {
+  grid-column: 1/-1;
+  justify-content: center;
+}
+.modeGrid .pairs,
+.tone.pairs {
+  --accent: #ffc275;
+}
+.pairAmount .seg {
+  min-width: 42%;
+}
+.linkDemo {
+  display: flex;
+  align-items: center;
+  width: min(80%, 334px, 67vh);
+  margin: 16px 0;
+  isolation: isolate;
+}
+.linkDemo .tile {
+  --radius: 22%;
+  width: 36%;
+  box-shadow:
+    inset 0 3px #fff8,
+    0 5px var(--foot),
+    0 0 0 5px var(--gold),
+    0 0 44px #ffbd4257;
+  transform: rotate(-9deg);
+}
+.linkDemo .tile:last-child {
+  transform: rotate(9deg);
+}
+.linkDemo .tile {
+  animation: pairDemo 2.8s ease-in-out infinite;
+}
+@keyframes pairDemo {
+  0%,
+  38%,
+  100% {
+    scale: 1;
+  }
+  16% {
+    scale: 1.06;
+  }
+  63%,
+  79% {
+    box-shadow:
+      inset 0 3px #fff8,
+      0 5px var(--foot),
+      0 0 0 2px #ffc44d66;
+  }
+}
+.linkDemo span {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: #fff9c6;
+  filter: drop-shadow(0 0 7px #ffbd45);
+  z-index: -1;
+}
+.linkDemo span::before {
+  position: absolute;
+  content: '';
+  inset: calc(50% - 2px) -25%;
+  border-radius: 20px;
+  background: var(--gold);
+  z-index: -1;
+}
+.pairField {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+}
+.pairField .board {
+  isolation: auto;
+}
+.pairField .beam {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  position: absolute;
+  overflow: visible;
+  z-index: 1;
+}
+.beam path,
+.wires path {
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  fill: none;
+}
+.beam path:first-child {
+  stroke: #5f340f70;
+  stroke-width: 11;
+}
+.beam path:nth-child(2) {
+  stroke: #ffb731;
+  stroke-width: 7;
+}
+.beam path:last-child {
+  stroke: #fff9c4;
+  stroke-width: 3;
+  stroke-dasharray: 12 6;
+  animation: pairFlow 1.4s linear infinite;
+}
+@keyframes pairFlow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+.pairField .tile:not(.lit) {
+  filter: brightness(0.46) saturate(0.62);
+}
+.pairField .tile.lit {
+  outline: 0;
+  scale: 1;
+  box-shadow:
+    inset 0 2px #fff8,
+    0 0 0 3px #fff9d8,
+    0 0 0 6px #ffc44d,
+    0 0 28px 8px #ffbf4577;
+  animation: linkLight 0.22s ease-out;
+}
+@keyframes linkLight {
+  from {
+    scale: 0.95;
+  }
+  60% {
+    scale: 1.04;
+  }
+}
+.game .pairStudy .pairCount {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 31px;
+  color: #ffe7b0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.lightSteps {
+  display: flex;
+  gap: 5px;
+}
+.lightSteps i {
+  width: 11px;
+  height: 11px;
+  border-radius: 20px;
+  background: #514869;
+}
+.lightSteps .done {
+  background: #d1954d;
+}
+.lightSteps .now {
+  background: var(--gold);
+  width: 22px;
+}
+/* The sockets and SVG share an equal row height, including after a phone rotates. */
+.pairPuzzle {
+  width: min(100%, 488px);
+  --row: clamp(54px, calc((100svh - 358px) / var(--links)), 112px);
+  --gap: clamp(9px, 1.8svh, 15px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.linkGrid {
+  display: grid;
+  position: relative;
+  width: 100%;
+  grid-template-columns: 30% 30%;
+  justify-content: space-between;
+  align-items: center;
+  grid-auto-rows: var(--row);
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.linkCard {
+  height: calc(100% - var(--gap));
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-radius: clamp(12px, 2vh, 19px);
+  color: var(--ink);
+  background-color: #f6f0ff;
+  background-image: linear-gradient(145deg, #fff8, transparent 58%);
+  box-shadow:
+    inset 0 3px #fff8,
+    0 4px #aea1d8,
+    0 8px #110f26;
+  font-size: clamp(12px, 1.9svh, 16px);
+  touch-action: none;
+  cursor: grab;
+  line-height: 1;
+  padding: 4px;
+  z-index: 1;
+}
+.linkCard img {
+  object-fit: contain;
+  height: 100%;
+  min-height: 0;
+  width: 77%;
+  filter: drop-shadow(0 2px #29194723);
+}
+.linkCard span {
+  padding: 0 2px 2px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.linkCard i {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%);
+  display: grid;
+  place-items: center;
+  background: #4d4468;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 3px solid #221a3e;
+  color: #241d39;
+  font: 400 14px/1 var(--display);
+}
+.linkCard.right i {
+  right: auto;
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+.linkCard.joined {
+  background-color: color-mix(in srgb, var(--wire) 84%, white);
+  box-shadow:
+    inset 0 3px #fff6,
+    0 4px color-mix(in srgb, var(--wire) 70%, #1e1936),
+    0 8px #110f26;
+}
+.linkCard.joined i {
+  width: 23px;
+  height: 23px;
+  background: var(--wire);
+}
+.linkCard:is([aria-pressed='true'], .dragging, .landing) {
+  box-shadow:
+    0 0 0 3px #fffadd,
+    0 0 0 6px var(--gold),
+    0 0 28px #ffcd5377;
+  transform: none;
+  cursor: grabbing;
+}
+.linkCard:is([aria-pressed='true'], .dragging, .landing) i {
+  background: var(--gold);
+}
+@media (hover: hover) {
+  .linkCard:hover img {
+    transform: scale(1.05);
+  }
+}
+.wires {
+  position: absolute;
+  width: 40%;
+  height: 100%;
+  inset: 0 auto auto 30%;
+  overflow: visible;
+  pointer-events: none;
+}
+.wires g g path:first-child {
+  stroke: #18142f;
+  stroke-width: 11px;
+}
+.wires g g path:last-child {
+  stroke: var(--wire);
+  stroke-width: 5px;
+}
+.wires .newLink path:last-child {
+  animation: drawLink 0.17s ease-out;
+}
+@keyframes drawLink {
+  from {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+  }
+}
+.wires .looseWire {
+  stroke: var(--gold);
+  stroke-width: 4px;
+  stroke-dasharray: 6 7;
+}
+.linkPrompt {
+  font-size: clamp(14px, 1.8vw, 16px);
+  min-height: 24px;
+  text-wrap: balance;
+}
+.pairPuzzle .seqFoot {
+  gap: 10px;
+}
+.pairPuzzle #pairTally {
+  font-variant-numeric: tabular-nums;
+}
+.pairReview {
+  width: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  --pairRow: clamp(44px, calc((100svh - 240px) / var(--links)), 74px);
+}
+.pairRec {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+  align-items: center;
+  text-align: center;
+  height: var(--pairRow);
+  padding: 0 10px 0 20px;
+  position: relative;
+  background: #3a325b;
+  box-shadow:
+    inset 0 1px #ffffff18,
+    0 3px #16122b;
+  border-radius: 15px;
+  color: #fff6e2;
+  --mark: var(--mint);
+}
+.pairRec small {
+  position: absolute;
+  left: 10px;
+  color: #bdb2df;
+  font-weight: 600;
+}
+.pairRec img {
+  width: min(calc(var(--pairRow) * 0.7), 26%);
+  height: calc(var(--pairRow) * 0.7);
+  object-fit: contain;
+}
+.pairRec i {
+  width: 30px;
+  height: 30px;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--mark);
+  color: var(--ink);
+}
+.pairRec.miss {
+  --mark: var(--gold);
+}
+.pairRec.wrong {
+  --mark: var(--red);
+}
+.pairRec span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: clamp(12px, 1.4vw, 16px);
+  font-weight: 550;
+}
+.pairReplay {
+  width: min(98%, calc((100svh - 240px) * var(--ratio)));
+  --space: 10px;
+}
+@media (max-width: 700px) {
+  .pairReview {
+    --pairRow: clamp(38px, calc((100svh - 420px) / var(--links)), 64px);
+  }
+  .pairReplay {
+    width: min(97%, calc((100svh - 375px) * var(--ratio)));
+  }
+  .linkCard {
+    font-size: clamp(11px, 3.2vw, 15px);
+  }
+  .pairPuzzle {
+    --row: clamp(52px, calc((100svh - 329px) / var(--links)), 114px);
+  }
+}
+@media (max-width: 360px) {
+  .pairRec {
+    padding: 0 5px 0 14px;
+    grid-template-columns: 1fr 30px 1fr;
+  }
+  .pairRec small {
+    left: 6px;
+    font-size: 11px;
+  }
+  .pairRec i {
+    width: 25px;
+    height: 25px;
+  }
+  .pairRec span {
+    gap: 3px;
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 568px) {
+  .game .task.ask.pairTask {
+    display: grid;
+    grid-template-columns: 40% 56%;
+    column-gap: 4%;
+  }
+  .pairPuzzle {
+    display: contents;
+  }
+  .linkGrid {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    --row: clamp(45px, calc((100svh - 81px) / var(--links)), 105px);
+    --gap: 9px;
+  }
+  .linkCard {
+    font-size: 12px;
+  }
+  .linkCard span {
+    display: none;
+  }
+  .pairPuzzle .seqFoot .small {
+    min-width: 0;
+    padding: 6px 9px;
+    font-size: 14px;
+    white-space: nowrap;
+    gap: 4px;
+  }
+  .pairPuzzle .seqFoot {
+    justify-content: center;
+  }
+  .game .feedback.pairFeedback {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-areas: 'summary art';
+    max-width: 900px;
+    column-gap: clamp(15px, 3vw, 34px);
+    padding: 44px 0 4px;
+  }
+  .pairFeedback .responseStack {
+    display: flex;
+    align-items: center;
+    text-align: center;
+  }
+  .pairFeedback .outcome {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+  }
+  .pairFeedback .outcome h2 {
+    font-size: clamp(21px, 3.8vw, 30px);
+  }
+  .pairFeedback .evidence {
+    gap: 10px;
+  }
+  .pairFeedback .answerInfo {
+    margin: 9px 0;
+    align-items: center;
+    text-align: center;
+  }
+  .pairFeedback .answerInfo > p:first-child {
+    font-size: 16px;
+  }
+  .pairFeedback .footNext .advance {
+    min-height: 44px;
+    font-size: 17px;
+  }
+  .pairFeedback .replaySwitch button {
+    font-size: 14px;
+    padding: 7px;
+    min-width: 60px;
+  }
+  .pairFeedback .replaySwitch [data-action='watch'] {
+    min-width: 94px;
+  }
+  .pairReview {
+    --pairRow: clamp(32px, calc((100svh - 154px) / var(--links)), 59px);
+    gap: 5px;
+  }
+  .pairRec {
+    padding: 0 6px 0 18px;
+    grid-template-columns: 1fr 30px 1fr;
+  }
+  .pairRec small {
+    left: 6px;
+  }
+  .pairRec span {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .pairRec i {
+    width: 24px;
+    height: 24px;
+  }
+  .pairRec img {
+    max-width: 30px;
+  }
+  .pairReplay {
+    width: min(100%, calc((100svh - 158px) * var(--ratio)));
+  }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  .pairPuzzle {
+    gap: 11px;
+    --gap: 9px;
+    --row: clamp(48px, calc((100svh - 276px) / var(--links)), 90px);
+  }
+  .linkCard span {
+    display: none;
+  }
+  .pairPuzzle .linkPrompt {
+    font-size: 13px;
+    min-height: 19px;
+  }
+  .pairReview {
+    gap: 5px;
+  }
+}
+@media (max-width: 360px), (max-height: 500px) {
+  .pairField .tile.lit {
+    box-shadow:
+      0 0 0 2px #fff9d8,
+      0 0 0 4px #ffc44d,
+      0 0 16px #ffbf45a6;
+  }
+}
+.pairPanel {
+  margin-top: 16px;
+}
+.pairPanel .fine {
+  margin: 8px 0 12px;
+}
+.pairPanel .flashStat {
+  display: grid;
+  grid-template-columns: minmax(52px, 1fr) minmax(40px, 6fr) max-content auto;
+  align-items: center;
+  text-align: left;
+  gap: clamp(7px, 2vw, 20px);
+  width: 100%;
+  min-height: 46px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  font-size: clamp(14px, 2.4vw, 17px);
+}
+.pairPanel .flashStat:nth-of-type(odd) {
+  background: #fff1;
+}
+.pairPanel .flashStat .track {
+  width: 100%;
+  height: 8px;
+  background: #1f193c;
+}
+.pairPanel .flashStat .track i {
+  display: block;
+  background: var(--gold);
+  height: 100%;
+  border-radius: 8px;
+}
+.pairPanel .flashStat strong {
+  font-variant-numeric: tabular-nums;
+  min-width: 7ch;
+  text-align: right;
+  white-space: nowrap;
+}
+.pairPanel .secondary {
+  margin-top: 12px;
+}
+@media (hover: hover) {
+  .pairPanel .flashStat:hover {
+    background: #fff2;
+  }
+}

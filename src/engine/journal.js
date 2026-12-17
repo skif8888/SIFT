@@ -63,16 +63,17 @@
       rule: S.rules.some((x) => x.key === r.prev?.rule) ? r.prev.rule : undefined,
     };
     const isLayout = key === 'space' && opts.target === 'restore' && opts.questions === 1;
+    const isPairs = key === 'sequence' && opts.target === 'pairs' && opts.questions === 1;
     function cleanAnswer(v) {
       if (!Array.isArray(v)) return clampInt(v, 0, 5, null);
-      if (!isLayout) return indices(v, n);
+      if (!isLayout && !isPairs) return indices(v, n);
       // Placement is positional. Never close gaps left by a timeout or a bad import.
-      const length = S.holeCount(n, opts.depth);
+      const length = isPairs ? S.pairCount(n, opts.steps) : S.holeCount(n, opts.depth);
+      const choices = length + Number(isLayout && opts.depth > 1);
       const taken = new Set();
-      return S.seq(length).map((i) => {
+      return S.seq(Math.min(length, v.length)).map((i) => {
         const x = v[i];
-        if (!Number.isInteger(x) || x < 0 || x >= length + Number(opts.depth > 1) || taken.has(x))
-          return null;
+        if (!Number.isInteger(x) || x < 0 || x >= choices || taken.has(x)) return null;
         taken.add(x);
         return x;
       });

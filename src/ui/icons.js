@@ -1,5 +1,7 @@
 ((S) => {
   const paths = {
+    pairs:
+      '<path d="M9 5H7a4 4 0 0 0 0 8h2m6-2h2a4 4 0 0 1 0 8h-2M7 9h4a5 5 0 0 1 5 5v1M17 15h-4a5 5 0 0 1-5-5V9" transform="rotate(-45 12 12)"/>',
     turn: '<path d="M20 6v6h-6M20 12a8 8 0 1 0-2 5"/><path d="M9 10h4v4H9Z" fill="currentColor"/>',
     mirror: '<path d="M12 2v3m0 5v4m0 5v3M8 5 2 17h6Zm8 0 6 12h-6Z"/>',
     trail:

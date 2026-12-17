@@ -85,14 +85,14 @@ test('Moves never ask for a fixed point, repeat a target or drop a card across t
         }
       }
 });
-test('All 20 stages have three fully playable boards with fresh deals, valid replays and independent records', () => {
+test('All 25 stages have three fully playable boards with fresh deals, valid replays and independent records', () => {
   fresh();
-  assert.equal(S.stages.length, 20);
+  assert.equal(S.stages.length, 25);
   assert.equal(S.stages.length, S.worlds.length * S.perWorld);
   const original = structuredClone(S.db.player);
   assert.equal(S.trailPlan(0)[0].study, 0);
   assert.equal(S.trailPlan(0)[0].answer, 0);
-  for (const stage of S.seq(20)) {
+  for (const stage of S.seq(25)) {
     const plan = S.trailPlan(stage);
     assert.equal(plan.length, 3);
     const g = { id: 1000 + stage, stage, mode: 'trail', total: 3, results: [], prev: {}, studyMs: 1777 };
@@ -116,13 +116,13 @@ test('All 20 stages have three fully playable boards with fresh deals, valid rep
     assert.equal(S.trailStatus().cleared, stage + 1);
   }
   assert.deepEqual(S.db.player, original);
-  assert.deepEqual(S.trailStatus(), { cleared: 20, current: 19, stars: 60 });
-  assert.equal(S.db.journal.filter((r) => S.reconstruct(r)).length, 60);
+  assert.deepEqual(S.trailStatus(), { cleared: 25, current: 24, stars: 75 });
+  assert.equal(S.db.journal.filter((r) => S.reconstruct(r)).length, 75);
   assert.deepEqual(S.cleanTrail(S.db.trail), S.db.trail);
-  assert.equal(S.normalize({ ...S.db, scenery: 4 }).scenery, 4);
+  assert.equal(S.normalize({ ...S.db, scenery: 5 }).scenery, 5);
   assert.equal(S.normalize({ ...S.db, trail: [], scenery: 4 }).scenery, 0);
   S.db.journal = [];
-  assert.equal(S.normalize(S.db).trail.length, 20);
+  assert.equal(S.normalize(S.db).trail.length, 25);
 });
 test('Stage stars are per run. A failed retry cannot erase a clear, a faster perfect run or a later chapter', () => {
   const record = [];

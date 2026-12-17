@@ -5,6 +5,7 @@
     { name: 'Firefly Grove', mascot: 'frog' },
     { name: 'Sunset Isles', mascot: 'whale' },
     { name: 'Starfall', mascot: 'rocket' },
+    { name: 'Lantern Vale', mascot: 'fox' },
   ];
   const card = (mode, count, target, more = {}) => ({
     mode,
@@ -21,6 +22,8 @@
   const move = (kind, n, depth = 1, more) => card(kind, n, kind, { depth, ...more });
   const light = (n, steps, reverse = false) =>
     card('sequence', n, 'order', { steps, reverse, study: steps + 1 });
+  const pairs = (n, steps, study, more) =>
+    card('pairs', n, 'pairs', { steps, study, answer: 8 + steps * 3, ...more });
   const search = (n, hidden = false) =>
     card('hunt', n, hidden ? 'rebuild' : 'where', { hidden, study: n + 6, depth: 2 });
   const swap = (n, swaps = 1, more) => card('swap', n, 'where', { swaps, ...more });
@@ -154,6 +157,41 @@
       move('turn', 9, 3, { questions: 2 }),
       move('restore', 16, 3, { answer: 20 }),
       move('mirror', 16, 3, { interference: 3 })
+    ),
+    stage(
+      'First lights',
+      'Remember which pictures light up together.',
+      pairs(4, 2, 5),
+      pairs(6, 3, 7),
+      pairs(9, 3, 6)
+    ),
+    stage(
+      'Firefly trail',
+      'Switch between partners and paths.',
+      light(12, 5),
+      pairs(9, 4, 8),
+      light(12, 5, true)
+    ),
+    stage(
+      'Lantern parade',
+      'Keep the right pairs through a distraction.',
+      pairs(9, 3, 5, { interference: 1 }),
+      move('change', 12, 3),
+      pairs(12, 4, 7, { interference: 3 })
+    ),
+    stage(
+      'Twilight',
+      'Find partners and gaps on a crowded board.',
+      pairs(16, 4, 6),
+      move('restore', 16, 3, { answer: 20 }),
+      pairs(12, 5, 9)
+    ),
+    stage(
+      'Lights out',
+      'Hold five pairs, follow a flip and beat the arrows.',
+      pairs(16, 5, 8),
+      move('mirror', 16, 3, { questions: 2 }),
+      pairs(16, 5, 7, { interference: 5 })
     ),
   ];
   const perWorld = 5;

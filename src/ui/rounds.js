@@ -33,6 +33,7 @@
   };
   const lesson = (g) => {
     if (g.scene.moves) return top(g) + S.moveLesson(g.scene);
+    if (g.scene.pairs) return top(g) + S.pairLesson();
     const c = g.scene.opts,
       s = c.focus,
       [name, text] = s
@@ -69,6 +70,11 @@
       c = scene.opts,
       select = scene.rule && !c.hidden;
     const labels = db.options.labels;
+    if (scene.pairs)
+      return (
+        top(g) +
+        `<section class="task study pairStudy">${timeHead(c, 'Pairs')}<h2>Watch the pairs</h2>${gridBox(g, S.pairBoard(scene))}<p class="caption pairCount" aria-live="polite">${S.pairCaption(scene, -1)}</p></section>`
+      );
     if (scene.path)
       return (
         top(g) +
@@ -137,6 +143,11 @@
           ? 'After the swap' + (c.swaps === 2 ? 's' : '')
           : 'From memory') + (scene.questions.length > 1 ? '  ' + (g.answers.length + 1) + '/2' : '');
     let body = '';
+    if (q.format === 'pairs')
+      return (
+        top(g) +
+        `<section class="task ask pairTask">${timeHead(c, 'Pairs')}<h2>Reconnect the pairs</h2>${S.pairView(scene, q)}</section>`
+      );
     if (q.format === 'layout')
       return (
         top(g) +
@@ -234,8 +245,9 @@
     const given = showScan ? marked : answers[index].given;
     const correct = showScan ? grade.scan === 1 : grade.recall[index] === 1;
     const layout = q.format === 'layout' ? S.restoreReview(scene, q, given, replay) : null;
+    const pairs = q.format === 'pairs';
     const marks = layout?.marks || {};
-    if (!layout && (!replay || q.kind === 'change')) {
+    if (!pairs && !layout && (!replay || q.kind === 'change')) {
       if (Array.isArray(q.answer)) {
         for (const [j, i] of q.answer.entries())
           marks[i] =
@@ -281,28 +293,31 @@
           ? 'Partly right'
           : 'Look again';
     const order = q.format === 'order';
-    const right = layout
-      ? layout.right + ' of ' + q.focus.length + ' in place'
-      : q.kind === 'change'
-        ? q.why
-        : order
-          ? 'Correct order'
-          : q.format === 'locations'
-            ? 'Matching spots'
-            : Array.isArray(q.answer)
-              ? S.title(response(q, q.answer, c.count))
-              : q.answer;
-    const theirs = layout
-      ? answers[index].expired
-        ? 'Time ran out'
-        : ''
-      : given == null
-        ? 'Time ran out'
-        : Array.isArray(given) && given.length > 2
-          ? 'You marked ' + given.length + ' spots'
-          : Array.isArray(given) && !given.length
-            ? 'No spots selected'
-            : 'You picked ' + response(q, given, c.count);
+    const right = pairs
+      ? q.answer.filter((v, j) => given?.[j] === v).length + ' of ' + q.answer.length + ' pairs'
+      : layout
+        ? layout.right + ' of ' + q.focus.length + ' in place'
+        : q.kind === 'change'
+          ? q.why
+          : order
+            ? 'Correct order'
+            : q.format === 'locations'
+              ? 'Matching spots'
+              : Array.isArray(q.answer)
+                ? S.title(response(q, q.answer, c.count))
+                : q.answer;
+    const theirs =
+      layout || pairs
+        ? answers[index].expired
+          ? 'Time ran out'
+          : ''
+        : given == null
+          ? 'Time ran out'
+          : Array.isArray(given) && given.length > 2
+            ? 'You marked ' + given.length + ' spots'
+            : Array.isArray(given) && !given.length
+              ? 'No spots selected'
+              : 'You picked ' + response(q, given, c.count);
     const next = review
       ? act(
           'returnReview',
@@ -321,24 +336,27 @@
       : q.format === 'picture' && !correct && given != null
         ? pictureCheck(q.answer, given)
         : '';
+    const evidence = pairs
+      ? S.pairReview(scene, given, replay)
+      : `${gridBox({ scene }, board(layout?.cards || set, { kind: 'reveal', marks, labels: db.options.labels, order: order ? q.answer : null }), true)}
+    ${layout ? (!correct ? `<div class="seg replaySwitch"><button data-replay="before" aria-pressed="${replay}">Your board</button><button data-replay="after" aria-pressed="${!replay}">Original</button></div>` : '') : q.kind === 'change' ? `<div class="seg replaySwitch"><button data-replay="before" aria-pressed="${replay}">Original</button><button data-replay="after" aria-pressed="${!replay}">Changed</button></div>` : scene.swaps.length || scene.moves ? `<div class="seg replaySwitch"><button data-action="watch" aria-label="${scene.moves ? 'Replay moves' : 'Replay swaps'}">${icon('redo', 17)} Replay</button><button data-replay="before" aria-pressed="${replay}">Before</button><button data-replay="after" aria-pressed="${!replay}">After</button></div>` : scene.path ? `<div class="seg replaySwitch pathWatch"><button data-action="watch">${icon('redo', 17)} ${order && c.reverse ? 'Replay answer' : 'Replay path'}</button></div>` : ''}`;
     return (
       (review ? '' : top(g, false)) +
-      `<section class="feedback ${good ? 'good' : 'retry'}">
+      `<section class="feedback ${good ? 'good' : 'retry'}${pairs ? ' pairFeedback' : ''}">
     <div class="responseStack">
     <div class="outcome">${good && !review ? S.sticker('medal') : ''}<h2>${review ? 'Round ' + number : title}</h2><strong>${review || !progress ? pct(grade.score) : (!good && grade.score > 0 ? pct(grade.score) + '  ' : '') + (progress.gain ? '+' + progress.gain + ' XP' : '')}</strong></div>
     ${!review ? S.roundPrize(g, progress) : ''}
     ${perk && !review ? `<div class="perk">${icon('spark', 18)}${perk}</div>` : ''}
     ${tabs}
     <div class="answerInfo"><p>${q.text} ${q.ruleText || ''}</p>
-    ${comparison || `<b>${icon('tick', 21)}${right}</b>${!correct && theirs ? `<span class="yours">${theirs}</span>` : ''}`}
+    ${comparison || `<b>${icon(pairs && !correct ? 'pairs' : 'tick', 21)}${right}</b>${!correct && theirs ? `<span class="yours">${theirs}</span>` : ''}`}
     ${!order && q.kind !== 'change' && q.why && q.why !== String(right) + '.' && !(correct && ['effect', 'whichCue', 'category', 'seen', 'where', 'identify', 'side'].includes(q.kind)) ? `<p class="why">${scene.moves ? S.moveHint(scene, q, given) : q.why}</p>` : ''}
     ${scene.moves ? S.moveLine(scene) : ''}
     ${grade.arrows ? S.arrowLine([rec.entry]) : ''}
     <div class="elapsed">${icon('time', 16)}${S.seconds(spent)} ${showScan ? 'search' : 'answer'}</div></div>
     <div class="footNext">${next}${g.archive && !good ? '<button class="plain" data-action="retryOne" data-index="' + db.journal.indexOf(rec.entry) + '">Practice this skill</button>' : ''}</div>
     </div>
-    <div class="evidence">${gridBox({ scene }, board(layout?.cards || set, { kind: 'reveal', marks, labels: db.options.labels, order: order ? q.answer : null }), true)}
-    ${layout ? (!correct ? `<div class="seg replaySwitch"><button data-replay="before" aria-pressed="${replay}">Your board</button><button data-replay="after" aria-pressed="${!replay}">Original</button></div>` : '') : q.kind === 'change' ? `<div class="seg replaySwitch"><button data-replay="before" aria-pressed="${replay}">Original</button><button data-replay="after" aria-pressed="${!replay}">Changed</button></div>` : scene.swaps.length || scene.moves ? `<div class="seg replaySwitch"><button data-action="watch" aria-label="${scene.moves ? 'Replay moves' : 'Replay swaps'}">${icon('redo', 17)} Replay</button><button data-replay="before" aria-pressed="${replay}">Before</button><button data-replay="after" aria-pressed="${!replay}">After</button></div>` : scene.path ? `<div class="seg replaySwitch pathWatch"><button data-action="watch">${icon('redo', 17)} ${order && c.reverse ? 'Replay answer' : 'Replay path'}</button></div>` : ''}</div>
+    <div class="evidence">${evidence}</div>
     </section>`
     );
   }

@@ -47,6 +47,21 @@
   --sky: #ffbd94;
   --dusk: #764260;
 }
+.zone4 {
+  --sky: #ffd181;
+  --dusk: #8d4c53;
+}
+.landscape .floatLamp {
+  animation: driftLamp 5s ease-in-out infinite alternate;
+}
+@keyframes driftLamp {
+  from {
+    transform: translateY(4px) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-13px) rotate(4deg);
+  }
+}
 .zone3 {
   --sky: #d5b3ff;
   --dusk: #49396e;
@@ -90,7 +105,7 @@
 }
 .chapters {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
   margin: 20px 0;
 }
@@ -102,8 +117,9 @@
   box-shadow:
     inset 0 1px #fff1,
     0 4px #130e27;
-  padding: 6px 12px;
-  font-size: clamp(15px, 1.8vw, 18px);
+  padding: 6px;
+  gap: 6px;
+  font-size: clamp(14px, 1.6vw, 18px);
 }
 .chapters button img {
   width: 37px;
@@ -749,5 +765,65 @@
   }
   .skyLocked {
     font-size: 12px;
+  }
+}
+@media (max-width: 920px) and (min-width: 701px) {
+  .chapters button img {
+    width: 27px;
+  }
+}
+.trailHead .chapterName {
+  display: none;
+}
+@media (max-width: 540px), (max-width: 732px) and (max-height: 500px) and (orientation: landscape) {
+  .trailHead h1 span:first-child {
+    display: none;
+  }
+  .trailHead h1 .chapterName {
+    display: block;
+    font-size: clamp(21px, 6.1vw, 27px);
+    white-space: nowrap;
+  }
+  .trailHead {
+    gap: 9px;
+  }
+  .chapters button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .chapters button {
+    min-height: 44px;
+  }
+  .chapters button img {
+    width: 31px;
+  }
+}
+@media (max-width: 380px) {
+  .trailHead {
+    padding: 0;
+  }
+  .trailTotal {
+    gap: 8px;
+    font-size: 12px;
+  }
+  .trailTotal strong {
+    font-size: 14px;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .trailTotal strong svg {
+    width: 15px;
+  }
+}
+@media (max-width: 630px) and (max-height: 500px) and (orientation: landscape) {
+  .trailHead h1 .chapterName {
+    font-size: 21px;
+  }
+  .trailTotal {
+    gap: 8px;
+    font-size: 13px;
   }
 }

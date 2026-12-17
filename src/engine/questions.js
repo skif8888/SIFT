@@ -137,6 +137,26 @@
       answer: holes.map((i) => tray.findIndex((picture) => picture.id === before[i].id)),
     };
   }
+  // Present disjoint pairs, then shuffle the two columns independently. Neither the order
+  // of the flashes nor the original card colors can give away a link on the answer screen.
+  function makePairs(scene, slots, mix) {
+    const n = S.pairCount(scene.opts.count, scene.opts.steps);
+    const pairs = seq(n).map((i) => [slots[2 * i], slots[2 * i + 1]]);
+    const left = mix(pairs.map(([a]) => a));
+    const right = mix(pairs.map(([, b]) => b));
+    const partner = new Map(pairs);
+    scene.pairs = pairs;
+    scene.questions.push({
+      kind: 'pairs',
+      format: 'pairs',
+      text: 'Which pictures lit up together?',
+      left,
+      right,
+      focus: pairs.flat(),
+      answer: left.map((pos) => right.indexOf(partner.get(pos))),
+    });
+    return scene;
+  }
   function generate(opts, seed, previous = {}) {
     const rng = seeded(seed),
       pick = (a) => a[Math.floor(rng() * a.length)],
@@ -192,6 +212,8 @@
     const questions = [],
       scene = { seed, opts, before, after, swaps, moved, rule, matches, questions };
     // This opt-in branch keeps older saved seeds on their original question stream.
+    if (key === 'sequence' && opts.target === 'pairs' && opts.questions === 1)
+      return makePairs(scene, slots, mix);
     if (key === 'space' && ['turn', 'mirror'].includes(opts.target)) return transform(scene, pick, mix);
     if (key === 'space' && opts.target === 'restore' && opts.questions === 1) {
       questions.push(restoration(before, depth, mix, opts.practice ? opts.preferSpot : undefined));

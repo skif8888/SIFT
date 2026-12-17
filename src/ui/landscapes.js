@@ -9,12 +9,14 @@
     ['#182d58', '#45948c'],
     ['#573998', '#ff9471'],
     ['#181945', '#6e4abe'],
+    ['#453171', '#ff9778'],
   ];
   const waterColors = [
     ['#4397bc', '#273976'],
     ['#317583', '#142750'],
     ['#b75598', '#372a70'],
     ['#a06cc2', '#473677'],
+    ['#e5807f', '#4b3168'],
   ];
   const stars = (rng, n) =>
     S.seq(n)
@@ -82,7 +84,61 @@
    ${path('#573588', 'M0 130L121 190 288 148 433 208 792 166 960 99V246H0Z')}
    ${path('#342965', 'M0 165L163 219 323 170 470 232 660 189 770 212 914 157 960 152V237H0Z')}`;
   }
+  function lantern(x, y, k, d) {
+    return `<g transform="translate(${x} ${y}) scale(${k})">
+      <g class="floatLamp" style="animation-delay:-${d}s">
+        <circle r="49" fill="#ffb05e" opacity=".1"/><circle r="30" fill="#ffbf5b" opacity=".18"/>
+        <path d="M-19 -15Q-22 -24 -11 -25Q0 -27 11 -25Q22 -24 19 -15L13 14Q12 18 0 18T-13 14Z" fill="#ff8758"/>
+        <path d="M-15 -11Q-16 -20 -10 -21Q0 -24 10 -21Q16 -20 15 -11L11 14H-11Z" fill="#ffc34e"/>
+        <path d="M-10 -4Q-9 -19 0 -19T10 -4L8 13H-8Z" fill="#ffe584"/>
+        <ellipse rx="13" ry="3.5" cy="15" fill="#bf574b"/><path d="M-4 14Q-7 11 1 -1Q2 6 5 10Q7 16 -4 14" fill="#fff8d4"/>
+      </g></g>`;
+  }
+  function vale(rng) {
+    const field = S.seq(40)
+      .map(() =>
+        lantern(~~(rng() * 960), ~~(rng() * 158 + 9), (0.055 + rng() * 0.16).toFixed(2), ~~(rng() * 6))
+      )
+      .join('');
+    const roof = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">
+      <path d="M-52 28Q-18 25 0 -8Q18 25 52 28L40 34H-40ZM-30 30H30V62H-30Z" fill="#47315f"/>
+      <path d="M-50 26Q-20 23 0 -9Q20 23 50 26Q18 23 0 0Q-18 23 -50 26Z" fill="#d97876"/>
+      <path d="M-22 38H-11V51H-22ZM-5 38H5V51H-5ZM11 38H22V51H11Z" fill="#ffbd75"/></g>`;
+    return (
+      light(507, 113, 58, '#ffdea3') +
+      field +
+      path(
+        '#ae597b',
+        'M0 74L81 117 139 94 233 163 324 102 439 173 541 151 607 187 729 94 830 130 960 54V246H0Z'
+      ) +
+      path('#774372', 'M0 88Q103 83 178 146T336 179T509 218Q600 174 665 185T829 145Q906 99 960 127V235H0Z') +
+      roof(812, 42, 0.65) +
+      roof(812, 70, 0.85) +
+      roof(812, 104, 1.15) +
+      roof(812, 146, 1.44) +
+      roof(165, 127, 0.56) +
+      roof(165, 148, 0.84) +
+      roof(165, 174, 1.1) +
+      path('#412959', 'M0 118Q109 170 190 190T452 227H0ZM960 134Q856 191 776 193T580 227H960Z') +
+      lantern(85, 55, 1.08, 0) +
+      lantern(142, 100, 0.46, 4) +
+      lantern(360, 51, 0.77, 2) +
+      lantern(579, 116, 0.43, 3) +
+      lantern(728, 47, 0.52, 1) +
+      lantern(921, 88, 1.24, 2)
+    );
+  }
   function foreground(world, rng) {
+    if (world === 4)
+      return (
+        path('#4c2b58', 'M0 217Q125 255 274 283L384 360H0ZM960 205Q919 254 764 289T651 360H960Z') +
+        path('#2f214a', 'M0 245L259 336 291 360H0ZM960 260L736 330 687 360H960Z') +
+        '<g fill="#ffc278" opacity=".65"><rect x="474" y="234" width="72" height="4" rx="2"/><rect x="461" y="244" width="55" height="4" rx="2"/><rect x="483" y="253" width="61" height="4" rx="2"/><rect x="492" y="264" width="34" height="4" rx="2"/><rect x="479" y="278" width="24" height="4" rx="2"/></g>' +
+        lantern(337, 288, 0.44, 2) +
+        lantern(726, 265, 0.7, 1) +
+        lantern(19, 284, 1.64, 4) +
+        lantern(943, 329, 1.1, 3)
+      );
     if (world === 0)
       return `${path('#5faada', 'M0 278 191 305 232 320 469 343 526 360H0ZM960 229 786 279 827 297 638 320 572 360H960Z')}
    ${path('#c3ebfa', 'M0 248 219 288 106 302 253 302 268 317 0 352ZM960 217 785 277 926 267 779 306 721 310 609 358H960Z')}
@@ -108,7 +164,7 @@
   }
   function landscape(world, id = 'stage') {
     const rng = S.seeded(world + 182);
-    const scene = [ice, forest, beach, space][world];
+    const scene = [ice, forest, beach, space, vale][world];
     return `<svg class="landscape" viewBox="0 0 960 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
    <defs>${gradient('horizon' + id, ...skyColors[world])}${gradient('lake' + id, ...waterColors[world])}</defs>
    <rect width="960" height="360" fill="url(#horizon${id})"/>

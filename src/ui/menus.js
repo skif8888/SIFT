@@ -4,6 +4,7 @@
   const modes = {
     mixed: 'Mixed',
     classic: 'Classic',
+    pairs: 'Pairs',
     restore: 'Rebuild',
     change: 'Changes',
     turn: 'Turns',
@@ -11,6 +12,7 @@
     ...skills,
   };
   const modeDesc = {
+    pairs: 'Watch two pictures light up together, then reconnect the pairs.',
     turn: 'Rotate the hidden board and find a picture’s new spot.',
     mirror: 'Flip the hidden board and find a picture’s new spot.',
     restore: 'Fill the gaps with the pictures you remember.',
@@ -25,6 +27,7 @@
     hunt: 'Select cards that match a rule, then answer from memory.',
   };
   const previews = {
+    pairs: [0, 4],
     turn: [0, 2],
     mirror: [4, 7],
     mixed: [0, 1, 4],
@@ -75,6 +78,10 @@
   function custom(expanded = false) {
     const c = db.custom,
       m = c.mode;
+    const pairs = m === 'pairs',
+      max = S.pairCount(c.count, 5),
+      amount = S.pairCount(c.count, c.steps),
+      min = pairs ? S.pairTime(amount, 0) : 2;
     const swap = ['mixed', 'classic', 'swap'].includes(m),
       hunt = ['mixed', 'hunt'].includes(m);
     modal(
@@ -83,10 +90,25 @@
   ${modePicker(m)}
   <div class="customSetup">
   <h3>Cards</h3>${choice('count', S.scenes)}
-  ${slider('study', 'Study time', 2, 30, c.study, 's')}${slider('answer', 'Answer time', 3, 30, c.answer, 's')}${slider('rounds', 'Rounds', 1, 24, c.rounds)}
+  ${
+    pairs
+      ? `<div class="pair pairAmount"><span>Pairs</span><div class="seg" role="group" aria-label="Pairs">${S.seq(
+          max - 1
+        )
+          .map(
+            (i) =>
+              `<button type="button" data-choice="steps" data-value="${i + 2}" aria-pressed="${i + 2 === amount}">${i + 2}</button>`
+          )
+          .join('')}</div></div>`
+      : ''
+  }
+  ${slider('study', 'Study time', min, 30, Math.max(min, c.study), 's')}${slider('answer', 'Answer time', 3, 30, c.answer, 's')}${slider('rounds', 'Rounds', 1, 24, c.rounds)}
   <div class="pair arrowChoice"><span>Interference</span>${choice('interference', S.arrowCounts, ['Off', '1', '3', '5'])}</div>
   <p class="fine arrowHint">Follow the middle arrow before recall. Arrows count for 25% of the score.</p>
-  <details ${expanded ? 'open' : ''}><summary>Advanced ${icon('down', 18)}</summary>
+  ${
+    pairs
+      ? ''
+      : `<details ${expanded ? 'open' : ''}><summary>Advanced ${icon('down', 18)}</summary>
   <h3>Question difficulty</h3>${choice('depth', [1, 2, 3], ['Basic', 'Varied', 'Complex'])}
   ${['turn', 'mirror'].includes(m) ? '<p class="fine">Basic uses one fixed move. Varied changes direction. Complex combines a turn and a flip. Rectangles turn 180°.</p>' : ''}
   ${m === 'restore' ? '<p class="fine">Fill 2, 3 or up to 5 gaps. Varied and Complex add one extra picture.</p>' : m === 'change' ? '<p class="fine">Harder boards change up to three pictures and use similar objects.</p>' : `<div class="pair"><span>Questions per scene</span>${choice('questions', [1, 2])}</div>`}
@@ -104,7 +126,8 @@
           .join('')}</div>
   ${['signal', 'mixed', 'classic'].includes(m) ? '<p class="fine">Signals always uses at least one effect.</p>' : ''}`
   }
-  </details>
+  </details>`
+  }
   </div>
   <div class="modalFoot"><p class="fine">${icon('share', 17)}Challenge a friend after you play.</p>${act('defaults', 'Reset')}${act('practice', 'Start game ' + icon('right'), 'primary')}</div>
   </form>`
@@ -127,6 +150,7 @@
   <div>${board([null, null, null, null], { kind: 'pathDemo', order: [1, 3, 2] })}<div><h3>Sequence</h3><p>Watch the order of the lights. Tap the spots in order or backwards, as shown. Backspace undoes a step.</p></div></div>
   </div>
   <details><summary>Trail ${icon('down', 18)}</summary><p>Play three boards per stage. Each perfect board earns a star. Get two in one run to move on. Your best stars stay saved, separate from your level.</p>${act('trail', 'Open Trail', 'secondary small')}</details>
+  <details><summary>Pairs ${icon('down', 18)}</summary><p>Remember which pictures light up together. Tap one on each side or drag a line between partners. Use 1–5 for the left row, then the right. Backspace undoes a link.</p>${act('tryPairs', 'Try three boards', 'secondary small')}</details>
   <details><summary>Turns and Mirrors ${icon('down', 18)}</summary><p>Remember the cards, then turn or flip the hidden board. Choose where the picture landed. Replay the move with the pictures visible after you answer.</p><div class="fileRow">${act('tryTurns', 'Try turns', 'secondary small')}${act('tryMirrors', 'Try flips', 'secondary small')}</div></details>
   <details><summary>Spot the change ${icon('down', 18)}</summary><p>Study the pictures. When the board returns, pick the ones that changed. The colors and effects stay put. Try it in Custom game or unlock it in Recall at level 14.</p></details>
   <details><summary>Rebuild ${icon('down', 18)}</summary><p>Remember the pictures and their positions. Tap a picture to fill the gold spot, or drag it to a gap. Tap a filled spot to change it. You earn credit for each correct spot. Rebuild opens at level 15 or right away in Custom game.</p></details>

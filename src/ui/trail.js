@@ -53,7 +53,7 @@
         (
           { name, mascot },
           i
-        ) => `<button data-action="chapter" data-index="${i}" aria-pressed="${i === world}" class="zone${i}">
+        ) => `<button data-action="chapter" title="${name}" data-index="${i}" aria-pressed="${i === world}" class="zone${i}">
     <img alt="" src="${S.path(mascot)}"><span>${name}</span></button>`
       )
       .join('');
@@ -80,7 +80,7 @@
     return (
       S.head('trail') +
       `<section class="atlas zone${world}" aria-label="Trail">
-   <div class="trailHead"><h1>Trail</h1><div class="trailTotal"><span>${cleared} / ${stages.length} cleared</span><strong>${icon('star', 22)}${sum} / ${stages.length * 3}</strong></div></div>
+   <div class="trailHead"><h1><span>Trail</span><span class="chapterName">${worlds[world].name}</span></h1><div class="trailTotal"><span>${cleared} / ${stages.length} cleared</span><strong>${icon('star', 22)}${sum} / ${stages.length * 3}</strong></div></div>
    <nav class="chapters" aria-label="Chapters">${tabs}</nav>
    <div class="trailSheet">
     <div class="trailMap">${S.landscape(world)}${route(offset, cleared)}${nodes}</div>

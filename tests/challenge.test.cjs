@@ -164,7 +164,7 @@ test('Spot the change arrives in Recall at level 14 and respects a scheduled rev
 });
 test('Every level offers three playable previews without touching the custom preset, ranks or XP', () => {
   const snapshot = structuredClone(S.db);
-  assert.equal(S.unlocks.length, 17);
+  assert.equal(S.unlocks.length, 18);
   for (let level = 1; level <= S.unlocks.length; level++) {
     const plan = S.previewPlan(level);
     assert.equal(plan.length, 3);
@@ -178,12 +178,13 @@ test('Every level offers three playable previews without touching the custom pre
         if (level === 14) assert.equal(scene.questions[0].kind, 'change');
         if (level === 15) assert.equal(scene.questions[0].kind, 'restore');
         if (level === 16) assert.equal(scene.questions[0].kind, 'turn');
+        if (level === 18) assert.equal(scene.questions[0].kind, 'pairs');
         if (level === 17) assert.equal(scene.questions[0].kind, 'mirror');
       }
   }
   assert.deepEqual(S.db, snapshot);
   assert.deepEqual(S.previewPlan(0), []);
-  assert.deepEqual(S.previewPlan(18), []);
+  assert.deepEqual(S.previewPlan(19), []);
 });
 test('Changes awards equal credit per picture and rejects excessive picks', () => {
   const opts = S.practice({ ...S.defaultCustom(), mode: 'change', count: 9 }, 0, []);

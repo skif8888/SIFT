@@ -71,7 +71,9 @@
     result.options.volume = num(s.options?.volume, 0, 100, 55);
     const x = s.custom || {};
     if (
-      ['mixed', 'classic', 'change', 'restore', 'turn', 'mirror', ...Object.keys(S.skills)].includes(x.mode)
+      ['mixed', 'classic', 'change', 'restore', 'turn', 'mirror', 'pairs', ...Object.keys(S.skills)].includes(
+        x.mode
+      )
     )
       c.mode = x.mode;
     if (S.scenes.includes(x.count)) c.count = x.count;

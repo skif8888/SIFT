@@ -23,6 +23,7 @@
       historyMode: sessionMode || 'all',
       historySkill: 'all',
       mapSize: '',
+      pairSize: '',
       mapCell: null,
     });
   }
@@ -254,6 +255,40 @@
       </div>
     </section>`;
   }
+  function pairPanel(rows) {
+    const sets = S.pairHistory(rows);
+    if (!sets.length) return '';
+    const data =
+      sets.find((s) => s.count === Number(filters.pairSize)) ||
+      sets.reduce((a, b) => (a.latest.time > b.latest.time ? a : b));
+    const { count, rounds, slots, miss, latest } = data;
+    filters.pairSize = String(count);
+    const sizes = Object.fromEntries(sets.map((s) => [s.count, s.count + ' pairs']));
+    const label = (i) =>
+      i === 0
+        ? 'First'
+        : i === count - 1
+          ? 'Last'
+          : count === 3
+            ? 'Middle'
+            : ['', 'Second', 'Third', 'Fourth'][i];
+    return `<section class="panel pairPanel">
+      <div class="chartHead"><h3>Pairs</h3>${sets.length > 1 ? options('pairSize', 'Pairs per round', sizes) : `<strong>${count} pairs</strong>`}</div>
+      <p class="fine">Correct matches in the order they lit up. Tap a row to replay.</p>
+      ${slots
+        .map(
+          (
+            { hits, miss },
+            i
+          ) => `<button class="flashStat" data-action="archive" data-index="${db.journal.indexOf(miss || latest)}">
+        <span>${label(i)}</span><span class="track" aria-hidden="true"><i style="width:${(100 * hits) / rounds}%"></i></span>
+        <strong>${hits} / ${rounds}</strong>${icon('next', 16)}
+      </button>`
+        )
+        .join('')}
+      <button class="secondary small" data-action="pairDrill" data-index="${db.journal.indexOf(miss || latest)}">${icon('focus', 18)}Practice ${count} pairs</button>
+    </section>`;
+  }
   function overview(rows) {
     const view = scope(rows, filters.key, filters.mode),
       a = stats(view),
@@ -300,7 +335,9 @@
         const x = stats(view.filter((r) => r.key === k));
         return `<button class="skillMini ${k}" ${showSkill(k)}>${iconFor(k)}<span>${skills[k]}</span><div class="track"><i style="width:${(x.score || 0) * 100}%"></i></div><b>${percent(x.score)}</b></button>`;
       })
-      .join('')}</div></div>${S.arrowPanel(view)}${S.movePanel(view)}${positionPanel(view)}`;
+      .join(
+        ''
+      )}</div></div>${S.arrowPanel(view)}${pairPanel(view)}${S.movePanel(view)}${positionPanel(view)}`;
   }
   function skillPlan(key) {
     const hits = db.journal.filter((x) => x.key === key).slice(-24),
@@ -495,7 +532,7 @@
         const cue = Object.keys(S.signals).find((c, index) => S.cueAt[index] === i + 1);
         const k =
           keys.find((k) => S.gates[k] === i + 1) ||
-          { 11: 'recall', 12: 'hunt', 13: 'swap', 14: 'recall' }[i + 1] ||
+          { 11: 'recall', 12: 'hunt', 13: 'swap', 14: 'recall', 18: 'pairs' }[i + 1] ||
           'space';
         return `<button class="unlockEntry ${l >= i + 1 ? 'open' : ''} ${l === i ? 'upNext' : ''}" data-action="preview" data-index="${i + 1}" aria-label="Try level ${i + 1}, ${title}${l < i + 1 ? ', preview' : ''}">${cue ? S.tile({ ...S.sample[i % 9], cue }, i, { mini: true }) : iconFor(k)}<div><small>Level ${i + 1}</small><b>${title}</b></div>${icon(l >= i + 1 ? 'tick' : 'lock', 20)}</button>`;
       })

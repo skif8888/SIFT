@@ -78,6 +78,13 @@
         return;
       }
       if (state === 'study' && g.scene.path) pulse(1 - left / total);
+      if (state === 'study' && g.scene.pairs) {
+        const i = S.pairStep(g.scene, (total - left) / 1000);
+        if (i !== g.pathIndex) {
+          g.pathIndex = i;
+          S.lightPair(root, g.scene, i);
+        }
+      }
       const display = left < 3100 ? (Math.ceil(left / 100) / 10).toFixed(1) : Math.ceil(left / 1000);
       if (el && prev !== display) {
         el.textContent = display + 's';
@@ -235,11 +242,15 @@
       (opts.target === 'restore' &&
         !g.trained.has('restore') &&
         !db.journal.some((row) => row.items.some((x) => x.kind === 'restore'))) ||
-      (['hunt', 'swap', 'sequence'].includes(opts.key) &&
+      (g.scene.pairs &&
+        !g.trained.has('pairs') &&
+        !db.journal.some((row) => row.items.some((x) => x.kind === 'pairs'))) ||
+      (!g.scene.pairs &&
+        ['hunt', 'swap', 'sequence'].includes(opts.key) &&
         !g.trained.has(opts.key) &&
         (g.custom || !db.player.skills[opts.key].attempts));
     if (!restart && intro) {
-      g.trained.add(opts.target === 'restore' || g.scene.moves ? opts.target : opts.key);
+      g.trained.add(opts.target === 'restore' || g.scene.moves || g.scene.pairs ? opts.target : opts.key);
       paint('lesson', S.lesson(g), 180);
     } else study();
   }
@@ -327,11 +338,13 @@
     g.digits = '';
     paint('ask', S.ask(g), 155);
     const question = g.scene.questions[g.answers.length];
-    if (question.format === 'layout')
-      g.placement = S.bindPlacement(root, question, () => {
+    if (question.format === 'layout' || question.format === 'pairs') {
+      const bind = question.format === 'pairs' ? S.bindPairs : S.bindPlacement;
+      g.placement = bind(root, question, () => {
         const now = performance.now();
         return state === 'ask' && now >= lock && (!endAt || now < endAt);
       });
+    }
     clock(g.scene.opts.answer, () => answer(selection(), true));
   }
 
@@ -577,6 +590,7 @@
     launchStage: () => playStage(selectedStage, true),
     restartStage: () => playStage(selectedStage),
     nextStage: () => playStage(g.stage + 1),
+    tryPairs: () => start('focus', S.previewPlan(18)),
     tryTurns: () => start('focus', S.previewPlan(16)),
     tryMirrors: () => start('focus', S.previewPlan(17)),
     start: () => start(),
@@ -605,6 +619,14 @@
       const plan = S.positionPlan(Number(b.dataset.size), i);
       if (plan.length) start('focus', plan);
     },
+    pairDrill: (b, i) => {
+      const row = db.journal[i];
+      if (row?.replay?.opts.target === 'pairs')
+        start(
+          'focus',
+          S.seq(4).map(() => S.drill(row))
+        );
+    },
     mapCell: (b, i) => S.selectCell(i),
     practicePoint: (b, i) => focused(S.pointRows(i)),
     practice: () => start('custom'),
@@ -625,7 +647,8 @@
       const rec = g.results[g.review ?? g.results.length - 1];
       stop();
       const question = rec.scene.questions[g.feedbackIndex];
-      if (rec.scene.moves) S.replayMoves(root, rec.scene, question);
+      if (rec.scene.pairs) S.watchPairs(root, rec.scene);
+      else if (rec.scene.moves) S.replayMoves(root, rec.scene, question);
       else S.watchBoard(root, rec.scene, question?.format === 'order' ? question.answer : null);
     },
     exportStats: () => S.downloadCSV(),
@@ -647,7 +670,7 @@
     turnRight: () => direction(1),
     tryArrows: () => start('focus', S.interferencePlan()),
     ready: () => {
-      if (!g.scene.path) hide();
+      if (!g.scene.path && !g.scene.pairs) hide();
     },
     swapped,
     pause,
@@ -777,7 +800,12 @@
       db.custom[key] = key === 'mode' ? d.value : Number(d.value);
       S.play('nav');
       S.save();
-      if (key === 'mode' || (key === 'count' && ['mixed', 'sequence'].includes(db.custom.mode))) redraw();
+      if (
+        key === 'mode' ||
+        (key === 'count' && ['mixed', 'sequence', 'pairs'].includes(db.custom.mode)) ||
+        (key === 'steps' && db.custom.mode === 'pairs')
+      )
+        redraw();
       else
         b.parentNode
           .querySelectorAll('button')
@@ -974,10 +1002,11 @@
       S.filters[e.target.dataset.scope] = e.target.value;
       if (e.target.dataset.scope === 'mapSize') S.filters.mapCell = null;
       S.filters.page = 0;
+      const scope = e.target.dataset.scope;
       progress(tab, false);
-      if (e.target.dataset.scope === 'mapSize') {
+      if (scope === 'mapSize' || scope === 'pairSize') {
         window.scrollTo(0, scroll);
-        root.querySelector('[data-scope=mapSize]')?.focus({ preventScroll: true });
+        root.querySelector('[data-scope=' + scope + ']')?.focus({ preventScroll: true });
       }
     }
   });
@@ -992,6 +1021,7 @@
     if (state !== 'home') return;
     if (location.hash === '#daily') S.dailyInfo();
     else if (location.hash === '#trail') showTrail();
+    else if (location.hash === '#pairs') actions.tryPairs();
     else if (location.hash === '#turns') actions.tryTurns();
     else if (location.hash === '#mirrors') actions.tryMirrors();
     else if (location.hash === '#interference') actions.tryArrows();

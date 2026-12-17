@@ -14,6 +14,7 @@
     'sequence',
     'turn',
     'mirror',
+    'pairs',
   ];
   const effects = ['wave', 'wiggle', 'star', 'bubble', 'orbit', 'heat', 'bolt'];
   const sizes = [4, 6, 9, 12, 16, 20, 25];

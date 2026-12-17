@@ -125,6 +125,14 @@
         fx('pop', 0.22, 0.93 + pitch * 0.012);
         note('marimba', 62 + pitch, 0.24);
         break;
+      case 'link':
+        // Both notes mark the same flash. Only the step affects the interval.
+        if (cards) fx('click', 0.21, 1.16);
+        else {
+          note('marimba', 62 + pitch, 0.21, 0, -0.16);
+          note('kalimba', 69 + pitch, 0.15, 0.055, 0.16);
+        }
+        break;
       case 'piece':
         fx('place', 0.25, 1.08);
         note('kalimba', 66 + pitch, 0.32, 0.018);

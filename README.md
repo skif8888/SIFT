@@ -1,6 +1,6 @@
 # <img src="assets/icons/favicon-512.png" alt="" width="34" height="34"> SIFT
 
-**[Play SIFT in your browser](https://skif8888.github.io/SIFT/)**   |   [Start Trail](https://skif8888.github.io/SIFT/#trail)   |   [Try Interference](https://skif8888.github.io/SIFT/#interference)   |   [Try Rebuild](https://skif8888.github.io/SIFT/#rebuild)   |   [Daily challenge](https://skif8888.github.io/SIFT/#daily)
+**[Play SIFT in your browser](https://skif8888.github.io/SIFT/)**   |   [Try Pairs](https://skif8888.github.io/SIFT/#pairs)   |   [Start Trail](https://skif8888.github.io/SIFT/#trail)   |   [Try Interference](https://skif8888.github.io/SIFT/#interference)   |   [Try Rebuild](https://skif8888.github.io/SIFT/#rebuild)   |   [Daily challenge](https://skif8888.github.io/SIFT/#daily)
 
 SIFT stands for **Spatial Inference and Feature Tracking**. It's an open-source working memory game from Project Chimera. Study a board of cards. When it disappears, you find out which details you need.
 
@@ -48,7 +48,7 @@ Choose **Play** for an untimed first round with four cards. Tap **Ready** to hid
 | Signals | Remember which cards showed each effect. Waves has blue ripples on both sides. Wiggle has orange bursts at opposite corners. |
 | Schulte | Find all the cards that fit a rule. In hidden search, the rule appears after the cards disappear. |
 | Swaps | Trade two cards in your head. Their colors and effects move with them. |
-| Sequence | Repeat a path of lights, sometimes in reverse. |
+| Sequence | Repeat a path of lights or reconnect pictures that lit up together. |
 
 **Custom game** lets you try all six skills and all 48 cards right away. Choose a board size from 4 to 25 cards, set the timers or open **Advanced** to change the questions and effects.
 
@@ -56,12 +56,19 @@ Choose **Play** for an untimed first round with four cards. Tap **Ready** to hid
 
 **Spot the change** brings the board back with up to three different pictures. The card colors and effects stay put. Mark the new pictures, then switch between **Original** and **Changed** to see what you missed. Each correct spot earns an equal share of the score. Try **Custom game → Changes** or reach level 14 in adaptive play.
 
+### Pairs
+
+[Try three boards](https://skif8888.github.io/SIFT/#pairs). Two pictures light up together. When the board disappears, find each partner in the shuffled columns. Tap one picture on each side or drag a line between them. To swap partners, connect two pictures that already have links.
+
+Each correct pair earns a share of the score, even if time runs out. **Replay** shows the flashes again. Use **Yours** and **Correct** to compare missed links. Pairs opens at level 18 in adaptive play. **Custom game → Pairs** is available immediately, with two to five pairs depending on board size.
+
 ### Trail
 
-[Start in Frost Bay](https://skif8888.github.io/SIFT/#trail) and work through 20 stages across four maps. The first board is untimed. Later stages combine different skills, so you might rebuild a board, track a flip and repeat a sequence in one run.
+[Start in Frost Bay](https://skif8888.github.io/SIFT/#trail) and work through 25 stages across five maps. The first board is untimed. Later stages combine different skills, so you might rebuild a board, track a flip and repeat a sequence in one run.
 
 - Each stage has three boards. Earn one star per perfect board. Two stars in the same run open the next stage.
 - Your best stars and fastest three-star time stay saved. Retry with new cards or resume an unfinished stage while its boards are still in your recent replays.
+- Lantern Vale adds five stages that mix Pairs with paths, flips and distractions. Earn up to 75 stars across the full Trail.
 - Finish a chapter to unlock its background in **Settings → Home scenery**. Trail keeps its own records and leaves adaptive XP and ranks alone.
 
 ### Turns and Mirrors
@@ -96,6 +103,7 @@ Finish a round and the game saves it in this browser. Come back the same day to 
 
 - **Progress → Overview** tracks scores, response times and board sizes. Tap a point to review the board or see the rounds behind a grouped score.
 - **Turns and Mirrors** in Overview groups correct spots by direction and move order. Select a row to revisit a miss or your latest replay. Choose **All modes** to include Trail and Custom games.
+- **Pairs** shows how often you remembered each pair in the order it lit up. Choose a pair count, open a replay or practice on four fresh boards. Select **All modes** to include practice rounds.
 - **Position map** appears in Overview when you have saved replays of position questions, sequences or Rebuild. Pick a board size and tap a spot to see your record, review a miss or practice on four fresh boards.
 - **Skills** breaks down results by question type. Pick a question to revisit a miss or practice on six fresh boards.
 - **History** lets you replay recent rounds, filter mistakes and export results as CSV. Open a completed Custom game and choose **Play fresh boards** to reuse its settings without changing your current preset.
@@ -135,7 +143,8 @@ Use a mouse, touch or keyboard.
 | 1–9 | Choose an answer, a spot on a small board or a numbered picture in Rebuild |
 | Arrow keys, then Space | Move and select on a larger board |
 | Left or Right | Select a stage on Trail or follow the middle arrow during Interference |
-| Backspace | Undo the last move in Sequence or Rebuild |
+| 1–5 twice | In Pairs, pick a row on the left, then a row on the right. Count from the top. |
+| Backspace | Undo the last move in Sequence, Pairs or Rebuild |
 | Escape | Pause. Daily and Custom games restart the same board. Other modes resume with fresh cards at the same difficulty. |
 
 SIFT saves progress in your browser after each round when storage is available. It keeps up to 2,400 rounds and replays for the latest 240.

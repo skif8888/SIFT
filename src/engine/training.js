@@ -33,6 +33,7 @@
     afterSide: 'Edges after a swap',
     swapPair: 'Swap order',
     order: 'Remembering a path',
+    pairs: 'Matching pairs',
     serial: 'Sequence objects',
     between: 'Between two objects',
     peers: 'Matching a group',
@@ -123,6 +124,12 @@
     return {
       ...base,
       ...prior,
+      ...(key === 'sequence' && target === 'pairs'
+        ? {
+            steps: S.pairCount(count, prior?.steps || base.steps),
+            reverse: false,
+          }
+        : {}),
       practice: true,
       first: false,
       focus: null,
@@ -158,6 +165,7 @@
       15: ['restore'],
       16: ['turn'],
       17: ['mirror'],
+      18: ['pairs'],
     }[level] || ['signal'];
     return S.seq(3).map((i) => {
       const mode = modes[i % modes.length];
@@ -168,6 +176,7 @@
           mode,
           count: level >= 16 ? [4, 9, 9][i] : level === 1 ? [4, 4, 6][i] : level === 13 ? 9 : [4, 6, 9][i],
           steps: i + 2,
+          ...(mode === 'pairs' ? { count: [4, 6, 9][i], study: [4, 6, 7][i], answer: 18 } : {}),
           depth: level >= 15 ? i + 1 : 2,
           questions: level === 11 ? 2 : 1,
           hidden: level === 12,
@@ -203,6 +212,38 @@
       target: ['seen', 'where', 'restore'][i],
     }));
   }
+  // Score by flash order, independent of the shuffled handles in the answer screen.
+  function pairHistory(rows) {
+    const groups = new Map();
+    for (const row of rows) {
+      if (row.key !== 'sequence' || row.replay?.opts?.target !== 'pairs') continue;
+      const rec = S.reconstruct(row);
+      if (!rec?.scene.pairs) continue;
+      const {
+        pairs,
+        questions: [q],
+      } = rec.scene;
+      const n = pairs.length;
+      if (!groups.has(n))
+        groups.set(n, {
+          count: n,
+          slots: S.seq(n).map(() => ({ hits: 0 })),
+          rounds: 0,
+        });
+      const group = groups.get(n);
+      group.rounds++;
+      group.latest = row;
+      pairs.forEach(([a], order) => {
+        const i = q.left.indexOf(a);
+        if (rec.answers[0].given?.[i] === q.answer[i]) group.slots[order].hits++;
+        else {
+          group.slots[order].miss = row;
+          group.miss = row;
+        }
+      });
+    }
+    return [...groups.values()];
+  }
   function deal(spec, seed, prev) {
     let scene = S.generate(spec, seed, prev);
     if (!spec.target || spec.target === 'scan' || spec.focus || spec.first) return scene;
@@ -216,5 +257,15 @@
       scene = S.generate(spec, (seed + i) >>> 0, prev);
     return scene;
   }
-  Object.assign(S, { topics, modes, benchmark, drill, reschedule, deal, previewPlan, interferencePlan });
+  Object.assign(S, {
+    topics,
+    modes,
+    benchmark,
+    drill,
+    reschedule,
+    deal,
+    previewPlan,
+    interferencePlan,
+    pairHistory,
+  });
 })(Game);
