@@ -164,7 +164,7 @@
     </div>
     ${slider('volume', 'Volume', 0, 100, o.volume, '%', true)}
   </div>
-  ${switcher('motion', 'Animate effects', o.motion)}
+  ${switcher('motion', `Animate effects<span class="motionSample rocks" aria-hidden="true"><img src="${S.path('frog')}" alt="">${S.effect('wiggle')}</span>`, o.motion)}
   ${switcher('labels', 'Show object names', o.labels)}
   ${switcher('contrast', 'Label card colors', o.contrast)}
   <p class="fine">Turn motion off to use still symbols.</p>

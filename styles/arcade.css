@@ -674,18 +674,36 @@
 .sparks .glint {
   clip-path: polygon(50% 0, 64% 35%, 100% 50%, 64% 65%, 50% 100%, 36% 65%, 0 50%, 36% 35%);
 }
+.motionSample {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  position: relative;
+  margin-left: 10px;
+  width: 33px;
+  height: 33px;
+  border-radius: 8px;
+  background: #8af0c3;
+  box-shadow:
+    inset 0 1px #fff9,
+    0 2px #4ba88c;
+}
+.motionSample img {
+  width: 75%;
+}
+.motionSample.rocks,
+.motionSample .jolts {
+  animation-duration: 1.55s;
+}
+
+/* Device preferences limit background decoration. The in-game switch controls the cards. */
 @media (prefers-reduced-motion: reduce) {
-  body *,
-  body *::before,
-  body *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  .board .tile.lit {
-    scale: 1;
-  }
+  .nightLake .meteor,
   .playShine {
     display: none;
+  }
+  .shore .shimmer {
+    animation: none;
   }
 }
 .still .playShine {

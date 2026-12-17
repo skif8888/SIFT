@@ -40,7 +40,7 @@
           await pause(490);
           if (!stillHere()) return;
           S.play('swap');
-          const animated = moving() && tiles[a].animate;
+          const animated = motionEnabled() && tiles[a].animate;
           if (animated) {
             const arcs = [a, b].map((x, i) => {
               const u = tiles[x],
@@ -74,13 +74,14 @@
       }
     }
   }
-  const moving = () => S.db.options.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The same switch controls card cues, CSS motion, turns and feedback.
+  const motionEnabled = () => S.db.options.motion;
   const colors = ['#ffc659', '#8ef8da', '#ff93ab', '#d3c4ff', '#fff8c4', '#9dd6ff'];
 
   // Only measure the board box. Never carry the answers or the source pictures into the mask.
   function coverCards(root) {
     const board = root.querySelector('.board');
-    if (!moving() || !board) return '<div class="veil"></div>';
+    if (!motionEnabled() || !board) return '<div class="veil"></div>';
     const { x, y, width, height } = board.getBoundingClientRect();
     const [cols, rows] = S.geometry[board.children.length];
     const gap = parseFloat(getComputedStyle(board).columnGap) || 9;
@@ -95,7 +96,7 @@
   }
 
   function scatter(anchor, kind, delay = 0) {
-    if (!anchor || !moving() || !anchor.animate) return;
+    if (!anchor || !motionEnabled() || !anchor.animate) return;
     const { x, y, width, height } = anchor.getBoundingClientRect();
     const tiny = kind === 'tick',
       big = kind === 'win',
@@ -156,7 +157,7 @@
     const up = progress?.level > progress?.prev;
     const count = S.runCount(g.results);
     S.play(up ? 'level' : passed ? 'correct' : grade.score ? 'partial' : 'wrong', count);
-    if (!moving() || !root.animate) return;
+    if (!motionEnabled() || !root.animate) return;
     const heading = root.querySelector('.outcome h2');
     const meter = root.querySelector('.roundXP i');
     const impact = root.querySelector('.sticker.medal');
@@ -194,7 +195,7 @@
     const perfect = g.results.every((r) => r.grade.score === 1);
     const trail = g.mode === 'trail';
     S.play(trail ? 'stars' : perfect ? 'perfect' : 'end', g.stageResult?.stars || 0);
-    if (!moving() || !root.animate) return;
+    if (!motionEnabled() || !root.animate) return;
     const stars = root.querySelectorAll('.trailFinish .starStrip i.lit');
     stars.forEach((el, i) => {
       const delay = i * S.starBeat * 1000;
@@ -211,5 +212,5 @@
     if (perfect || stars.length > 1)
       scatter(root.querySelector('.finish h2'), perfect ? 'win' : 'round', trail ? stars.length * 110 : 0);
   }
-  Object.assign(S, { watchBoard, coverCards, spark, roundFeedback, finishFeedback });
+  Object.assign(S, { motionEnabled, watchBoard, coverCards, spark, roundFeedback, finishFeedback });
 })(Game);

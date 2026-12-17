@@ -24,7 +24,7 @@ test('Sound preferences survive saves and older players retain mute and volume',
 
 test('Local samples have headroom, nonzero signal and faded ends', () => {
   assert.equal(samples.rate, 24000);
-  assert.equal(Object.keys(samples.clips).length, 13);
+  assert.equal(Object.keys(samples.clips).length, 12);
   for (const [name, [root, raw]] of Object.entries(samples.clips)) {
     const pcm = Buffer.from(raw, 'base64');
     assert.equal(pcm.toString('base64'), raw);
@@ -164,4 +164,31 @@ test('The three Trail star attacks share their timing with the animation', () =>
   const cached = notes.at(-1).buffer;
   sound.play('select', 4);
   assert.equal(notes.at(-1).buffer, cached);
+});
+
+test('Play and sound selection use pitched notes or a short dry click, without the fan shuffle', () => {
+  const size = (name) => Buffer.from(samples.clips[name][1], 'base64').length / 2;
+  for (const [mode, clip] of [
+    ['arcade', 'marimba'],
+    ['soft', 'harp'],
+    ['cards', 'click'],
+  ]) {
+    const { sound, options, notes } = player();
+    sound.unlock();
+    options.soundStyle = mode;
+    sound.play('start');
+    assert.equal(notes.length, mode === 'cards' ? 1 : 2);
+    if (mode !== 'cards') {
+      assert.ok(notes[1].playbackRate.value > notes[0].playbackRate.value);
+      assert.ok(notes[1].t > notes[0].t + 0.07);
+    }
+    const before = notes.length;
+    sound.play('preview');
+    assert.equal(notes.length, before + 1);
+    assert.ok(notes.every((n) => n.buffer.length === size(clip)));
+    sound.play('nav');
+    assert.equal(notes.length, before + 2);
+    assert.equal(notes.at(-1).buffer.length, size('click'));
+  }
+  assert.equal(samples.clips.deal, undefined);
 });

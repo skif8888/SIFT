@@ -3,9 +3,7 @@
   const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
   const tracks = new Set(),
     buffers = new Map();
-  let context,
-    output,
-    turn = 0;
+  let context, output;
   const profiles = { arcade: 'Arcade', soft: 'Soft', cards: 'Cards' };
   const enabled = () => S.db.options.sound && S.db.options.volume > 0 && !document.hidden;
   function fade(v) {
@@ -118,37 +116,41 @@
     const pitch = scale[Math.max(0, Math.min(9, step))];
     switch (key) {
       case 'nav':
-        fx('click', 0.34, 1 + [0, 0.04, -0.025][turn++ % 3]);
-        fx('wood', 0.13, 1.35);
+        fx('click', 0.23, 1.12);
         break;
       case 'back':
-        fx('snap', 0.27, 0.92);
+        fx('click', 0.19);
         break;
       case 'select':
         fx('pop', 0.22, 0.93 + pitch * 0.012);
         note('marimba', 62 + pitch, 0.24);
         break;
       case 'piece':
-        fx('place', 0.44, 1.08);
+        fx('place', 0.25, 1.08);
         note('kalimba', 66 + pitch, 0.32, 0.018);
         break;
       case 'off':
-        fx('snap', 0.32, 0.82);
-        fx('wood', 0.13, 0.91);
+        fx('snap', 0.18, 1.08);
         break;
       case 'tap':
         fx('pop', 0.2, cards ? 1.08 + step * 0.024 : 1.08);
         note('kalimba', 71 + step, 0.45);
         note('harp', 59 + step, 0.16, 0.01);
         break;
+      // Menu feedback stays separate from the physical card recordings.
+      case 'preview':
+        if (cards) fx('click', 0.27, 1.18);
+        else note('marimba', 76, 0.25);
+        break;
       case 'start':
-        fx('deal', 0.45, 1.1);
-        fx('place', 0.28, 1, 0.17);
-        phrase([62, 69, 76], 0.057, 0.23);
+        if (cards) fx('click', 0.27, 1.18);
+        else {
+          note('marimba', 69, 0.22);
+          note('marimba', 76, 0.24, 0.097);
+        }
         break;
       case 'deal':
-        fx('slide', 0.33, 1.15);
-        fx('place', 0.19, 0.97, 0.072);
+        fx('slide', 0.22, 1.18);
         break;
       case 'go':
         fx('swish', 0.32, 1.16, 0, -0.16);
@@ -199,7 +201,7 @@
       case 'perfect':
       case 'end': {
         const major = key !== 'end';
-        fx('deal', 0.36, 1.18);
+        fx('click', 0.23, 1.18);
         fx('pop', 0.33, 1.22, 0.18);
         note('bass', 50, 0.32);
         phrase(major ? [62, 69, 74, 78, 81, 86] : [62, 66, 69, 74], major ? 0.083 : 0.076, 0.26);

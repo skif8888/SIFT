@@ -30,7 +30,7 @@
   ]);
   function options() {
     S.volume();
-    document.body.classList.toggle('still', !db.options.motion);
+    document.body.classList.toggle('still', !S.motionEnabled());
     document.body.classList.toggle('high', db.options.contrast);
   }
   function say(t) {
@@ -508,7 +508,7 @@
     S.volume();
     S.unlock();
     S.save();
-    S.play('select');
+    S.play('nav');
     const el = root.querySelector('[data-action=audio]');
     if (el) {
       el.innerHTML = icon(db.options.sound ? 'sound' : 'muted', 23);
@@ -550,7 +550,7 @@
     setSky: (b, i) => {
       if (!Number.isInteger(i) || i < 0 || i * S.perWorld > S.trailStatus().cleared) return;
       db.scenery = i;
-      S.play('select');
+      S.play('nav');
       if (!S.save()) say('This choice is in memory only.');
       if (modal.open) {
         const group = modal.querySelector('.skyPicker');
@@ -564,13 +564,13 @@
     chooseStage: (b, i) => {
       if (b?.getAttribute('aria-pressed') === 'true' && i <= S.trailStatus().current)
         return playStage(i, true);
-      S.play('select');
+      S.play('nav');
       showTrail(i, '[data-action=chooseStage][aria-pressed=true]');
     },
     chapter: (b, i) => {
       if (!S.worlds[i]) return;
       const index = Math.max(i * S.perWorld, Math.min((i + 1) * S.perWorld - 1, S.trailStatus().current));
-      S.play('select');
+      S.play('nav');
       showTrail(index, '[data-action=chooseStage][aria-pressed=true]');
     },
     stageMap: () => showTrail(g.stage),
@@ -668,7 +668,7 @@
     settings: S.settings,
     listen: () => {
       S.hush();
-      S.play('correct', 3);
+      S.play('start');
     },
     help: S.help,
     custom: () => S.custom(),
@@ -756,7 +756,7 @@
       for (const item of modal.querySelectorAll('[data-tone]'))
         item.setAttribute('aria-pressed', String(item === b));
       S.hush();
-      S.play('start');
+      S.play('preview');
     } else if (d.length) {
       db.options.length = +d.length;
       S.save();
@@ -775,7 +775,7 @@
     } else if (d.choice) {
       const key = d.choice;
       db.custom[key] = key === 'mode' ? d.value : Number(d.value);
-      S.play('select');
+      S.play('nav');
       S.save();
       if (key === 'mode' || (key === 'count' && ['mixed', 'sequence'].includes(db.custom.mode))) redraw();
       else
@@ -788,7 +788,7 @@
       if (arr.includes(k)) arr.splice(arr.indexOf(k), 1);
       else arr.push(k);
       b.setAttribute('aria-pressed', String(arr.includes(k)));
-      S.play('select');
+      S.play('nav');
       S.save();
     } else if (d.tab) {
       S.filters.page = 0;
@@ -841,7 +841,7 @@
       modal.querySelector('.listen').disabled = !db.options.sound || !db.options.volume;
     if (k === 'sound') {
       S.unlock();
-      S.play('select');
+      S.play('preview');
     }
   });
   modal.addEventListener('close', () => {
@@ -855,7 +855,7 @@
   modal.addEventListener('change', async (e) => {
     if (e.target.dataset.pref === 'volume') {
       S.unlock();
-      S.play('select');
+      S.play('preview');
     }
     if (e.target.id !== 'loadfile' || !e.target.files?.length) return;
     try {

@@ -184,3 +184,30 @@ test('Adaptive turns open at 16 and mirrors at 17 while overdue practice takes p
   p.revisit = [{ key: 'space', kind: 'where', due: 58 }];
   assert.equal(S.adaptive(p).target, 'where');
 });
+
+test('Animate effects controls both card hiding and the Turn cue under either device setting', () => {
+  const { runInNewContext } = require('node:vm');
+  const { readFileSync } = require('node:fs');
+  for (const reduce of [false, true]) {
+    const game = { ...S, db: S.empty(), act: () => '' };
+    const env = {
+      Game: game,
+      matchMedia: () => ({ matches: reduce }),
+      getComputedStyle: () => ({ columnGap: '10px' }),
+    };
+    for (const file of ['icons', 'motion', 'turns'])
+      runInNewContext(readFileSync(require.resolve('../src/ui/' + file + '.js'), 'utf8'), env);
+    const root = {
+      querySelector: () => ({
+        children: Array(4),
+        getBoundingClientRect: () => ({ x: 0, y: 0, width: 200, height: 200 }),
+      }),
+    };
+    const round = { turn: 0, scene: { moves: ['cw'], opts: { count: 4 } } };
+    for (const enabled of [true, false, true]) {
+      game.db.options.motion = enabled;
+      assert.equal(game.coverCards(root).includes('hideBoard'), enabled);
+      assert.equal(game.moveCover(round).match(/class="covers"/g).length, enabled ? 1 : 2);
+    }
+  }
+});

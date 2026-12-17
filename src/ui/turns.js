@@ -1,7 +1,6 @@
 ((S) => {
   const { icon, act } = S;
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const animate = () => S.db.options.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isFlip = (m) => m === 'across' || m === 'down';
   const moveSymbol = (
     m,
@@ -60,7 +59,7 @@
     return `<section class="task study moveTask"><div class="roundLine"><b>${icon(isFlip(step) ? 'mirror' : 'turn', 19)}${label}</b><span id="seconds"></span></div>
       <div class="track"><i id="bar"></i></div>
       <h2>${moveSymbol(step, 32)}${S.moves[step]}</h2>
-      <div class="coveredMove" aria-hidden="true">${cover(n, moves.slice(0, i))}${!animate() ? icon('right') + cover(n, moves.slice(0, i + 1)) : ''}</div>
+      <div class="coveredMove" aria-hidden="true">${cover(n, moves.slice(0, i))}${!S.motionEnabled() ? icon('right') + cover(n, moves.slice(0, i + 1)) : ''}</div>
       <p class="caption">${i ? 'Start from the last move.' : isFlip(step) ? (step === 'across' ? 'Left and right swap sides.' : 'Top and bottom swap sides.') : 'Keep the pictures upright.'}</p>
       ${act('swapped', (i + 1 < moves.length ? 'Next move' : 'Got it') + icon('right', 22), 'primary advance')}</section>`;
   }
@@ -68,7 +67,7 @@
   // Move the grid about its own center and counter-rotate its children to keep the art upright.
   // For reflections, squashing to the center line avoids crossing one card through another.
   function motion(board, m, delay = 0) {
-    if (!board?.animate || !animate()) return Promise.resolve();
+    if (!board?.animate || !S.motionEnabled()) return Promise.resolve();
     const angle = m === 'cw' ? 90 : m === 'ccw' ? -90 : 180;
     const timing = { duration: 920, delay, easing: 'cubic-bezier(.39,0,.18,1)', fill: 'forwards' };
     const frames = (inverse) => {
@@ -123,7 +122,7 @@
           .querySelectorAll('.moveLine span')
           .forEach((el, j) => el.classList.toggle('active', i === j));
         S.play('swap');
-        if (animate()) await motion(box.firstElementChild, m);
+        if (S.motionEnabled()) await motion(box.firstElementChild, m);
         else await wait(550);
         if (!area.isConnected) return;
         const next = [];
