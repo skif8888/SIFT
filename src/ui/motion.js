@@ -40,7 +40,7 @@
           await pause(490);
           if (!stillHere()) return;
           S.play('swap');
-          const animated = S.db.options.motion && tiles[a].animate;
+          const animated = moving() && tiles[a].animate;
           if (animated) {
             const arcs = [a, b].map((x, i) => {
               const u = tiles[x],
@@ -74,37 +74,142 @@
       }
     }
   }
-  function reward(anchor, large = false) {
-    if (!anchor || !S.db.options.motion || !anchor.animate) return;
-    const colors = ['#ffc659', '#8ef8da', '#ff93ab', '#d3c4ff', '#fff8c4'];
-    const n = large ? 18 : 9;
-    for (let i = 0; i < n; i++) {
-      const star = document.createElement('i');
-      const angle = Math.PI * (1.02 + (0.96 * i) / (n - 1)),
-        size = (large ? 112 : 64) * (1.02 + 0.32 * Math.cos(i * 8));
-      star.className = 'reward';
-      star.setAttribute('aria-hidden', 'true');
-      star.style.background = colors[i % colors.length];
-      anchor.append(star);
-      const x = Math.cos(angle) * size,
-        y = Math.sin(angle) * size;
-      const anim = star.animate(
-        [
-          { transform: 'scale(.1)', opacity: 0 },
-          {
-            offset: 0.24,
-            opacity: 1,
-            transform: `translate(${0.53 * x}px,${0.7 * y}px) rotate(45deg) scale(1.05)`,
-          },
-          { transform: `translate(${x}px,${y + 28}px) rotate(160deg) scale(.2)`, opacity: 0 },
-        ],
-        { duration: large ? 1020 : 690, delay: (i % 4) * 32, easing: 'ease-out', fill: 'both' }
-      );
-      anim.finished.then(
-        () => star.remove(),
-        () => star.remove()
+  const moving = () => S.db.options.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const colors = ['#ffc659', '#8ef8da', '#ff93ab', '#d3c4ff', '#fff8c4', '#9dd6ff'];
+
+  // Only measure the board box. Never carry the answers or the source pictures into the mask.
+  function coverCards(root) {
+    const board = root.querySelector('.board');
+    if (!moving() || !board) return '<div class="veil"></div>';
+    const { x, y, width, height } = board.getBoundingClientRect();
+    const [cols, rows] = S.geometry[board.children.length];
+    const gap = parseFloat(getComputedStyle(board).columnGap) || 9;
+    const tokens = S.seq(cols * rows)
+      .map((i) => {
+        const dx = (((cols - 1) / 2 - (i % cols)) * (width + gap)) / cols;
+        const dy = (((rows - 1) / 2 - Math.floor(i / cols)) * (height + gap)) / rows;
+        return `<i style="--dx:${dx}px;--dy:${dy}px;--wait:${(i % cols) * 9}ms">${S.icon('spark', 26)}</i>`;
+      })
+      .join('');
+    return `<div class="veil hideBoard" aria-hidden="true"><div style="left:${x}px;top:${y}px;width:${width}px;height:${height}px;gap:${gap}px;grid-template-columns:repeat(${cols},1fr)">${tokens}</div></div>`;
+  }
+
+  function scatter(anchor, kind, delay = 0) {
+    if (!anchor || !moving() || !anchor.animate) return;
+    const { x, y, width, height } = anchor.getBoundingClientRect();
+    const tiny = kind === 'tick',
+      big = kind === 'win',
+      small = kind === 'touch';
+    const layer = document.createElement('span');
+    const cx = x + width / 2,
+      cy = big ? y - 11 : y + height / 2;
+    layer.className = 'sparks';
+    layer.setAttribute('aria-hidden', 'true');
+    const rng = S.seeded(Math.round(100 * cx + cy));
+    const count = tiny ? 6 : small ? 11 : big ? 27 : 14;
+    const animations = [];
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement('i');
+      const hue = colors[i % colors.length],
+        flip = i % 2 ? 1 : -1;
+      const spin = flip * (0.6 + rng() * 1.45),
+        toss = big && i % 3 !== 0;
+      const angle = Math.PI * (small || tiny ? (i * 2) / count : 1.09 + (0.82 * i) / (count - 1));
+      const radius = tiny ? Math.min(width * 0.4, 33) : small ? width * 0.53 : Math.min(100, width * 0.46);
+      const power = (tiny ? 17 : small ? 42 : big ? 138 : 67) * (0.7 + rng() * 0.52);
+      const size = (tiny ? 5 : big ? 9 : 8) * (rng() * 0.68 + 0.6);
+      piece.className = toss ? 'paper' : i % 3 === 0 ? 'crumb' : 'glint';
+      piece.style.cssText = `--hue:${hue};width:${size}px;height:${size * (toss ? 1.5 : 1)}px`;
+      layer.append(piece);
+      const fall = big ? 110 : small ? 55 : tiny ? 9 : 60;
+      const keys = S.seq(11).map((k) => {
+        const t = k / 10,
+          d = radius + (1 - (1 - t) ** 2) * power;
+        const left = Math.cos(angle) * d;
+        const top =
+          Math.sin(angle) * (d - (big ? radius * 0.17 : !small && !tiny ? radius * 0.6 : 0)) + fall * t * t;
+        return {
+          transform: `translate(${left}px,${top}px) rotate(${spin * t}turn) scale(${Math.min(1, 0.34 + 6 * t, 3 * (1 - t))})`,
+          opacity: Math.min(1, t * 8, (1 - t) * 3),
+        };
+      });
+      animations.push(
+        piece.animate(keys, {
+          duration: (tiny ? 250 : small ? 540 : big ? 910 : 635) * (0.84 + rng() * 0.3),
+          delay: delay + (tiny ? 0 : rng() * 55),
+          fill: 'both',
+        }).finished
       );
     }
+    layer.style.cssText = `--x:${cx}px;--y:${cy}px`;
+    // Remove even scheduled particles as soon as the screen changes.
+    document.getElementById('root').append(layer);
+    Promise.allSettled(animations).then(() => layer.remove());
   }
-  Object.assign(S, { watchBoard, reward });
+  function spark(el, tiny = false) {
+    scatter(el, tiny ? 'tick' : 'touch');
+  }
+
+  function roundFeedback(root, g) {
+    const { grade, progress } = g.results.at(-1),
+      passed = grade.score === 1;
+    const up = progress?.level > progress?.prev;
+    const count = S.runCount(g.results);
+    S.play(up ? 'level' : passed ? 'correct' : grade.score ? 'partial' : 'wrong', count);
+    if (!moving() || !root.animate) return;
+    const heading = root.querySelector('.outcome h2');
+    const meter = root.querySelector('.roundXP i');
+    const impact = root.querySelector('.sticker.medal');
+    if (meter && progress.gain) {
+      const { start, end } = meter.dataset;
+      const frames = [+start, ...(up ? [1, 1, 0] : []), +end].map((v, i) => ({
+        transform: 'scaleX(' + v + ')',
+        offset: up ? [0, 0.46, 0.54, 0.55, 1][i] : i,
+      }));
+      meter.animate(frames, { duration: up ? 820 : 415, easing: 'ease-out', fill: 'backwards', delay: 85 });
+    }
+    if (passed || up) {
+      const anchor = up ? heading : impact || heading;
+      scatter(anchor, up ? 'win' : 'round');
+      impact?.animate(
+        [
+          { transform: 'scale(.42) rotate(-35deg)' },
+          { transform: 'scale(1.17) rotate(11deg)', offset: 0.47 },
+          { transform: 'scale(1) rotate(-8deg)' },
+        ],
+        { duration: 420, easing: 'ease-out' }
+      );
+      if (count > 1) scatter(root.querySelector('.chain'), 'tick', 140);
+    }
+    const marks = root.querySelectorAll('.reveal .tile:is(.hit,.miss,.wrong,.target) .pin');
+    marks.forEach((pin, i) =>
+      pin.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], {
+        duration: 255,
+        delay: Math.min(150, i * 45),
+        easing: 'ease-out',
+      })
+    );
+  }
+  function finishFeedback(root, g) {
+    const perfect = g.results.every((r) => r.grade.score === 1);
+    const trail = g.mode === 'trail';
+    S.play(trail ? 'stars' : perfect ? 'perfect' : 'end', g.stageResult?.stars || 0);
+    if (!moving() || !root.animate) return;
+    const stars = root.querySelectorAll('.trailFinish .starStrip i.lit');
+    stars.forEach((el, i) => {
+      const delay = i * S.starBeat * 1000;
+      scatter(el, 'tick', delay);
+      el.animate(
+        [
+          { scale: '.38', rotate: '-19deg', opacity: 0 },
+          { scale: '1.21', rotate: '5deg', opacity: 1, offset: 0.46 },
+          { scale: '1', rotate: '0deg', opacity: 1 },
+        ],
+        { duration: 335, delay, fill: 'backwards', easing: 'ease-out' }
+      );
+    });
+    if (perfect || stars.length > 1)
+      scatter(root.querySelector('.finish h2'), perfect ? 'win' : 'round', trail ? stars.length * 110 : 0);
+  }
+  Object.assign(S, { watchBoard, coverCards, spark, roundFeedback, finishFeedback });
 })(Game);

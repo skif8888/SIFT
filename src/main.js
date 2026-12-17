@@ -149,6 +149,7 @@
       g.prev = { kind: scene.questions[0].kind, rule: scene.rule?.key };
     }
     if (g.results.length === total) return summary();
+    S.hush();
     S.play('start');
     const arrows = match?.options.interference || plan[0]?.interference;
     if (arrows && (plan[0]?.demo || !db.journal.some((r) => r.arrows))) return arrowDemo();
@@ -272,8 +273,9 @@
   function hide() {
     g.studyMs = Math.min(3600000, Math.round(performance.now() - stamp));
     g.fraction = fraction();
+    const cover = S.coverCards(root);
     S.play('go');
-    paint('mask', '<div class="veil"></div>');
+    paint('mask', cover);
     clock(0.32, () => (g.scene.moves || g.scene.swaps.length ? shift() : recall()));
   }
   function shift() {
@@ -350,6 +352,7 @@
       g.selected.add(i);
       el.insertAdjacentHTML('beforeend', `<b class="pulseMark">${g.selected.size}</b>`);
       S.play('select', g.selected.size);
+      S.spark(el, true);
     }
     el.setAttribute('aria-pressed', String(g.selected.has(i)));
     root.querySelector('#ordered').textContent = g.selected.size + ' / ' + q.answer.length;
@@ -375,6 +378,7 @@
     } else {
       set.add(i);
       S.play('select', Math.min(9, set.size));
+      S.spark(el, true);
       el.insertAdjacentHTML('beforeend', `<b class="pin">${icon('tick', 17)}</b>`);
     }
     el.setAttribute('aria-pressed', String(set.has(i)));
@@ -423,18 +427,8 @@
             grade.recall.findIndex((t) => t !== 1)
           );
     g.review = null;
-    S.play(
-      gain && gain.level > gain.prev
-        ? 'level'
-        : grade.score === 1
-          ? 'correct'
-          : grade.score > 0
-            ? 'partial'
-            : 'wrong'
-    );
     paint('result', S.result(g), 250);
-    if (grade.score === 1 || gain?.level > gain?.prev)
-      S.reward(root.querySelector('.outcome h2'), gain?.level > gain?.prev);
+    S.roundFeedback(root, g);
     if (
       db.options.autoNext &&
       grade.score === 1 &&
@@ -489,19 +483,22 @@
     } else summary();
   }
 
-  function summary() {
+  function summary(celebrate = false) {
     g.review = null;
     paint('summary', S.summary(g));
-    if (g.results.every((r) => r.grade.score === 1)) S.reward(root.querySelector('.finish h2'), true);
+    if (celebrate === true) S.finishFeedback(root, g);
   }
   function next() {
-    if (g.results.length >= g.total) {
-      S.play('end');
-      summary();
-    } else begin();
+    S.hush();
+    if (g.results.length >= g.total) summary(true);
+    else {
+      S.play('deal');
+      begin();
+    }
   }
   function pause() {
     if (['study', 'ask', 'mask', 'shift', 'lesson', 'arrows', 'arrowDemo'].includes(state)) {
+      S.hush();
       g.from = state;
       paint('pause', S.pause(g), 150);
     }
@@ -669,6 +666,10 @@
     progress: () => progress(),
     audio: sound,
     settings: S.settings,
+    listen: () => {
+      S.hush();
+      S.play('correct', 3);
+    },
     help: S.help,
     custom: () => S.custom(),
     defaults: () => {
@@ -696,6 +697,7 @@
     },
     sample: (b, i) => {
       S.play('tap', [0, 2, 4, 5, 7, 9, 11, 12, 16][i] - 5);
+      S.spark(b);
       b.classList.remove('tap');
       void b.offsetWidth;
       b.classList.add('tap');
@@ -718,7 +720,44 @@
     S.unlock();
     const d = b.dataset;
     if ((d.reviewq != null || d.replay || d.action === 'watch') && state === 'result') stop();
-    if (d.length) {
+    if (['home', 'close', 'returnReview', 'stageMap'].includes(d.action)) {
+      S.hush();
+      S.play('back');
+    } else if (
+      d.tab ||
+      d.length ||
+      d.filter ||
+      d.review != null ||
+      d.reviewq != null ||
+      d.replay ||
+      [
+        'settings',
+        'custom',
+        'benchmark',
+        'trail',
+        'daily',
+        'help',
+        'unlocks',
+        'progress',
+        'details',
+        'archive',
+        'watch',
+        'mapCell',
+        'swapped',
+        'study',
+        'pause',
+        'resume',
+      ].includes(d.action)
+    )
+      S.play('nav');
+    if (d.tone && Object.hasOwn(S.profiles, d.tone)) {
+      db.options.soundStyle = d.tone;
+      S.save();
+      for (const item of modal.querySelectorAll('[data-tone]'))
+        item.setAttribute('aria-pressed', String(item === b));
+      S.hush();
+      S.play('start');
+    } else if (d.length) {
       db.options.length = +d.length;
       S.save();
       b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -798,6 +837,8 @@
     }
     options();
     S.save();
+    if (k === 'volume' || k === 'sound')
+      modal.querySelector('.listen').disabled = !db.options.sound || !db.options.volume;
     if (k === 'sound') {
       S.unlock();
       S.play('select');

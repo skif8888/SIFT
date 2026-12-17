@@ -174,12 +174,12 @@
     <div class="playMenu">
     <h1><img src="assets/sift.svg?v=3.1" alt="SIFT" draggable="false">${starPair}<svg class="speedLines" viewBox="0 0 72 76" aria-hidden="true"><path d="M64 16H8L58 23ZM51 35H20L48 42ZM48 53H1L54 61Z" fill="#b3a4ff"/></svg></h1>
     ${meter(S.db.player, true)}
-    <button class="primary start" data-action="start">${icon('play', 25)}Play</button>
+    <button class="primary start" data-action="start"><span class="playShine" aria-hidden="true"></span>${icon('play', 25)}Play</button>
     <div class="shortcuts"><button data-action="custom" class="secondary">${icon('sliders', 21)}Custom game</button><button data-action="progress" class="secondary">${icon('graph', 21)}Progress</button></div>
     <div class="extras">
-      <button class="plain testLink" data-action="trail">${icon('trail', 21)}Trail</button>
+      <button class="plain testLink" data-action="trail">${S.sticker('trail')}Trail</button>
       <button class="plain testLink" data-action="daily">${S.dailyLink()}</button>
-      <button class="plain testLink" data-action="benchmark">${icon('trophy', 20)}Benchmark</button>
+      <button class="plain testLink" data-action="benchmark">${S.sticker('trophy')}Benchmark</button>
     </div>
     </div></section>`
     );

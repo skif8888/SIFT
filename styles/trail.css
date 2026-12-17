@@ -226,15 +226,6 @@
   .stageIntro {
     animation: stageIn 0.22s ease-out;
   }
-  .trailFinish .starStrip .lit {
-    animation: popStar 0.35s ease-out backwards;
-  }
-  .trailFinish .starStrip .lit:nth-child(2) {
-    animation-delay: 0.14s;
-  }
-  .trailFinish .starStrip .lit:nth-child(3) {
-    animation-delay: 0.28s;
-  }
 }
 @keyframes hop {
   50% {
@@ -245,15 +236,6 @@
   from {
     transform: translateY(4px);
     opacity: 0.5;
-  }
-}
-@keyframes popStar {
-  from {
-    opacity: 0;
-    transform: scale(0.3) rotate(-30deg);
-  }
-  65% {
-    transform: scale(1.13) rotate(7deg);
   }
 }
 .starStrip {

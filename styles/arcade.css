@@ -1,0 +1,777 @@
+/* Moonlit Lake. The scene lives on the menu only. */
+.homeBackdrop:has(.nightLake)::after {
+  display: none;
+}
+.nightLake,
+.nightLake::after {
+  position: absolute;
+  inset: 0;
+}
+.nightLake {
+  background:
+    radial-gradient(ellipse 52% 56% at 50% 30%, #7448ca70, transparent 80%),
+    linear-gradient(#15132f 2%, #262456 33%, #50398b 63%, #ad6eb1 78%, #f8a897 85%, #251e51 86%);
+}
+.nightLake::after {
+  content: '';
+  background: radial-gradient(
+    ellipse 36% 58% at 50% 63%,
+    #1c133f 8%,
+    #211740ed 34%,
+    #1d163a8a 64%,
+    transparent 92%
+  );
+}
+.shore {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 39%;
+}
+.shore .shimmer {
+  animation: glowWater 3.8s ease-in-out infinite alternate;
+}
+@keyframes glowWater {
+  from {
+    opacity: 0.42;
+  }
+  to {
+    opacity: 0.98;
+    transform: translate(3px, 1px);
+  }
+}
+.moonArc {
+  position: absolute;
+  width: clamp(42px, 5.2vw, 91px);
+  top: 5%;
+  left: 5%;
+  filter: drop-shadow(0 0 18px #ffb35259);
+}
+.moonArc svg {
+  display: block;
+  width: 100%;
+}
+.meteor {
+  position: absolute;
+  left: 32%;
+  top: 11%;
+  width: clamp(66px, 8vw, 130px);
+  height: 2px;
+  opacity: 0;
+  background: linear-gradient(90deg, #ffdf94, #ffe2ffad 20%, transparent);
+  animation: shoot 11s ease-in infinite 2s;
+}
+.meteor::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff3be;
+  box-shadow: 0 0 9px #ffe2a1;
+}
+.meteor.second {
+  left: 76%;
+  top: 21%;
+  animation-delay: 7.7s;
+  animation-duration: 14s;
+}
+@keyframes shoot {
+  0%,
+  90% {
+    opacity: 0;
+    transform: rotate(-26deg) translateX(90%) scaleX(0.24);
+  }
+  92% {
+    opacity: 0.86;
+  }
+  98%,
+  100% {
+    opacity: 0;
+    transform: rotate(-26deg) translateX(-124%) scaleX(1);
+  }
+}
+#root.home:has(.nightLake) .sky {
+  height: 81%;
+  mask-image: linear-gradient(#000 75%, transparent);
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .moonArc {
+    left: 5%;
+    top: 2%;
+    width: 43px;
+  }
+  .nightLake::after {
+    background: radial-gradient(
+      ellipse 108% 51% at 50% 62%,
+      #191437 2%,
+      #211741dc 42%,
+      #221b4561 75%,
+      transparent 100%
+    );
+  }
+  .shore {
+    height: min(22%, 37vw);
+    width: 119%;
+    left: -9%;
+  }
+  .lobby .wing .drift0 {
+    margin-top: -11%;
+    width: 67%;
+  }
+  .lobby .east .drift0 {
+    margin-left: 5%;
+  }
+  .nightLake {
+    background:
+      radial-gradient(ellipse at 42% 42%, #7847ce91, transparent 71%),
+      linear-gradient(#161434, #302860 54%, #8053a3 80%, #ffc39e 91%, #271e51 92%);
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .nightLake::after {
+    background: radial-gradient(ellipse 45% 99% at 50% 70%, #1d163e 18%, #241945be 63%, transparent 96%);
+  }
+}
+
+/* Raised keys and illustrated shortcuts */
+.top .tool,
+.hud .tool {
+  color: #f1edff;
+  background-color: #403864;
+  box-shadow:
+    inset 0 1.5px #efe8ff2b,
+    0 3px #0e0a2673;
+}
+.top .tool:hover,
+.hud .tool:hover {
+  background-color: #5a508a;
+}
+.playMenu .start {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-shadow: 0 1px #fff5;
+  background-image: linear-gradient(178deg, #e1fff386, transparent 72%);
+}
+.playShine {
+  position: absolute;
+  inset: -15% auto -15% 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    #ffffff00,
+    #ffffff78 60%,
+    #ffffff25 60%,
+    #ffffff25 75%,
+    #ffffff00 75%,
+    #fff5 85%,
+    #fff0
+  );
+  width: 30%;
+  animation: sheen 8.6s ease-in-out infinite;
+}
+@keyframes sheen {
+  0%,
+  9% {
+    transform: translateX(-160%) skewX(-23deg);
+  }
+  23%,
+  100% {
+    transform: translateX(480%) skewX(-23deg);
+  }
+}
+.playMenu h1 img {
+  filter: drop-shadow(0 8px 18px #210f4d45);
+}
+.playMenu .levelLine span {
+  color: #e6e1ff;
+}
+.playMenu .levelLine .nextPrize {
+  color: #ffdc81;
+}
+.playMenu .levelMeter .track {
+  background-color: #504375;
+  box-shadow:
+    inset 0 2px #160e3675,
+    0 1px #fffbfe29;
+}
+.playMenu .levelMeter .track i,
+.roundXP i {
+  box-shadow: inset 0 2px #fff5;
+  background-image: linear-gradient(90deg, #ff9b38, #ffda62 87%, #fff1a7);
+}
+.playMenu .extras {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-content: stretch;
+  gap: 6px;
+  margin-top: clamp(13px, 2.4svh, 23px);
+}
+.playMenu .extras .testLink {
+  flex-direction: column;
+  border-radius: 16px;
+  text-shadow: 0 2px 3px #1a123f;
+  gap: 3px;
+  padding: 4px 1px 5px;
+  margin: 0;
+  color: #f5efff;
+  font-size: clamp(14px, 1.3vw, 16px);
+  font-weight: 550;
+}
+.playMenu .extras .testLink svg {
+  display: block;
+  width: clamp(33px, 4.7svh, 40px);
+  height: clamp(33px, 4.7svh, 40px);
+  filter: drop-shadow(0 3px 1px #0c0a266b);
+  transition: transform 0.24s cubic-bezier(0.27, 1.65, 0.42, 1);
+}
+@media (hover: hover) {
+  .playMenu .extras .testLink:hover {
+    color: #ffe8a6;
+    background-color: #cbc5ff12;
+  }
+  .playMenu .extras .testLink:hover svg {
+    transform: translateY(-3px) rotate(-8deg) scale(1.13);
+  }
+  .playMenu .extras .testLink:nth-child(2):hover svg {
+    transform: translateY(-3px) rotate(7deg) scale(1.13);
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .playMenu .extras .testLink {
+    font-size: clamp(13px, 4.2vw, 16px);
+  }
+}
+@media (max-height: 740px) {
+  .playMenu .extras {
+    margin-top: 11px;
+  }
+  .lobby .playMenu h1 {
+    max-width: 67vw;
+  }
+  .playMenu .extras .testLink {
+    font-size: 14px;
+  }
+  .playMenu .extras .testLink svg {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .lobby .playMenu h1 {
+    max-width: 42vh;
+  }
+  .lobby .wing .sweep {
+    display: none;
+  }
+  .lobby .wing .drift1 {
+    top: 29%;
+  }
+  .lobby .wing .drift2 {
+    top: 56%;
+  }
+  .playMenu .extras {
+    grid-template-columns: auto auto auto;
+    gap: 3px;
+    margin-top: 8px;
+    justify-content: space-between;
+  }
+  .playMenu .extras .testLink {
+    flex-direction: row;
+    gap: 4px;
+    font-size: clamp(12px, 2vw, 14px);
+    min-height: 32px;
+  }
+  .playMenu .extras .testLink svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+@media (max-height: 740px) and (max-width: 700px) and (orientation: portrait) {
+  .lobby .wing .drift1 {
+    margin-top: 6%;
+    max-width: 56%;
+  }
+}
+@media (max-width: 544px) and (orientation: landscape) {
+  .playMenu .extras .testLink svg {
+    display: none;
+  }
+}
+
+/* Sound settings */
+.soundPanel {
+  border-radius: 18px;
+  padding: 1px 14px 5px;
+  margin: 10px 0;
+  background: #373055;
+  box-shadow:
+    inset 0 1px #eee6ff14,
+    0 3px #15112e63;
+}
+.soundChoices {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.soundChoices .seg {
+  flex: 1;
+}
+.soundChoices .seg button[aria-pressed='true'] {
+  background: #735dad;
+  box-shadow:
+    inset 0 1px #fff3,
+    0 2px #120f235e;
+}
+.soundPanel .slider {
+  margin: 12px 0 6px;
+}
+.listen {
+  border-radius: 14px;
+  background-color: var(--mint);
+  color: #152f39;
+  width: 43px;
+  height: 40px;
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 2px #ffffff69,
+    0 3px #339886;
+}
+.listen:hover:enabled {
+  background-color: #acffe5;
+}
+.listen:disabled {
+  opacity: 0.47;
+}
+.listen:active:enabled {
+  box-shadow: 0 1px #339886;
+}
+@media (max-width: 390px) {
+  .soundPanel {
+    padding-inline: 9px;
+  }
+  .soundChoices {
+    gap: 6px;
+  }
+  .soundChoices .seg button {
+    padding-inline: 1px;
+    font-size: 13px;
+  }
+  .listen {
+    width: 37px;
+  }
+}
+
+/* Gameplay. No ambient animation on a timed board. */
+#root.game {
+  --felt: radial-gradient(ellipse at 50% 45%, #403374 0%, #28224a 45%, #191631 82%), #18152d;
+  background: var(--felt);
+}
+#root.game:is(.result, .summary) {
+  background: radial-gradient(ellipse 52% 82% at 45% 28%, #563a972c, transparent), var(--felt);
+}
+.hud .steps:not(.trailSteps) i {
+  box-shadow:
+    inset 0 2px #0e0a264c,
+    0 1px #ffffff19;
+  background-color: #4c446a;
+}
+.hud .steps:not(.trailSteps) i:is(.now, .good, .partial, .bad) {
+  box-shadow:
+    inset 0 2px #ffffff55,
+    0 2px #120e2f;
+}
+.hud .steps:not(.trailSteps) .now {
+  background: linear-gradient(90deg, #ffb141, #ffe882);
+  box-shadow: 0 0 12px #fbb43d4d;
+}
+.hud .steps:not(.trailSteps) .partial {
+  background: repeating-linear-gradient(110deg, #fda556 0 5px, #ffe095 5px 9px);
+}
+.hud .steps:not(.trailSteps) .good {
+  background-color: #74f6c6;
+}
+.hud .steps:not(.trailSteps) .bad {
+  background-color: #fa858f;
+}
+.hud .trailSteps {
+  align-items: center;
+}
+.hud .steps.trailSteps i {
+  height: 24px;
+  max-width: 32px;
+  display: grid;
+  place-items: center;
+  color: #524972;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 2px #140d35);
+}
+.hud .steps.trailSteps .now {
+  color: #fff3cd;
+}
+.hud .steps.trailSteps .good {
+  color: var(--gold);
+}
+.hud .steps.trailSteps .partial {
+  color: #ad9bd1;
+}
+.hud .steps.trailSteps .bad {
+  color: var(--red);
+}
+.hud .trailSteps :is(.now, .bad, .partial) svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.hud .trailSteps :is(.now, .bad, .partial) path {
+  fill: none;
+  stroke: currentColor;
+}
+.game .track {
+  box-shadow:
+    inset 0 2px #100e3166,
+    0 1px #ffffff1f;
+  background-color: #4b436d;
+}
+.game .track i {
+  box-shadow: inset 0 2px #fff4;
+}
+.game .roundLine {
+  font-variant-numeric: tabular-nums;
+}
+.game .roundLine b {
+  gap: 7px;
+}
+.game .task.study .board,
+.game .task.ask .answers {
+  animation: none;
+}
+.game .task.study .board .painted:not(.lit, [aria-pressed='true']) {
+  background-image: linear-gradient(145deg, #fff5, transparent 58%);
+  box-shadow:
+    inset 0 3px #ffffff91,
+    0 4px var(--foot),
+    0 8px #110c2d94,
+    0 10px 11px #10102d49;
+}
+.task.study .board::before {
+  content: '';
+  position: absolute;
+  --rim: 9px;
+  inset: 0;
+  z-index: -1;
+  background-color: #1c183c;
+  box-shadow:
+    0 2px 0 var(--rim) #1c183c,
+    0 4px 0 var(--rim) #ab93ff33;
+  border-radius: calc(18% / var(--w));
+  pointer-events: none;
+}
+.game :is(.task, .feedback) .primary {
+  background-image: linear-gradient(#e9fff74d, transparent 88%);
+  text-shadow: 0 1px #ffffff38;
+}
+.game .feedback .outcome {
+  gap: 11px;
+}
+.sticker.medal {
+  width: clamp(36px, 4.5vw, 56px);
+  height: auto;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 3px #181137);
+}
+.feedback .outcome h2 {
+  text-shadow: 0 0.075em #170f35;
+}
+.feedback .outcome strong:not(:empty) {
+  background: #473457;
+  border-radius: 12px;
+  box-shadow: inset 0 1px #fff1;
+  padding: 6px 10px;
+  color: #ffe082;
+  font-weight: 600;
+}
+.feedback .runPrize {
+  grid-area: prize;
+  margin-top: 12px;
+  width: 100%;
+  max-width: 344px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.roundXP,
+.chain {
+  display: flex;
+  align-items: center;
+  color: #f0eaff;
+  gap: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.roundXP {
+  flex: 1;
+}
+.roundXP b {
+  font-weight: 550;
+}
+.roundXP span {
+  flex: 1;
+  height: 8px;
+  border-radius: 20px;
+  box-shadow:
+    inset 0 2px #100d2770,
+    0 1px #ffffff21;
+  background: #50466e;
+}
+.roundXP i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  border-radius: 20px;
+}
+.chain {
+  gap: 3px;
+  color: #ffca81;
+  font-weight: 600;
+}
+.chain svg {
+  width: 24px;
+  height: 24px;
+}
+.finish.flawless .display {
+  color: #ffdd79;
+  text-shadow:
+    0 0.035em #ce7441,
+    0 0.075em #291844;
+}
+.game .trailFinish .starStrip i.lit svg {
+  filter: drop-shadow(0 4px #b66437) drop-shadow(0 2px 14px #fbb8444d);
+}
+@media (max-width: 700px) {
+  .game .feedback {
+    grid-template-areas: 'hd' 'prize' 'gain' 'tabs' 'info' 'art' 'foot';
+  }
+  .game .feedback .outcome {
+    gap: 7px;
+  }
+  .feedback .outcome strong:not(:empty) {
+    padding: 4px 8px;
+  }
+  .feedback .runPrize {
+    margin-top: 9px;
+    justify-content: center;
+    max-width: 310px;
+    gap: 8px;
+  }
+  .chain,
+  .roundXP {
+    font-size: 13px;
+  }
+  .roundXP {
+    gap: 6px;
+  }
+  .chain svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+@media (max-height: 700px), (max-width: 360px) {
+  .feedback .runPrize {
+    margin-top: 6px;
+  }
+  .sticker.medal {
+    width: 31px;
+  }
+  .chain,
+  .roundXP {
+    font-size: 12px;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .task.study .board::before {
+    --rim: 5px;
+  }
+}
+/* The deck closes inside the existing 320 ms mask. */
+.game .veil {
+  background: var(--felt);
+}
+.hideBoard > div {
+  display: grid;
+  position: fixed;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.hideBoard i {
+  display: grid;
+  place-items: center;
+  color: #ffe1a0;
+  border-radius: 18%;
+  overflow: hidden;
+  background: linear-gradient(135deg, #a390ee, #6951ae);
+  box-shadow:
+    inset 0 2px #ede4ff80,
+    0 4px #49368d,
+    0 7px #130d2b88;
+  animation: foldDeck 255ms var(--wait) cubic-bezier(0.46, 0.02, 0.66, 0.72) both;
+}
+.hideBoard i::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border-radius: 15%;
+  border: 2px solid #fff4;
+  background: linear-gradient(120deg, transparent 40%, #fff1 40% 60%, transparent 60%);
+}
+.hideBoard i svg {
+  width: 38%;
+  height: 38%;
+  filter: drop-shadow(0 2px 0 #392477);
+}
+@keyframes foldDeck {
+  0% {
+    transform: translate(0) scale(0.99) rotate(0);
+  }
+  30% {
+    transform: translate(0) scale(0.92) rotate(-4deg);
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.24) rotate(13deg);
+    opacity: 0;
+  }
+}
+.sparks {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 8;
+  contain: strict;
+}
+.sparks i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  background-color: var(--hue);
+}
+.sparks .paper {
+  border-radius: 24%;
+  box-shadow: inset 0 3px #fff5;
+}
+.sparks .crumb {
+  border-radius: 50%;
+}
+.sparks .glint {
+  clip-path: polygon(50% 0, 64% 35%, 100% 50%, 64% 65%, 50% 100%, 36% 65%, 0 50%, 36% 35%);
+}
+@media (prefers-reduced-motion: reduce) {
+  body *,
+  body *::before,
+  body *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .board .tile.lit {
+    scale: 1;
+  }
+  .playShine {
+    display: none;
+  }
+}
+.still .playShine {
+  display: none;
+}
+
+/* Echo the chapter at the finish without adding scenery to the timed board. */
+#root.game.summary {
+  isolation: isolate;
+}
+.summary .homeBackdrop {
+  mask-image: radial-gradient(ellipse 50% 86% at 50% 45%, #0001 41%, #000a 87%, #000);
+}
+.summary .nightLake .moonArc,
+.summary .nightLake .meteor {
+  display: none;
+}
+.summary .homeBackdrop .landscape {
+  mask-image: none;
+  opacity: 0.89;
+}
+.summary .trailFinish > h2 {
+  text-shadow: 0 3px #24183e;
+}
+.summary .stageReview button {
+  background-color: #403760;
+  box-shadow:
+    inset 0 1px #ffffff18,
+    0 3px #13102e88;
+}
+.summary .stageReview button:hover {
+  background-color: #584b88;
+}
+.summary .roundsGrid button {
+  box-shadow:
+    inset 0 2px #ffffff1a,
+    0 3px #191431aa;
+}
+@media (max-width: 920px) {
+  .summary .homeBackdrop {
+    mask-image: linear-gradient(#0003 0%, #0001 36%, #0002 70%, #000a 100%);
+  }
+}
+.game .answers.picture button {
+  background-color: #fffaf0;
+  background-image: linear-gradient(145deg, #fff8, transparent 58%);
+  box-shadow:
+    inset 0 3px #fff9,
+    0 5px #d6bdab,
+    0 10px #140b306b;
+}
+.answers.picture button img {
+  transition: transform 0.19s cubic-bezier(0.27, 1.52, 0.48, 1);
+}
+.game .answers.picture button:active {
+  box-shadow:
+    inset 0 2px #fff9,
+    0 2px #b7a99f;
+}
+@media (min-width: 701px) and (min-height: 601px) {
+  .answers kbd {
+    top: 7px;
+    left: 8px;
+    min-width: 19px;
+    padding: 1px 3px 2px;
+    border-radius: 6px;
+    color: #e7e0ff;
+    background: #251d43a8;
+    opacity: 1;
+  }
+  .answers.picture kbd {
+    background: #43325919;
+    color: #5f5272;
+  }
+}
+@media (hover: hover) {
+  .game .answers.picture button:hover:where(:not(:active)) {
+    background-color: #b3f7de;
+    box-shadow:
+      inset 0 3px #fff9,
+      0 5px #4ba88c,
+      0 10px #140b306b;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body:not(.still) .game .answers.picture button:hover img {
+    transform: scale(1.05) rotate(-3deg);
+  }
+}

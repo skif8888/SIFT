@@ -99,8 +99,9 @@
           break;
         }
       }
-      S.play('select', filled());
+      S.play('piece', filled());
       draw(slot);
+      S.spark(slots[slot], true);
     }
     function reverse() {
       const last = history.pop();

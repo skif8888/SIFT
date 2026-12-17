@@ -115,6 +115,16 @@ Scores describe your performance in SIFT. They don't measure IQ.
 
 </details>
 
+## Sound and motion
+
+Tap the cards around the SIFT logo to play six notes. Choose a sound in **Settings → Sound effects** and press the play button to preview it.
+
+- **Arcade** pairs card sounds with marimba and kalimba. Perfect rounds build a melody, and each Trail star lands on its own note.
+- **Soft** uses quieter effects and harp notes.
+- **Cards** keeps the clicks, slides and shuffles without music.
+
+The volume, mute and animation settings stay on this device. With **Animate effects** turned off or reduced motion enabled on your device, still symbols show the same card clues. The sounds work offline.
+
 ## Controls and saves
 
 Use a mouse, touch or keyboard.
@@ -145,10 +155,13 @@ With Node.js 20 or newer, run `npm test` to check the game logic or `npm run dev
 - `src/engine` contains the deck, rules, question generator, scoring, progression and saves.
 - `src/ui` contains the screens, charts, animation and sound. `src/main.js` handles timing, navigation and input.
 - `assets/cards` contains the 48 SVG illustrations. `assets/icons` holds the Gold S icons.
-- `tests` covers question generation, scoring, progress and replays.
+- `assets/sounds.js` contains the offline samples. To rebuild them with Python 3 and FFmpeg, run `python tools/pack-audio.py INTERFACE CASINO VCSL` with the three extracted folders from the credits.
+- `tests` covers question generation, scoring, progress, replays and audio.
 
 ## Credits and license
 
 Dark proposed the idea of asking unexpected questions about a board after it disappears. The object data draws on Semantic Schulte v3 by ! Mighty. Eucalculia inspired the gradual introduction of new rules.
+
+The 13 sound samples are edited from Kenney’s [Interface Sounds](https://opengameart.org/content/interface-sounds) and [Casino Audio](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips), and the [Versilian Community Sample Library](https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e). These recordings are released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The [packing script](tools/pack-audio.py) lists the original filenames, cuts and tuning.
 
 SIFT is open source under the [Apache License 2.0](LICENSE). The game uses [Fredoka](assets/fonts/Fredoka-OFL.txt) and [Lilita One](assets/fonts/LilitaOne-OFL.txt) under the SIL Open Font License. Both fonts are bundled for offline play.

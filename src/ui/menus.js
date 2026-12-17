@@ -152,7 +152,18 @@
       'Settings',
       `<h3>Adaptive rounds per session</h3><div class="seg prefLen">${[6, 10, 16, 24].map((n) => `<button data-length="${n}" aria-pressed="${n === o.length}">${n}</button>`).join('')}</div>
   ${switcher('autoNext', 'Auto-advance perfect rounds', o.autoNext)}
-  ${switcher('sound', 'Sound effects', o.sound)}${slider('volume', 'Volume', 0, 100, o.volume, '%', true)}
+  <div class="soundPanel">
+    ${switcher('sound', 'Sound effects', o.sound)}
+    <div class="soundChoices">
+      <div class="seg" role="group" aria-label="Sound style">${Object.entries(S.profiles)
+        .map(
+          ([id, title]) => `<button data-tone="${id}" aria-pressed="${id === o.soundStyle}">${title}</button>`
+        )
+        .join('')}</div>
+      <button class="listen" data-action="listen" aria-label="Preview sound" title="Preview sound" ${o.sound && o.volume ? '' : 'disabled'}>${icon('play', 16)}</button>
+    </div>
+    ${slider('volume', 'Volume', 0, 100, o.volume, '%', true)}
+  </div>
   ${switcher('motion', 'Animate effects', o.motion)}
   ${switcher('labels', 'Show object names', o.labels)}
   ${switcher('contrast', 'Label card colors', o.contrast)}

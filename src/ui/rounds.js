@@ -16,10 +16,10 @@
     const n = g.total,
       j = g.results.length;
     return `<header class="hud"><b class="roundIndex">${g.mode === 'trail' ? 'Stage ' + (g.stage + 1) : (g.mode === 'daily' ? 'Daily' : 'Round') + ' ' + Math.min(j + (pause ? 1 : 0), n) + ' <span>/ ' + n + '</span>'}</b><div class="hudTools">${S.topTool('audio', db.options.sound ? 'Mute sound' : 'Enable sound', db.options.sound ? 'sound' : 'muted')}${pause ? `<button class="tool" aria-label="Pause" data-action="pause">${icon('pause', 19)}</button>` : `<button class="tool" aria-label="${g.mode === 'trail' ? 'Back to Trail' : 'End session'}" data-action="${g.mode === 'trail' ? 'stageMap' : 'home'}">${icon('x')}</button>`}</div>
-   <div class="steps">${S.seq(n)
+   <div class="steps ${g.mode === 'trail' ? 'trailSteps' : ''}" aria-label="${j} of ${n} completed">${S.seq(n)
      .map(
        (i) =>
-         `<i class="${i < j ? (g.results[i].grade.score === 1 ? 'good' : g.results[i].grade.score ? 'partial' : 'bad') : i === j ? 'now' : ''}"></i>`
+         `<i class="${i < j ? (g.results[i].grade.score === 1 ? 'good' : g.results[i].grade.score ? 'partial' : 'bad') : i === j ? 'now' : ''}">${g.mode === 'trail' ? icon('star', 21) : ''}</i>`
      )
      .join('')}</div>
    </header>`;
@@ -265,7 +265,9 @@
         : `<div class="seg resultTabs">${sections.map((i) => `<button data-reviewq="${i}" aria-pressed="${i === index}">${icon((i === -1 ? grade.scan : grade.recall[i]) === 1 ? 'tick' : 'x', 15)}${i < 0 ? 'Search' : 'Recall' + (scene.questions.length > 1 ? ' ' + (i + 1) : '')}</button>`).join('')}</div>`;
     const changed = progress?.level > progress?.prev;
     const perk = changed
-      ? `Level ${progress.level}${progress.unlocked ? ' unlocked ' + progress.unlocked : ''}`
+      ? progress.unlocked
+        ? progress.unlocked + ' unlocked'
+        : `Level ${progress.level} reached`
       : progress && progress.rank > progress.oldRank
         ? `${skills[c.key]} reached rank ${progress.rank + 1}`
         : progress && progress.rank < progress.oldRank
@@ -323,7 +325,8 @@
       (review ? '' : top(g, false)) +
       `<section class="feedback ${good ? 'good' : 'retry'}">
     <div class="responseStack">
-    <div class="outcome"><h2>${review ? 'Round ' + number : title}</h2><strong>${review || !progress ? pct(grade.score) : (!good && grade.score > 0 ? pct(grade.score) + '  ' : '') + (progress.gain ? '+' + progress.gain + ' XP' : '')}</strong></div>
+    <div class="outcome">${good && !review ? S.sticker('medal') : ''}<h2>${review ? 'Round ' + number : title}</h2><strong>${review || !progress ? pct(grade.score) : (!good && grade.score > 0 ? pct(grade.score) + '  ' : '') + (progress.gain ? '+' + progress.gain + ' XP' : '')}</strong></div>
+    ${!review ? S.roundPrize(g, progress) : ''}
     ${perk && !review ? `<div class="perk">${icon('spark', 18)}${perk}</div>` : ''}
     ${tabs}
     <div class="answerInfo"><p>${q.text} ${q.ruleText || ''}</p>
@@ -358,8 +361,9 @@
     const step = previous ? Math.round((stats.score - S.stats(previous).score) * 100) : 0;
     const gain = g.results.reduce((n, r) => n + (r.progress?.gain || 0), 0);
     return (
+      S.homeBackdrop() +
       S.head('summary') +
-      `<section class="task finish">
+      `<section class="task finish ${stats.perfect === count ? 'flawless' : ''}">
    <div class="eyebrow">${g.match?.scores ? 'Challenge' : g.mode === 'play' ? 'Session' : S.modes[g.mode]} complete</div>
    ${g.match?.scores ? S.scoreDuel(g.match, rows) : `<h2 class="display">${pct(stats.score)}${S.starPair}</h2>`}
    ${g.mode === 'test' ? `<p>${previous ? (step ? Math.abs(step) + (Math.abs(step) === 1 ? ' point ' : ' points ') + (step > 0 ? 'above' : 'below') + ' your last run' : 'Matched your last score') : 'Your first benchmark is saved.'}</p>` : ''}

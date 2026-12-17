@@ -1,9 +1,9 @@
 ((S) => {
   const { icon } = S;
-  const calendar = '<img src="assets/calendar.svg" alt="" width="23" height="23">';
+  const calendar = S.sticker('daily');
   function dailyLink() {
     const n = S.dailyRows().length;
-    return (n === S.dailySkills.length ? icon('tick', 20) : calendar) + 'Daily challenge';
+    return (n === S.dailySkills.length ? icon('tick', 20) : calendar) + 'Daily';
   }
   function refreshDailyLink() {
     const link = document.querySelector('.home [data-action=daily]');

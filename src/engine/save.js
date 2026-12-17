@@ -3,6 +3,7 @@
     previous = 'chimera.spatial-memory.v2';
   const settings = {
     sound: true,
+    soundStyle: 'arcade',
     motion: true,
     length: 6,
     autoNext: false,
@@ -65,6 +66,8 @@
         result.options[k] = s.options[k];
     if (s.version === 2) result.options.motion = true;
     result.options.length = [6, 10, 16, 24].includes(s.options?.length) ? s.options.length : 6;
+    if (['arcade', 'soft', 'cards'].includes(s.options?.soundStyle))
+      result.options.soundStyle = s.options.soundStyle;
     result.options.volume = num(s.options?.volume, 0, 100, 55);
     const x = s.custom || {};
     if (

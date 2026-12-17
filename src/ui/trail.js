@@ -24,13 +24,13 @@
     return `<svg class="trailRoute" viewBox="0 0 960 360" preserveAspectRatio="none" aria-hidden="true"><g class="road">${lines.join('')}</g><g class="trailDashes">${lines.join('')}</g></svg>`;
   }
   const times = (ms) => (ms / 1000).toFixed(1) + 's';
-  function homeBackdrop() {
-    return `<div class="homeBackdrop" aria-hidden="true">${db.scenery ? S.landscape(db.scenery - 1, 'backdrop') : ''}</div>`;
+  function homeBackdrop(world) {
+    return `<div class="homeBackdrop" aria-hidden="true">${world != null ? S.landscape(world, 'prize') : db.scenery ? S.landscape(db.scenery - 1, 'backdrop') : S.valley()}</div>`;
   }
   function sceneryPicker() {
     const { cleared } = S.trailStatus();
     return `<div class="skyPicker" role="group" aria-label="Home scenery">
-   ${[{ name: 'Original' }, ...worlds]
+   ${[{ name: 'Moonlit Lake' }, ...worlds]
      .map(({ name }, i) => {
        const locked = i * perWorld > cleared;
        return `<button type="button" data-action="setSky" data-index="${i}" aria-pressed="${db.scenery === i}" ${locked ? 'disabled' : ''}>
@@ -123,6 +123,7 @@
           ? 'One more perfect board for all three stars.'
           : 'Get two perfect boards in one run to clear this stage.';
     return (
+      homeBackdrop(world) +
       S.head('summary') +
       `<section class="task finish trailFinish zone${world}">
       <div class="eyebrow">Stage ${i + 1} / ${stages[i].name}</div>
